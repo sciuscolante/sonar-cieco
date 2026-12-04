@@ -41,7 +41,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inserisci ID AdMob, SDK minimo e permessi Play Store
+      - name: Inserisci ID AdMob, SDK aggiornati e permessi Play Store
         run: |
           node -e '
             const fs = require("fs");
@@ -57,6 +57,8 @@ jobs:
             const varsPath = "android/variables.gradle";
             let vars = fs.readFileSync(varsPath, "utf8");
             vars = vars.replace(/minSdkVersion\s*=\s*\d+/, "minSdkVersion = 24");
+            vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, "compileSdkVersion = 36");
+            vars = vars.replace(/targetSdkVersion\s*=\s*\d+/, "targetSdkVersion = 36");
             fs.writeFileSync(varsPath, vars);
           '
 
