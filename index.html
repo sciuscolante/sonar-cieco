@@ -3026,5 +3026,82 @@
       requestAnimationFrame(mainLoop);
     })();
   </script>
+<script>
+  // === COLLEGAMENTO REALE ADMOB E ACQUISTI GOOGLE PLAY ===
+  const ADMOB_REWARD_ID = 'ca-app-pub-6624516194387159/7636398423';
+
+  // ID prodotti da creare identici su Google Play Console -> Prodotti in-app
+  const PLAY_PRODUCTS = {
+    tier1: 'sonar_pack_099', // 0,99 €
+    tier2: 'sonar_pack_149', // 1,49 €
+    tier3: 'sonar_pro_199',  // 1,99 €
+    tier4: 'sonar_vip_399'   // 3,99 €
+  };
+
+  let admobPronto = false;
+
+  async function inizializzaServiziNativi() {
+    const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+    if (AdMob) {
+      try {
+        await AdMob.initialize({ initializeForTesting: false });
+        AdMob.addListener('onRewardedVideoAdReward', () => {
+          if (typeof window.concediPremioSpot === 'function') window.concediPremioSpot();
+        });
+        AdMob.addListener('onRewardedVideoAdDismissed', () => {
+          AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID });
+        });
+        await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID });
+        admobPronto = true;
+      } catch (e) {
+        console.warn('AdMob non disponibile in anteprima web:', e);
+      }
+    }
+
+    if (window.CdvPurchase) {
+      const { store, ProductType, Platform } = window.CdvPurchase;
+      store.register([
+        { id: PLAY_PRODUCTS.tier1, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
+        { id: PLAY_PRODUCTS.tier2, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
+        { id: PLAY_PRODUCTS.tier3, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY },
+        { id: PLAY_PRODUCTS.tier4, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY }
+      ]);
+
+      store.when().approved((transaction) => {
+        const idAcquistato = transaction.products[0]?.id;
+        if (typeof window.sbloccaAcquistoReale === 'function') {
+          window.sbloccaAcquistoReale(idAcquistato);
+        }
+        transaction.finish();
+      });
+
+      store.initialize([Platform.GOOGLE_PLAY]);
+    }
+  }
+
+  window.mostraSpotReale = async function(callbackPremio) {
+    window.concediPremioSpot = callbackPremio;
+    const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+    if (AdMob && admobPronto) {
+      await AdMob.showRewardVideoAd();
+    } else if (typeof callbackPremio === 'function') {
+      callbackPremio();
+    }
+  };
+
+  window.avviaAcquistoGooglePlay = function(productId, callbackSblocco) {
+    window.sbloccaAcquistoReale = callbackSblocco;
+    if (window.CdvPurchase) {
+      const { store, Platform } = window.CdvPurchase;
+      const offer = store.get(productId, Platform.GOOGLE_PLAY)?.getOffer();
+      if (offer) offer.order();
+    } else if (typeof callbackSblocco === 'function') {
+      callbackSblocco(productId);
+    }
+  };
+
+  document.addEventListener('deviceready', inizializzaServiziNativi);
+  window.addEventListener('load', inizializzaServiziNativi);
+</script>
 </body>
 </html>
