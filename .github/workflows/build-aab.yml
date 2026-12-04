@@ -41,18 +41,23 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inserisci ID AdMob e permessi Play Store
+      - name: Inserisci ID AdMob, SDK minimo e permessi Play Store
         run: |
           node -e '
             const fs = require("fs");
-            const path = "android/app/src/main/AndroidManifest.xml";
-            let xml = fs.readFileSync(path, "utf8");
+            const manifestPath = "android/app/src/main/AndroidManifest.xml";
+            let xml = fs.readFileSync(manifestPath, "utf8");
             if (!xml.includes("com.android.vending.BILLING")) {
               xml = xml.replace("<application", "<uses-permission android:name=\"com.android.vending.BILLING\" />\n    <application");
             }
             const admobMeta = "<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"ca-app-pub-6624516194387159~9141051784\"/>\n    </application>";
             xml = xml.replace("</application>", admobMeta);
-            fs.writeFileSync(path, xml);
+            fs.writeFileSync(manifestPath, xml);
+
+            const varsPath = "android/variables.gradle";
+            let vars = fs.readFileSync(varsPath, "utf8");
+            vars = vars.replace(/minSdkVersion\s*=\s*\d+/, "minSdkVersion = 24");
+            fs.writeFileSync(varsPath, vars);
           '
 
       - name: Genera chiave di firma e compila .aab
