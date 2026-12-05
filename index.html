@@ -2785,19 +2785,23 @@
         return true;
       }
 
-      function emitSonar(x, y, maxRadius, color, noiseRadius, alertEnemies, isEnemyEcho, isDecoyLure) {
+            function emitSonar(x, y, maxRadius, color, noiseRadius, alertEnemies, isEnemyEcho, isDecoyLure, radarOwnerId) {
         var muted = !isEnemyEcho && !isDecoyLure && isInsideMuteZone(x, y);
         var effRadius = muted ? Math.min(72, maxRadius * 0.35) : maxRadius;
         var effNoise = muted ? 0 : (noiseRadius || 0);
+        var isRadarScan = radarOwnerId !== undefined && radarOwnerId !== null;
 
         waves.push({
           x: x,
           y: y,
           radius: 6,
           maxRadius: effRadius,
-          speed: 470,
+          speed: isRadarScan ? 340 : 470,
           color: color,
-          alpha: 1.0
+          alpha: 1.0,
+          isRadarScan: isRadarScan,
+          ownerId: isRadarScan ? radarOwnerId : null,
+          hasTaggedPlayer: false
         });
 
         var rayCount = 120;
@@ -2810,7 +2814,7 @@
               y: res.y,
               color: color,
               alpha: 1.0,
-              delay: res.dist / 470
+              delay: res.dist / (isRadarScan ? 340 : 470)
             });
           }
         }
@@ -2827,6 +2831,7 @@
                 g.chestAlert = false;
                 g.chaseTimer = 0;
                 g.rescueChaseLock = 0;
+                g.echoLockTimer = 0;
                 g.state = 'INVESTIGATE';
                 g.targetX = x;
                 g.targetY = y;
@@ -2848,10 +2853,13 @@
                 g.pathTimer = 0;
                 g.revealedAlpha = 1.0;
 
-                if (g.type === 'ECHO_HUNTER' && g.echoCooldown <= 0) {
-                  g.echoCooldown = 2.8;
-                  sfx.echoScream();
-                  emitSonar(g.x, g.y, 240, '#f43f5e', 0, false, true, false);
+                if (g.type === 'ECHO_HUNTER') {
+                  g.echoLockTimer = 3.0;
+                  if (g.echoCooldown <= 0) {
+                    g.echoCooldown = 3.2;
+                    sfx.echoScream();
+                    emitSonar(g.x, g.y, 235, '#e879f9', 0, false, true, false);
+                  }
                 }
               } else {
                 if (g.state === 'PATROL') sfx.investigate();
@@ -2862,10 +2870,16 @@
                   g.investigateTimer = 4.8;
                   g.pathTimer = 0;
                 }
-                if (g.type === 'ECHO_HUNTER' && g.echoCooldown <= 0) {
-                  g.echoCooldown = 3.2;
-                  sfx.echoScream();
-                  emitSonar(g.x, g.y, 220, '#f43f5e', 0, false, true, false);
+                if (g.type === 'ECHO_HUNTER') {
+                  g.echoLockTimer = 3.0;
+                  g.state = 'CHASE';
+                  g.chaseTimer = 9.5;
+                  g.revealedAlpha = 1.0;
+                  if (g.echoCooldown <= 0) {
+                    g.echoCooldown = 3.4;
+                    sfx.echoScream();
+                    emitSonar(g.x, g.y, 220, '#e879f9', 0, false, true, false);
+                  }
                 }
               }
             }
@@ -2892,6 +2906,20 @@
         var isWhisper = chargeRatio < 0.22;
         var radius = isWhisper ? 165 : 200 + chargeRatio * 290;
         var noise = ghostTimer > 0 ? 0 : (isWhisper ? 155 : 260 + chargeRatio * 340);
+
+        var jammed = false;
+        for (var ji = 0; ji < guards.length; ji++) {
+          var jg = guards[ji];
+          if (jg.type === 'JAMMER' && jg.stunTimer <= 0 && Math.hypot(jg.x - player.x, jg.y - player.y) <= 215) {
+            jammed = true;
+            break;
+          }
+        }
+        if (jammed) {
+          radius = Math.max(98, radius * 0.56);
+          showToast(t('tJammerNear'));
+        }
+
         var col = chargeRatio > 0.68 ? '#f43f5e' : getSonarColor();
 
         sfx.sonar(chargeRatio);
@@ -2938,32 +2966,42 @@
           sfx.flash();
           flashRevealTimer = 3.8;
           waves.push({ x: player.x, y: player.y, radius: 10, maxRadius: 720, speed: 950, color: '#fbbf24', alpha: 1 });
+          var bossFlashed = false;
           guards.forEach(function (g) {
             if (Math.hypot(g.x - player.x, g.y - player.y) < 340) {
-              g.stunTimer = 2.5;
+              var stunDur = g.type === 'OMEGA_BOSS' ? 2.0 : (g.type === 'VAULT_WARDEN' ? 1.3 : 2.5);
+              if (g.type === 'OMEGA_BOSS') bossFlashed = true;
+              g.stunTimer = stunDur;
               g.state = 'PATROL';
               g.chestAlert = false;
               g.chaseTimer = 0;
               g.rescueChaseLock = 0;
+              g.echoLockTimer = 0;
+              g.radarCharge = 0;
             }
           });
-          showToast(t('tFlashUsed'));
+          showToast(bossFlashed ? t('tBossArmor') : t('tFlashUsed'));
         } else if (type === 'emp') {
           sfx.emp();
           waves.push({ x: player.x, y: player.y, radius: 10, maxRadius: 420, speed: 700, color: '#38bdf8', alpha: 1 });
           var stunned = 0;
+          var bossEmp = false;
           guards.forEach(function (g) {
             if (Math.hypot(g.x - player.x, g.y - player.y) <= 420) {
-              g.stunTimer = 4.8;
+              var stunDur = g.type === 'OMEGA_BOSS' ? 2.0 : (g.type === 'VAULT_WARDEN' ? 2.4 : 4.8);
+              if (g.type === 'OMEGA_BOSS') bossEmp = true;
+              g.stunTimer = stunDur;
               g.state = 'PATROL';
               g.chestAlert = false;
               g.chaseTimer = 0;
               g.rescueChaseLock = 0;
+              g.echoLockTimer = 0;
+              g.radarCharge = 0;
               g.revealedAlpha = 1.0;
               stunned++;
             }
           });
-          showToast(t('tEmpUsed', { n: stunned }));
+          showToast(bossEmp ? t('tBossArmor') : t('tEmpUsed', { n: stunned }));
         } else if (type === 'ghost') {
           sfx.ghost();
           ghostTimer = 5.5;
@@ -2971,6 +3009,9 @@
           showToast(t('tGhostUsed'));
         }
       }
+
+              
+
 
       // -------------------------------------------------------
       // 11. FLUID PHYSICS & SIMULATION UPDATE
@@ -3098,372 +3139,9 @@
           my += joystick.dy;
         }
 
-        var speedMult = ghostTimer > 0 ? 1.26 : 1.0;
-        var mag = Math.hypot(mx, my);
-        if (mag > 0.05) {
-          var norm = mag > 1 ? 1 / mag : 1;
-          player.vx = mx * norm * player.speed * speedMult;
-          player.vy = my * norm * player.speed * speedMult;
-          player.facingAngle = Math.atan2(player.vy, player.vx);
-        } else {
-          player.vx = 0;
-          player.vy = 0;
-        }
 
-        player.x += player.vx * dt;
-        resolveWalls(player, player.radius);
-        player.y += player.vy * dt;
-        resolveWalls(player, player.radius);
 
-        // Glass floor tiles
-        for (var gi = 0; gi < level.glassTiles.length; gi++) {
-          var gt = level.glassTiles[gi];
-          if (gt.cooldown > 0) gt.cooldown = Math.max(0, gt.cooldown - dt);
-          if (
-            mag > 0.1 &&
-            ghostTimer <= 0 &&
-            gt.cooldown <= 0 &&
-            player.x > gt.x && player.x < gt.x + gt.w &&
-            player.y > gt.y && player.y < gt.y + gt.h
-          ) {
-            gt.cooldown = 3.2;
-            sfx.glass();
-            showToast(t('tGlassStep'));
-            emitSonar(player.x, player.y, 330, '#fbbf24', 440, true, false, false);
-          }
-        }
-
-        // Phase 1: Chest Cracking with All-Guard Convergence & Gradual De-escalation on Detach
-        if (phase === 1) {
-          beaconTimer -= dt;
-          if (beaconTimer <= 0) {
-            beaconTimer = 3.1;
-            level.chests.forEach(function (c) {
-              if (!c.hacked) {
-                waves.push({ x: c.x, y: c.y, radius: 5, maxRadius: 82, speed: 95, color: '#fbbf24', alpha: 0.7 });
-              }
-            });
-          }
-
-          var activelyHackingChest = null;
-          for (var ci = 0; ci < level.chests.length; ci++) {
-            var c = level.chests[ci];
-            if (c.hacked) continue;
-            if (Math.hypot(player.x - c.x, player.y - c.y) < 44) {
-              activelyHackingChest = c;
-              c.progress += dt;
-              hackTickTimer -= dt;
-              if (hackTickTimer <= 0) {
-                hackTickTimer = 0.6;
-                sfx.hackTick(c.progress / 3.0);
-                var silent = ghostTimer > 0;
-                emitSonar(
-                  c.x,
-                  c.y,
-                  silent ? 140 : 270,
-                  silent ? '#c084fc' : '#fbbf24',
-                  0,
-                  false,
-                  false,
-                  false
-                );
-              }
-              if (c.progress >= 3.0) {
-                c.hacked = true;
-                sfx.victory();
-                showToast(level.chests.every(function (ch) { return ch.hacked; }) ? t('tChestDone') : t('tChestFirst'));
-              }
-            }
-          }
-
-          var isNowHacking = !!(activelyHackingChest && !activelyHackingChest.hacked);
-
-          if (isNowHacking && ghostTimer <= 0) {
-            if (!wasActivelyHacking) {
-              sfx.chase();
-            }
-            for (var hi = 0; hi < guards.length; hi++) {
-              var hg = guards[hi];
-              if (hg.stunTimer > 0) continue;
-              hg.chestAlert = true;
-              hg.state = 'CHASE';
-              hg.targetX = activelyHackingChest.x;
-              hg.targetY = activelyHackingChest.y;
-              hg.chaseTimer = 12.0;
-              if (!wasActivelyHacking) hg.pathTimer = 0;
-            }
-          } else if (wasActivelyHacking && !isNowHacking && !level.chests.every(function (c) { return c.hacked; })) {
-            for (var di = 0; di < guards.length; di++) {
-              var dg = guards[di];
-              if (dg.stunTimer > 0 || !dg.chestAlert) continue;
-              dg.chestAlert = false;
-              dg.chaseTimer = 0;
-              dg.state = 'INVESTIGATE';
-              dg.investigateTimer = 2.2 + (di % 4) * 1.3;
-              dg.pathTimer = 0;
-            }
-          }
-
-          wasActivelyHacking = isNowHacking;
-
-          if (level.chests.every(function (c) { return c.hacked; })) {
-            phase = 2;
-            wasActivelyHacking = false;
-            if (tutorialStep > 0) {
-              tutorialStep = 3;
-              updateTutorialBanner();
-            }
-            emitSonar(level.exitPos.x, level.exitPos.y, 260, '#10b981', 0, false, false, false);
-            if (ghostTimer <= 0) {
-              guards.forEach(function (g) {
-                if (g.stunTimer <= 0) {
-                  g.chestAlert = false;
-                  g.state = 'INVESTIGATE';
-                  g.targetX = player.x;
-                  g.targetY = player.y;
-                  g.investigateTimer = 5.5;
-                  g.pathTimer = 0;
-                }
-              });
-            }
-          }
-          updateHud();
-        } else if (phase === 2) {
-          beaconTimer -= dt;
-          if (beaconTimer <= 0) {
-            beaconTimer = 1.9;
-            waves.push({ x: level.exitPos.x, y: level.exitPos.y, radius: 6, maxRadius: 145, speed: 150, color: '#10b981', alpha: 0.85 });
-          }
-          if (Math.hypot(player.x - level.exitPos.x, player.y - level.exitPos.y) < 34) {
-            onVictory();
-            return;
-          }
-        }
-
-        // Decoy Projectiles -> emit strong lure wave upon detonation
-        for (var pi = projectiles.length - 1; pi >= 0; pi--) {
-          var proj = projectiles[pi];
-          proj.life -= dt;
-          if (hitsWallPoint(proj.x + proj.vx * dt, proj.y, 3)) proj.vx *= -0.75;
-          if (hitsWallPoint(proj.x, proj.y + proj.vy * dt, 3)) proj.vy *= -0.75;
-          proj.x += proj.vx * dt;
-          proj.y += proj.vy * dt;
-          if (proj.life <= 0) {
-            sfx.sonar(0.45);
-            emitSonar(proj.x, proj.y, 310, '#22d3ee', 520, true, false, true);
-            projectiles.splice(pi, 1);
-          }
-        }
-
-        // Expanding Sonar Waves & Wall Marks
-        for (var wi = waves.length - 1; wi >= 0; wi--) {
-          var w = waves[wi];
-          w.radius += w.speed * dt;
-          w.alpha = Math.max(0, 1 - w.radius / w.maxRadius);
-          for (var gii = 0; gii < guards.length; gii++) {
-            var gg = guards[gii];
-            if (Math.abs(Math.hypot(gg.x - w.x, gg.y - w.y) - w.radius) < 22) {
-              gg.revealedAlpha = 1.0;
-            }
-          }
-          if (w.radius >= w.maxRadius) waves.splice(wi, 1);
-        }
-
-        for (var mi = litMarks.length - 1; mi >= 0; mi--) {
-          var m = litMarks[mi];
-          if (m.delay > 0) m.delay -= dt;
-          else {
-            m.alpha -= dt * 0.42;
-            if (m.alpha <= 0) litMarks.splice(mi, 1);
-          }
-        }
-
-        // Guards AI with Fluid Grid Pathfinding, Phase 1 Escape & Frictionless Sliding
-        for (var idx = 0; idx < guards.length; idx++) {
-          var g = guards[idx];
-          if (g.echoCooldown > 0) g.echoCooldown = Math.max(0, g.echoCooldown - dt);
-          if (g.rescueChaseLock > 0) g.rescueChaseLock = Math.max(0, g.rescueChaseLock - dt);
-
-          g.blinkTimer += dt;
-          if (g.blinkTimer >= g.blinkPeriod) {
-            g.blinkTimer -= g.blinkPeriod;
-          }
-          var blinkDur = 0.95;
-          g.blinkAlpha = g.blinkTimer < blinkDur ? Math.sin((g.blinkTimer / blinkDur) * Math.PI) : 0;
-
-          if (g.type !== 'SPOTLIGHT') {
-            g.revealedAlpha = Math.max(0, g.revealedAlpha - dt * 0.45);
-          } else {
-            g.revealedAlpha = 0.9;
-          }
-
-          if (g.stunTimer > 0) {
-            g.stunTimer = Math.max(0, g.stunTimer - dt);
-            g.revealedAlpha = 1.0;
-            continue;
-          }
-
-          var distP = Math.hypot(player.x - g.x, player.y - g.y);
-
-          if (g.type === 'SPOTLIGHT' && ghostTimer <= 0) {
-            var coneDist = 200;
-            var coneHalf = 0.35;
-            if (distP < coneDist) {
-              var angToP = Math.atan2(player.y - g.y, player.x - g.x);
-              if (angleDiff(angToP, g.facingAngle) <= coneHalf) {
-                var ray = castRay(g.x, g.y, Math.cos(angToP), Math.sin(angToP), distP);
-                if (!ray.hit) {
-                  if (g.state !== 'CHASE') sfx.chase();
-                  g.state = 'CHASE';
-                  g.chestAlert = false;
-                  g.targetX = player.x;
-                  g.targetY = player.y;
-                  g.chaseTimer = 12.0;
-                  g.investigateTimer = 4.5;
-                }
-              }
-            }
-          }
-
-          if (phase === 2 && mag > 0.25 && distP < 155 && ghostTimer <= 0) {
-            if (g.state !== 'CHASE') sfx.chase();
-            g.state = 'CHASE';
-            g.targetX = player.x;
-            g.targetY = player.y;
-            g.investigateTimer = 3.5;
-          }
-
-          if (g.state === 'CHASE' && ghostTimer > 0) {
-            g.state = 'PATROL';
-            g.chestAlert = false;
-            g.chaseTimer = 0;
-          }
-
-          var goalX = g.x;
-          var goalY = g.y;
-          var spd = g.baseSpeed * (phase === 2 ? 1.22 : 1.0);
-
-          if (g.state === 'PATROL') {
-            var wp = g.waypoints[g.wpIndex];
-            goalX = wp.x;
-            goalY = wp.y;
-            if (Math.hypot(goalX - g.x, goalY - g.y) < 12) {
-              g.wpIndex = (g.wpIndex + 1) % g.waypoints.length;
-              g.pathTimer = 0;
-            }
-          } else if (g.state === 'CHASE') {
-            if (phase === 1 && !g.chestAlert) {
-              g.chaseTimer -= dt;
-              if (ghostTimer <= 0 && (distP <= 360 || g.rescueChaseLock > 0)) {
-                g.targetX = player.x;
-                g.targetY = player.y;
-              }
-              if (g.chaseTimer <= 0 || (distP > 360 && g.rescueChaseLock <= 0)) {
-                g.state = 'PATROL';
-                g.chaseTimer = 0;
-                g.pathTimer = 0;
-                if (shakeOffToastCooldown <= 0) {
-                  shakeOffToastCooldown = 3.0;
-                  showToast(t('tGuardLost'));
-                }
-                var wpBack = g.waypoints[g.wpIndex];
-                goalX = wpBack.x;
-                goalY = wpBack.y;
-              } else {
-                goalX = g.targetX;
-                goalY = g.targetY;
-                spd *= (g.type === 'ECHO_HUNTER' ? 1.56 : 1.42);
-              }
-            } else {
-              if (phase === 2 && ghostTimer <= 0 && (distP < 260 || g.rescueChaseLock > 0)) {
-                g.targetX = player.x;
-                g.targetY = player.y;
-              }
-              goalX = g.targetX;
-              goalY = g.targetY;
-              spd *= (g.type === 'ECHO_HUNTER' ? 1.58 : 1.44);
-              if (phase === 2 && Math.hypot(goalX - g.x, goalY - g.y) < 16) {
-                g.investigateTimer -= dt;
-                if (g.investigateTimer <= 0) {
-                  g.state = 'PATROL';
-                  g.pathTimer = 0;
-                }
-              }
-            }
-          } else {
-            goalX = g.targetX;
-            goalY = g.targetY;
-            spd *= 1.22;
-            var distGoal = Math.hypot(goalX - g.x, goalY - g.y);
-            if (distGoal < 24) {
-              g.investigateTimer -= dt;
-            } else {
-              g.investigateTimer -= dt * 0.55;
-            }
-            if (g.investigateTimer <= 0) {
-              g.state = 'PATROL';
-              g.chestAlert = false;
-              g.pathTimer = 0;
-            }
-          }
-
-          g.pathTimer -= dt;
-          if (g.pathTimer <= 0 || Math.hypot(g.navX - g.x, g.navY - g.y) < 10) {
-            g.pathTimer = 0.22;
-            if (hasClearLineOfSight(g.x, g.y, goalX, goalY, g.collisionRadius + 2)) {
-              g.navX = goalX;
-              g.navY = goalY;
-            } else {
-              var nextPt = findNextGridWaypoint(g.x, g.y, goalX, goalY);
-              g.navX = nextPt.x;
-              g.navY = nextPt.y;
-            }
-          }
-
-          var moveD = Math.hypot(g.navX - g.x, g.navY - g.y);
-          if (moveD > 3) {
-            var ang = Math.atan2(g.navY - g.y, g.navX - g.x);
-            g.facingAngle = ang;
-            var stepX = Math.cos(ang) * spd * dt;
-            var stepY = Math.sin(ang) * spd * dt;
-
-            g.x += stepX;
-            resolveWalls(g, g.collisionRadius);
-            g.y += stepY;
-            resolveWalls(g, g.collisionRadius);
-
-            g.stuckTimer += dt;
-            if (g.stuckTimer >= 0.45) {
-              var movedDist = Math.hypot(g.x - g.lastCheckX, g.y - g.lastCheckY);
-              g.lastCheckX = g.x;
-              g.lastCheckY = g.y;
-              g.stuckTimer = 0;
-              if (movedDist < 5) {
-                if (g.state === 'PATROL') {
-                  g.wpIndex = (g.wpIndex + 1) % g.waypoints.length;
-                } else {
-                  g.state = 'PATROL';
-                  g.chestAlert = false;
-                }
-                g.pathTimer = 0;
-              }
-            }
-          } else if (g.type === 'SPOTLIGHT') {
-            g.facingAngle += dt * 1.1;
-          }
-
-          var finalDist = Math.hypot(player.x - g.x, player.y - g.y);
-          if (finalDist <= player.radius + g.radius - 1 && ghostTimer <= 0) {
-            var reason = g.type === 'SPOTLIGHT'
-              ? t('capSpotlight')
-              : (g.type === 'ECHO_HUNTER' ? t('capEcho') : t('capGuard'));
-            onCapture(reason);
-            return;
-          }
-        }
-
-        updateCamera(dt);
-      }
+            
 
       function updateCamera(dt) {
         var vw = window.innerWidth;
