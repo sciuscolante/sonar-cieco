@@ -51,7 +51,6 @@
       touch-action: none;
     }
 
-    /* Overlay screens: strictly non-interactive when closed */
     .overlay-screen {
       position: fixed;
       inset: 0;
@@ -70,7 +69,6 @@
       pointer-events: auto !important;
     }
 
-    /* Symmetric 3-column chapter selector on Start Menu */
     .start-chapter-grid {
       display: grid;
       grid-template-columns: 46px 1fr 46px;
@@ -79,7 +77,6 @@
       width: 100%;
     }
 
-    /* Symmetric 5x2 grid for all 10 Chapter boxes in Levels Modal */
     .chapters-grid-5x2 {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -100,7 +97,6 @@
       transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    /* Symmetric 5x2 grid for the 10 Levels inside selected chapter */
     .levels-grid-5x2 {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -121,7 +117,6 @@
       transition: transform 0.12s ease, background-color 0.15s ease;
     }
 
-    /* Pre-match Briefing Banner */
     #briefingOverlay {
       position: fixed;
       top: 4.25rem;
@@ -137,6 +132,17 @@
     #briefingOverlay.is-open {
       display: block;
       pointer-events: auto;
+    }
+
+    #tutorialBanner {
+      position: fixed;
+      top: 4.35rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      width: 92%;
+      max-width: 30rem;
+      pointer-events: none;
     }
 
     @keyframes pulseAlarm {
@@ -182,8 +188,12 @@
       </div>
     </div>
 
-    <!-- Right: Store / PRO & Sound -->
+    <!-- Right: Leaderboard, Store & Sound -->
     <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+      <button type="button" id="btnHudLeaderboard" class="bg-slate-900/95 hover:bg-slate-800 border border-amber-400/50 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-amber-300 shadow-lg backdrop-blur-md active:scale-95" title="Classifica">
+        🏆
+      </button>
+
       <button type="button" id="btnHudStore" class="flex items-center justify-center gap-1.5 bg-gradient-to-r from-amber-500/25 to-orange-500/25 hover:from-amber-500/35 hover:to-orange-500/35 border border-amber-400/70 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-extrabold text-amber-300 shadow-lg backdrop-blur-md active:scale-95">
         <span>★</span>
         <span id="hudStoreText">NEGOZIO / PRO</span>
@@ -196,11 +206,24 @@
     </div>
   </div>
 
+  <!-- LEVEL 1 GUIDED TUTORIAL BANNER (3 STEPS) -->
+  <div id="tutorialBanner" class="hidden">
+    <div class="bg-slate-950/95 border border-cyan-400/70 rounded-2xl px-3.5 py-2.5 shadow-2xl backdrop-blur-md flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span id="tutorialStepBadge" class="shrink-0 px-2 py-0.5 rounded-lg bg-cyan-400 text-slate-950 font-mono-tech text-[10px] font-extrabold">1/3</span>
+        <span id="tutorialStepText" class="text-xs sm:text-sm font-bold text-cyan-100 leading-snug">...</span>
+      </div>
+      <button type="button" id="btnSkipTutorial" class="pointer-events-auto shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-mono-tech text-[10px] font-bold">
+        SALTA
+      </button>
+    </div>
+  </div>
+
   <!-- PRE-MATCH TACTICAL BRIEFING BANNER -->
   <div id="briefingOverlay">
     <div class="bg-slate-950/95 border border-sky-400/60 rounded-2xl p-3 sm:p-4 shadow-2xl backdrop-blur-md">
       <div class="flex items-center justify-between gap-2 mb-1.5">
-        <span class="text-[11px] font-mono-tech font-extrabold tracking-wider text-sky-400 uppercase">RADAR TATTICO PRE-COLPO</span>
+        <span id="briefingTitle" class="text-[11px] font-mono-tech font-extrabold tracking-wider text-sky-400 uppercase">RADAR TATTICO PRE-COLPO</span>
         <button type="button" id="btnBriefingStartNow" class="bg-sky-400 hover:bg-sky-300 text-slate-950 font-mono-tech text-[11px] font-extrabold px-3 py-1 rounded-lg shadow transition active:scale-95">
           INIZIA SUBITO →
         </button>
@@ -218,7 +241,7 @@
   </div>
 
   <!-- TOAST FEEDBACK -->
-  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-200">
     <div id="toastMessage" class="bg-slate-900/95 border border-cyan-400/60 text-cyan-200 font-mono-tech text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-2xl text-center">
       Notifica
     </div>
@@ -239,28 +262,28 @@
         <span class="absolute top-1 left-1.5 text-[9px] font-mono-tech text-slate-500">1</span>
         <span id="badgeDecoy" class="absolute top-1 right-1.5 text-[10px] font-mono-tech font-extrabold text-cyan-300">2</span>
         <span class="text-base sm:text-lg leading-none mb-0.5">📡</span>
-        <span class="text-[9px] sm:text-[10px] font-bold leading-tight text-center">ESCA<br>SONORA</span>
+        <span id="lblGadgetDecoy" class="text-[9px] sm:text-[10px] font-bold leading-tight text-center">ESCA<br>SONORA</span>
       </button>
 
       <button type="button" id="btnGadgetFlash" class="relative flex flex-col items-center justify-center w-14 h-16 sm:w-16 sm:h-18 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 active:scale-95">
         <span class="absolute top-1 left-1.5 text-[9px] font-mono-tech text-slate-500">2</span>
         <span id="badgeFlash" class="absolute top-1 right-1.5 text-[10px] font-mono-tech font-extrabold text-amber-300">0</span>
         <span class="text-base sm:text-lg leading-none mb-0.5">☀️</span>
-        <span class="text-[9px] sm:text-[10px] font-bold leading-tight text-center">FLASH<br>SONAR</span>
+        <span id="lblGadgetFlash" class="text-[9px] sm:text-[10px] font-bold leading-tight text-center">FLASH<br>SONAR</span>
       </button>
 
       <button type="button" id="btnGadgetEmp" class="relative flex flex-col items-center justify-center w-14 h-16 sm:w-16 sm:h-18 rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-500/40 text-sky-300 active:scale-95">
         <span class="absolute top-1 left-1.5 text-[9px] font-mono-tech text-slate-500">3</span>
         <span id="badgeEmp" class="absolute top-1 right-1.5 text-[10px] font-mono-tech font-extrabold text-sky-300">0</span>
         <span class="text-base sm:text-lg leading-none mb-0.5">⚡</span>
-        <span class="text-[9px] sm:text-[10px] font-bold leading-tight text-center">CAMPO<br>EMP</span>
+        <span id="lblGadgetEmp" class="text-[9px] sm:text-[10px] font-bold leading-tight text-center">CAMPO<br>EMP</span>
       </button>
 
       <button type="button" id="btnGadgetGhost" class="relative flex flex-col items-center justify-center w-14 h-16 sm:w-16 sm:h-18 rounded-xl bg-slate-900 hover:bg-slate-800 border border-purple-500/40 text-purple-300 active:scale-95">
         <span class="absolute top-1 left-1.5 text-[9px] font-mono-tech text-slate-500">4</span>
         <span id="badgeGhost" class="absolute top-1 right-1.5 text-[10px] font-mono-tech font-extrabold text-purple-300">0</span>
         <span class="text-base sm:text-lg leading-none mb-0.5">👻</span>
-        <span class="text-[9px] sm:text-[10px] font-bold leading-tight text-center">PASSO<br>FANTASMA</span>
+        <span id="lblGadgetGhost" class="text-[9px] sm:text-[10px] font-bold leading-tight text-center">PASSO<br>FANTASMA</span>
       </button>
     </div>
 
@@ -273,10 +296,10 @@
             <circle cx="12" cy="12" r="2.5"/>
             <path stroke-linecap="round" d="M16.24 7.76a6 6 0 010 8.49m-8.48-.01a6 6 0 010-8.49m11.31-2.82a10 10 0 010 14.14m-14.14 0a10 10 0 010-14.14"/>
           </svg>
-          <span class="font-mono-tech text-[10px] sm:text-xs font-extrabold tracking-wide">IMPULSO</span>
+          <span id="lblSonarPulse" class="font-mono-tech text-[10px] sm:text-xs font-extrabold tracking-wide">IMPULSO</span>
         </div>
       </button>
-      <span class="text-[10px] font-mono-tech text-slate-400 mt-1 hidden sm:block">Tocca: Sussurro | Tieni: Eco</span>
+      <span id="lblSonarHint" class="text-[10px] font-mono-tech text-slate-400 mt-1 hidden sm:block">Tocca: Sussurro | Tieni: Eco</span>
     </div>
   </div>
 
@@ -284,15 +307,33 @@
   <!-- OVERLAY 1: MAIN START MENU (OPEN BY DEFAULT)              -->
   <!-- ========================================================= -->
   <div id="startOverlay" class="overlay-screen is-open">
-    <div class="w-full max-w-lg bg-slate-900 border border-cyan-500/40 rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col items-center text-center">
-      <div class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono-tech text-[11px] sm:text-xs font-bold mb-3">
+    <div class="w-full max-w-lg max-h-[94dvh] overflow-y-auto bg-slate-900 border border-cyan-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl flex flex-col items-center text-center">
+
+      <!-- Top Utility Bar: How to Play, Trophy, Language Toggle -->
+      <div class="w-full flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnMainHowTo" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-mono-tech text-xs font-extrabold active:scale-95">
+            <span>?</span>
+            <span id="lblBtnHowTo">COME SI GIOCA</span>
+          </button>
+          <button type="button" id="btnMainLeaderboard" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-mono-tech text-xs font-extrabold active:scale-95">
+            <span>🏆</span>
+            <span id="lblBtnRank">CLASSIFICA</span>
+          </button>
+        </div>
+        <button type="button" id="btnToggleLang" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-mono-tech text-xs font-extrabold active:scale-95">
+          IT / EN
+        </button>
+      </div>
+
+      <div id="startBadgeTop" class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono-tech text-[11px] sm:text-xs font-bold mb-2">
         100 LIVELLI • 10 CAPITOLI • COLPO INFINITO
       </div>
 
-      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-1">
+      <h1 id="startTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-1">
         SONAR <span class="text-cyan-400">CIECO</span>
       </h1>
-      <p class="text-xs sm:text-sm font-mono-tech text-slate-400 mb-4">COLPO AL BUIO — INFILTRAZIONE ACUSTICA</p>
+      <p id="startSubtitle" class="text-xs sm:text-sm font-mono-tech text-slate-400 mb-4">COLPO AL BUIO — INFILTRAZIONE ACUSTICA</p>
 
       <!-- SYMMETRIC 3-COLUMN CENTERED CHAPTER SELECTOR -->
       <div class="start-chapter-grid bg-slate-950/90 border border-slate-800 rounded-2xl p-2 mb-4">
@@ -313,18 +354,18 @@
       </div>
 
       <!-- Compact Rules Summary -->
-      <div class="w-full space-y-2 text-left text-xs mb-5">
+      <div class="w-full space-y-2 text-left text-xs mb-4">
         <div class="flex items-center gap-2.5 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
           <span class="text-base">🗺️</span>
-          <span><strong class="text-sky-300">Mappa Pre-Colpo:</strong> Memorizza uscita, forzieri e guardie prima del buio.</span>
+          <span id="ruleSummary1"><strong class="text-sky-300">Mappa Pre-Colpo:</strong> Memorizza uscita, forzieri e guardie prima del buio.</span>
         </div>
         <div class="flex items-center gap-2.5 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
           <span class="text-base">👁️</span>
-          <span><strong class="text-rose-300">Segnali Guardie:</strong> Lampeggiano ogni 3-5s; mostrano <strong class="text-rose-400">!</strong> rosso se ti inseguono.</span>
+          <span id="ruleSummary2"><strong class="text-rose-300">Segnali Guardie:</strong> Lampeggiano ogni 3-5s; mostrano <strong class="text-rose-400">!</strong> rosso se ti inseguono.</span>
         </div>
         <div class="flex items-center gap-2.5 bg-slate-950/70 border border-slate-800 rounded-xl p-2.5">
           <span class="text-base">💎</span>
-          <span><strong class="text-amber-300">Obiettivo:</strong> Scassina il forziere (3s) e scappa verso l'uscita verde.</span>
+          <span id="ruleSummary3"><strong class="text-amber-300">Obiettivo:</strong> Scassina il forziere (3s) e scappa verso l'uscita verde.</span>
         </div>
       </div>
 
@@ -348,11 +389,10 @@
   <!-- ========================================================= -->
   <div id="levelsOverlay" class="overlay-screen">
     <div class="w-full max-w-2xl max-h-[92dvh] flex flex-col bg-slate-900 border border-cyan-500/40 rounded-3xl p-4 sm:p-6 shadow-2xl">
-      <!-- Header -->
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-lg sm:text-2xl font-extrabold text-white">SELEZIONA MISSIONE</h2>
-          <p class="text-[11px] sm:text-xs font-mono-tech text-slate-400">Gioca gratis fino al Livello 100 o sblocca un capitolo</p>
+          <h2 id="levelsModalTitle" class="text-lg sm:text-2xl font-extrabold text-white">SELEZIONA MISSIONE</h2>
+          <p id="levelsModalSub" class="text-[11px] sm:text-xs font-mono-tech text-slate-400">Supera ogni livello per sbloccare il successivo</p>
         </div>
         <button type="button" id="btnCloseLevels" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
       </div>
@@ -361,30 +401,19 @@
       <div class="mb-3 p-3 rounded-2xl bg-gradient-to-r from-purple-950/90 via-indigo-950/90 to-slate-900 border border-purple-500/50 flex items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
-            <span class="text-xs sm:text-sm font-extrabold text-purple-300">∞ COLPO INFINITO</span>
+            <span id="lblEndlessTitle" class="text-xs sm:text-sm font-extrabold text-purple-300">∞ COLPO INFINITO</span>
             <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech text-[10px] font-extrabold">PRO</span>
           </div>
-          <p class="text-[11px] text-slate-300 mt-0.5">Record: <strong id="endlessRecordLabel" class="text-purple-300 font-mono-tech">Piano 1</strong></p>
+          <p class="text-[11px] text-slate-300 mt-0.5"><span id="lblEndlessRecPrefix">Record:</span> <strong id="endlessRecordLabel" class="text-purple-300 font-mono-tech">Piano 1</strong></p>
         </div>
         <button type="button" id="btnStartEndless" class="px-3.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-mono-tech text-xs font-extrabold shadow active:scale-95">
           GIOCA INFINITO
         </button>
       </div>
 
-      <!-- SYMMETRIC 5x2 GRID FOR ALL 10 CHAPTERS -->
-      <div id="chaptersGrid5x2" class="chapters-grid-5x2 mb-3">
-        <!-- Populated via JS -->
-      </div>
-
-      <!-- CENTERED SELECTED CHAPTER BANNER -->
-      <div id="selectedChapterBanner" class="w-full bg-slate-950/90 border border-slate-800 rounded-2xl p-3 mb-3 flex flex-col items-center justify-center text-center gap-2">
-        <!-- Populated via JS -->
-      </div>
-
-      <!-- SYMMETRIC 5x2 GRID FOR THE 10 LEVELS -->
-      <div id="levelsGrid5x2" class="levels-grid-5x2 overflow-y-auto flex-1">
-        <!-- Populated via JS -->
-      </div>
+      <div id="chaptersGrid5x2" class="chapters-grid-5x2 mb-3"></div>
+      <div id="selectedChapterBanner" class="w-full bg-slate-950/90 border border-slate-800 rounded-2xl p-3 mb-3 flex flex-col items-center justify-center text-center gap-2"></div>
+      <div id="levelsGrid5x2" class="levels-grid-5x2 overflow-y-auto flex-1"></div>
     </div>
   </div>
 
@@ -394,40 +423,44 @@
   <div id="storeOverlay" class="overlay-screen">
     <div class="w-full max-w-xl max-h-[92dvh] overflow-y-auto bg-slate-900 border border-amber-400/50 rounded-3xl p-4 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between gap-2 mb-1">
-        <h2 class="text-xl sm:text-2xl font-extrabold text-amber-300">NEGOZIO TATTICO</h2>
+        <h2 id="storeModalTitle" class="text-xl sm:text-2xl font-extrabold text-amber-300">NEGOZIO TATTICO</h2>
         <button type="button" id="btnCloseStore" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
       </div>
-      <p class="text-xs font-mono-tech text-slate-400 mb-4">Simulatore acquisti in-app • Listino ufficiale</p>
+      <p id="storeModalSub" class="text-xs font-mono-tech text-slate-400 mb-4">Potenzia il tuo arsenale e scala la classifica mondiale</p>
 
-      <!-- Inventory Summary -->
-      <div class="grid grid-cols-4 gap-2 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 mb-4 text-center font-mono-tech">
+      <!-- Inventory Summary (5 columns: Decoy, Flash, EMP, Ghost, Plan) -->
+      <div class="grid grid-cols-5 gap-1.5 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 mb-4 text-center font-mono-tech">
         <div>
-          <div class="text-[10px] text-slate-400">FLASH</div>
+          <div id="lblInvDecoy" class="text-[9px] text-slate-400">ESCHE+</div>
+          <div id="invDecoyVal" class="text-sm font-extrabold text-cyan-300">0</div>
+        </div>
+        <div>
+          <div class="text-[9px] text-slate-400">FLASH</div>
           <div id="invFlashVal" class="text-sm font-extrabold text-amber-300">0</div>
         </div>
         <div>
-          <div class="text-[10px] text-slate-400">EMP</div>
+          <div class="text-[9px] text-slate-400">EMP</div>
           <div id="invEmpVal" class="text-sm font-extrabold text-sky-300">0</div>
         </div>
         <div>
-          <div class="text-[10px] text-slate-400">FANTASMA</div>
+          <div id="lblInvGhost" class="text-[9px] text-slate-400">FANTASMA</div>
           <div id="invGhostVal" class="text-sm font-extrabold text-purple-300">0</div>
         </div>
         <div>
-          <div class="text-[10px] text-slate-400">PIANO</div>
+          <div id="lblInvPlan" class="text-[9px] text-slate-400">PIANO</div>
           <div id="invPlanVal" class="text-xs font-extrabold text-slate-300 mt-0.5">BASE</div>
         </div>
       </div>
 
       <!-- Pass Completo PRO (3,99 €) -->
       <div class="relative bg-gradient-to-br from-amber-500/20 via-slate-950 to-slate-950 border-2 border-amber-400 rounded-2xl p-4 mb-3 shadow-lg">
-        <span class="absolute -top-2.5 right-4 bg-amber-400 text-slate-950 font-mono-tech text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">MIGLIOR OFFERTA</span>
+        <span id="lblBestOffer" class="absolute -top-2.5 right-4 bg-amber-400 text-slate-950 font-mono-tech text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">MIGLIOR OFFERTA</span>
         <div class="flex items-start justify-between gap-3">
           <div>
-            <h3 class="text-base sm:text-lg font-extrabold text-white">Pass Completo PRO "Sblocca Tutto"</h3>
-            <ul class="text-xs text-slate-300 space-y-1 mt-1.5">
-              <li>✓ Sblocca subito <b>tutti i 100 Livelli</b> + <b>Colpo Infinito</b></li>
-              <li>✓ <b>1 carica ricaricabile gratis</b> a ogni missione di Flash, EMP e Fantasma</li>
+            <h3 id="lblProPassTitle" class="text-base sm:text-lg font-extrabold text-white">Pass Completo PRO "Sblocca Tutto"</h3>
+            <ul id="lblProPassList" class="text-xs text-slate-300 space-y-1 mt-1.5">
+              <li>✓ Sblocca subito <b>tutti i 10 Capitoli</b> + <b>Colpo Infinito</b></li>
+              <li>✓ <b>+1 carica ricaricabile gratis</b> a ogni missione di Esca, Flash, EMP e Fantasma</li>
               <li>✓ <b>Briefing Esteso</b> + <b>Skin Sonar</b> + <b>Zero Pubblicità</b></li>
             </ul>
           </div>
@@ -437,7 +470,7 @@
         </div>
 
         <div class="mt-3 pt-3 border-t border-amber-400/20">
-          <div class="text-[11px] font-mono-tech text-amber-200/80 mb-1.5">SKIN ONDE SONAR (ESCLUSIVA PRO):</div>
+          <div id="lblSkinsTitle" class="text-[11px] font-mono-tech text-amber-200/80 mb-1.5">SKIN ONDE SONAR (ESCLUSIVA PRO):</div>
           <div id="skinsGrid" class="grid grid-cols-4 gap-1.5"></div>
         </div>
       </div>
@@ -445,8 +478,8 @@
       <!-- Sblocco Capitolo Singolo (0,99 €) -->
       <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 mb-2.5 flex items-center justify-between gap-3">
         <div>
-          <div class="text-sm font-bold text-cyan-300" id="nextChapterOfferTitle">Sblocco Capitolo Successivo (10 Livelli)</div>
-          <p class="text-xs text-slate-400 mt-0.5">Salta al blocco successivo + <b>Kit Sopravvivenza</b> (+1 EMP, +1 Flash, +1 Fantasma).</p>
+          <div class="text-sm font-bold text-cyan-300" id="nextChapterOfferTitle">Sblocco Capitolo Successivo</div>
+          <p id="lblChapterSkipDesc" class="text-xs text-slate-400 mt-0.5">Sblocca il capitolo successivo + <b>Kit Sopravvivenza</b> (+2 Esche, +1 EMP, +1 Flash, +1 Fantasma).</p>
         </div>
         <button type="button" id="btnBuyChapterSkip" class="shrink-0 px-3.5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono-tech text-xs font-extrabold active:scale-95">
           0,99 €
@@ -456,8 +489,8 @@
       <!-- Pacchetto Arsenale Tattico (1,49 €) -->
       <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 mb-2.5 flex items-center justify-between gap-3">
         <div>
-          <div class="text-sm font-bold text-purple-300">Pacchetto Arsenale Tattico</div>
-          <p class="text-xs text-slate-400 mt-0.5">Scorta immediata di <b>15 Gadget</b> (+5 EMP, +5 Flash, +5 Fantasma).</p>
+          <div id="lblArsenalTitle" class="text-sm font-bold text-purple-300">Pacchetto Arsenale Tattico</div>
+          <p id="lblArsenalDesc" class="text-xs text-slate-400 mt-0.5">Scorta immediata di <b>20 Gadget</b> (+5 Esche, +5 EMP, +5 Flash, +5 Fantasma).</p>
         </div>
         <button type="button" id="btnBuyArsenalPack" class="shrink-0 px-3.5 py-2 rounded-xl bg-purple-500 hover:bg-purple-400 text-slate-950 font-mono-tech text-xs font-extrabold active:scale-95">
           1,49 €
@@ -465,19 +498,14 @@
       </div>
 
       <!-- Rimozione Pubblicità (1,99 €) -->
-      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 mb-4 flex items-center justify-between gap-3">
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 mb-2 flex items-center justify-between gap-3">
         <div>
-          <div class="text-sm font-bold text-emerald-300">Rimozione Pubblicità (No Ads)</div>
-          <p class="text-xs text-slate-400 mt-0.5">Elimina gli annunci automatici tra una partita e l'altra.</p>
+          <div id="lblNoAdsTitle" class="text-sm font-bold text-emerald-300">Rimozione Pubblicità (No Ads)</div>
+          <p id="lblNoAdsDesc" class="text-xs text-slate-400 mt-0.5">Elimina gli annunci automatici tra una partita e l'altra.</p>
         </div>
         <button type="button" id="btnBuyNoAdsPack" class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono-tech text-xs font-extrabold active:scale-95">
           1,99 €
         </button>
-      </div>
-
-      <div class="flex items-center justify-between text-[11px] font-mono-tech text-slate-500 pt-2 border-t border-slate-800">
-        <span>Simulatore Acquisti Test</span>
-        <button type="button" id="btnResetDemo" class="text-rose-400 hover:underline">Reset Dati Demo</button>
       </div>
     </div>
   </div>
@@ -491,15 +519,15 @@
       <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-500/20 border border-rose-500/50 flex items-center justify-center text-2xl">
         🚨
       </div>
-      <h2 class="text-2xl font-extrabold text-rose-400 mb-1">SCOPERTO!</h2>
+      <h2 id="lblGameOverTitle" class="text-2xl font-extrabold text-rose-400 mb-1">SCOPERTO!</h2>
       <p id="captureReasonText" class="text-xs sm:text-sm text-slate-300 mb-5">Una guardia ti ha catturato.</p>
 
       <div class="mb-3">
         <button type="button" id="btnAdRescue" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 active:scale-95">
-          <span>🎬 GUARDA SPOT (GRATIS) → EMP SALVA-VITA 4s</span>
+          <span id="lblBtnAdRescue">🎬 GUARDA SPOT (GRATIS) → EMP SALVA-VITA 4s</span>
         </button>
         <div id="adProgressBox" class="hidden mt-2 bg-slate-950 border border-sky-500/40 rounded-xl p-3">
-          <div class="text-xs font-mono-tech text-sky-300 mb-1.5">Riproduzione spot in corso...</div>
+          <div id="lblAdProgress" class="text-xs font-mono-tech text-sky-300 mb-1.5">Caricamento spot in corso...</div>
           <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
             <div id="adProgressFill" class="h-full bg-sky-400" style="width: 0%"></div>
           </div>
@@ -517,7 +545,7 @@
 
     <!-- VICTORY -->
     <div id="victoryBox" class="hidden w-full max-w-md bg-slate-900 border border-emerald-500/60 rounded-3xl p-6 text-center shadow-2xl">
-      <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-mono-tech text-xs font-bold mb-2">
+      <div id="lblVictoryBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 font-mono-tech text-xs font-bold mb-2">
         MISSIONE COMPLETATA
       </div>
       <h2 id="victoryHeading" class="text-2xl font-extrabold text-white mb-2">COLPO RIUSCITO!</h2>
@@ -529,7 +557,7 @@
       </div>
 
       <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 text-left font-mono-tech text-xs space-y-1.5 mb-5">
-        <div class="flex justify-between text-emerald-400">
+        <div id="vicStatGoal" class="flex justify-between text-emerald-400">
           <span>1. Bottino recuperato & fuga</span>
           <span>✓</span>
         </div>
@@ -546,6 +574,71 @@
       <button type="button" id="btnNextMission" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg active:scale-95">
         LIVELLO SUCCESSIVO →
       </button>
+
+      <button type="button" id="btnVictoryLeaderboard" class="w-full mt-2.5 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold active:scale-95">
+        🏆 VEDI POSIZIONE IN CLASSIFICA
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OVERLAY 5: HOW TO PLAY / COME SI GIOCA                    -->
+  <!-- ========================================================= -->
+  <div id="howToOverlay" class="overlay-screen">
+    <div class="w-full max-w-lg max-h-[92dvh] overflow-y-auto bg-slate-900 border border-cyan-500/40 rounded-3xl p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <h2 id="howToTitle" class="text-xl font-extrabold text-cyan-300">COME SI GIOCA</h2>
+        <button type="button" id="btnCloseHowTo" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+      </div>
+
+      <div id="howToContent" class="space-y-3 text-xs sm:text-sm text-slate-200"></div>
+
+      <button type="button" id="btnHowToPlayNow" class="w-full mt-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-extrabold text-sm active:scale-95">
+        HO CAPITO, INIZIA!
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OVERLAY 6: GLOBAL LEADERBOARD (FIREBASE REALTIME DB)      -->
+  <!-- ========================================================= -->
+  <div id="leaderboardOverlay" class="overlay-screen">
+    <div class="w-full max-w-lg max-h-[92dvh] flex flex-col bg-slate-900 border border-amber-400/50 rounded-3xl p-4 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 id="lbModalTitle" class="text-xl font-extrabold text-amber-300">🏆 CLASSIFICA MONDIALE</h2>
+          <p id="lbModalSub" class="text-[11px] font-mono-tech text-slate-400">Punteggio = Livelli × 100 + Stelle × 25 + Infinito × 50</p>
+        </div>
+        <button type="button" id="btnCloseLeaderboard" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+      </div>
+
+      <!-- Agent Name Input -->
+      <div class="flex items-center gap-2 mb-3 bg-slate-950/90 border border-slate-800 rounded-2xl p-2">
+        <input type="text" id="inputAgentName" maxlength="16" placeholder="Nome Agente..." class="flex-1 bg-transparent text-white font-mono-tech text-xs sm:text-sm px-2 py-1 outline-none" />
+        <button type="button" id="btnSaveAgentName" class="px-3 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-mono-tech text-xs font-extrabold active:scale-95">
+          SALVA
+        </button>
+      </div>
+
+      <!-- Personal Global Rank Card (always visible even outside Top 50) -->
+      <div id="myRankCard" class="mb-3 p-3 rounded-2xl bg-gradient-to-r from-cyan-950/90 to-slate-950 border border-cyan-400/50 flex items-center justify-between gap-2">
+        <div>
+          <div id="lblMyRankTag" class="text-[10px] font-mono-tech text-cyan-300 uppercase font-bold">LA TUA POSIZIONE MONDIALE</div>
+          <div class="flex items-baseline gap-2 mt-0.5">
+            <span id="myRankNumber" class="text-xl font-mono-tech font-extrabold text-white">#—</span>
+            <span id="myRankTotal" class="text-xs font-mono-tech text-slate-400"></span>
+          </div>
+        </div>
+        <div class="text-right font-mono-tech">
+          <div id="myRankScore" class="text-sm font-extrabold text-amber-300">0 PT</div>
+          <div id="myRankDetails" class="text-[10px] text-slate-300">0 LIV • 0 ★</div>
+        </div>
+      </div>
+
+      <!-- Top 50 List -->
+      <div id="lbListContainer" class="flex-1 overflow-y-auto space-y-1.5 pr-1 min-h-[180px]">
+        <div class="text-center text-xs font-mono-tech text-slate-400 py-8">Caricamento classifica...</div>
+      </div>
     </div>
   </div>
 
@@ -554,21 +647,338 @@
   <!-- ========================================================= -->
   <script>
     (function () {
-      // Hide static file viewer warning immediately
       var warnEl = document.getElementById('jsWarningBanner');
       if (warnEl) warnEl.style.display = 'none';
 
+      var FIREBASE_DB_URL = 'https://sonar-cieco-default-rtdb.europe-west1.firebasedatabase.app';
+
       // -------------------------------------------------------
-      // 1. SAFE OVERLAY CONTROLLER
+      // 1. TRANSLATION DICTIONARY (IT / EN)
+      // -------------------------------------------------------
+      var I18N = {
+        it: {
+          howToBtn: 'COME SI GIOCA',
+          rankBtn: 'CLASSIFICA',
+          badgeTop: '100 LIVELLI • 10 CAPITOLI • COLPO INFINITO',
+          titleHtml: 'SONAR <span class="text-cyan-400">CIECO</span>',
+          subtitle: 'COLPO AL BUIO — INFILTRAZIONE ACUSTICA',
+          chapterLabel: 'CAPITOLO {id} • LIVELLI {range}',
+          rule1: '<strong class="text-sky-300">Mappa Pre-Colpo:</strong> Memorizza uscita, forzieri e guardie prima del buio.',
+          rule2: '<strong class="text-rose-300">Segnali Guardie:</strong> Lampeggiano ogni 3-5s; mostrano <strong class="text-rose-400">!</strong> rosso se ti inseguono.',
+          rule3: '<strong class="text-amber-300">Obiettivo:</strong> Scassina il forziere (3s) e scappa verso l\'uscita verde.',
+          playNow: 'GIOCA ORA',
+          levelsBtn: '100 LIVELLI',
+          storeBtn: '★ NEGOZIO & PRO',
+          hudStore: 'NEGOZIO / PRO',
+          hudStorePro: '★ PRO ATTIVO',
+          hudCap: 'CAP ',
+          hudLvl: 'LIV ',
+          hudEndless: 'INFINITO',
+          hudFloor: 'PIANO ',
+          phaseBriefing: 'RADAR PRE-COLPO',
+          phaseHacking: 'SCASSO IN CORSO...',
+          phaseFindChest: '1. TROVA IL FORZIERE',
+          phaseFindChests: '1. TROVA {n} FORZIERI',
+          phaseEscape: '2. CORRI ALL\'USCITA!',
+          briefingTitle: 'RADAR TATTICO PRE-COLPO',
+          briefingStart: 'INIZIA SUBITO →',
+          briefingStep1: '1/3 POSIZIONE <span class="text-emerald-400">USCITA DI FUGA</span>',
+          briefingStep2One: '2/3 BERSAGLIO: <span class="text-amber-400">FORZIERE DA SCASSINARE</span>',
+          briefingStep2Many: '2/3 BERSAGLIO: <span class="text-amber-400">2 FORZIERI DA SCASSINARE</span>',
+          briefingStep3: '3/3 POSIZIONE DELLE <span class="text-rose-400">{n} GUARDIE (!)</span>',
+          briefingThreats: 'MINACCE: {n} GUARDIE [{list}]',
+          gDecoy: 'ESCA<br>SONORA',
+          gFlash: 'FLASH<br>SONAR',
+          gEmp: 'CAMPO<br>EMP',
+          gGhost: 'PASSO<br>FANTASMA',
+          sonarBtn: 'IMPULSO',
+          sonarHint: 'Tocca: Sussurro | Tieni: Eco',
+          ghostPill: '👻 PASSO FANTASMA: {s}s',
+          skipTut: 'SALTA',
+          tut1: 'Tocca il tasto IMPULSO in basso a destra per vedere i muri al buio!',
+          tut2: 'Trascina sullo schermo (o usa WASD) e raggiungi il Forziere dorato!',
+          tut3: 'Forziere aperto! Evita le guardie e corri verso l\'Uscita verde!',
+          levelsTitle: 'SELEZIONA MISSIONE',
+          levelsSub: 'Supera ogni livello in ordine per sbloccare il successivo',
+          endlessTitle: '∞ COLPO INFINITO',
+          endlessRecPrefix: 'Record:',
+          endlessPlay: 'GIOCA INFINITO',
+          floorWord: 'Piano',
+          chUnlocked: 'CAPITOLO SBLOCCATO ✓',
+          chUnlockBtn: 'Sblocca Capitolo {id} (0,99 €) + 5 Gadget',
+          storeTitle: 'NEGOZIO TATTICO',
+          storeSub: 'Potenzia il tuo arsenale e scala la classifica mondiale',
+          invDecoy: 'ESCHE+',
+          invGhost: 'FANTASMA',
+          invPlan: 'PIANO',
+          bestOffer: 'MIGLIOR OFFERTA',
+          proTitle: 'Pass Completo PRO "Sblocca Tutto"',
+          proList: '<li>✓ Sblocca subito <b>tutti i 10 Capitoli</b> + <b>Colpo Infinito</b></li><li>✓ <b>+1 carica ricaricabile gratis</b> a ogni missione di Esca, Flash, EMP e Fantasma</li><li>✓ <b>Briefing Esteso</b> + <b>Skin Sonar</b> + <b>Zero Pubblicità</b></li>',
+          skinsTitle: 'SKIN ONDE SONAR (ESCLUSIVA PRO):',
+          chSkipOffer: 'Sblocco Capitolo {id} (Liv. {range})',
+          allChUnlocked: 'Tutti i 10 Capitoli Sbloccati!',
+          chSkipDesc: 'Sblocca subito il capitolo successivo + <b>Kit Sopravvivenza</b> (+2 Esche, +1 EMP, +1 Flash, +1 Fantasma).',
+          arsenalTitle: 'Pacchetto Arsenale Tattico',
+          arsenalDesc: 'Scorta immediata di <b>20 Gadget</b> (+5 Esche, +5 EMP, +5 Flash, +5 Fantasma).',
+          noAdsTitle: 'Rimozione Pubblicità (No Ads)',
+          noAdsDesc: 'Elimina gli annunci automatici tra una partita e l\'altra.',
+          activeCheck: 'ATTIVO ✓',
+          completeCheck: 'COMPLETO ✓',
+          skinUse: 'USA',
+          skinInUse: 'IN USO',
+          gameOverTitle: 'SCOPERTO!',
+          adRescueBtn: '🎬 GUARDA SPOT (GRATIS) → EMP SALVA-VITA 4s',
+          adLoading: 'Caricamento spot in corso...',
+          retryBtn: 'RIPROVA LIVELLO',
+          failStoreBtn: '★ POTENZIA ARSENALE O SALTA CAPITOLO',
+          vicBadge: 'MISSIONE COMPLETATA',
+          vicFloor: 'PIANO {n} SUPERATO!',
+          vicLevel: 'LIVELLO {n}/100 COMPLETATO!',
+          vicGoal: '1. Bottino recuperato & fuga',
+          vicPulses: '2. Impulsi sonar (max 16)',
+          vicStealth: '3. Zero allerte prima dello scasso',
+          vicNextFloor: 'SCENDI AL PIANO {n} →',
+          vicNextLvl: 'LIVELLO {n} →',
+          vicBack1: 'TORNA AL LIVELLO 1',
+          vicRankBtn: '🏆 VEDI POSIZIONE IN CLASSIFICA',
+          capSpotlight: 'Un Drone Faro ti ha inquadrato e catturato!',
+          capEcho: 'Un Eco-Cacciatore ti ha raggiunto durante il colpo!',
+          capGuard: 'Una guardia ti ha toccato e catturato!',
+          tMuteZone: 'Zona Anecoica: suono assorbito!',
+          tPressStart: 'Premi INIZIA SUBITO per giocare!',
+          tNoCharges: 'Cariche esaurite! Apri il Negozio per ricaricare.',
+          tDecoyThrown: 'Esca Sonora lanciata! Le guardie vicine vengono attirate.',
+          tFlashUsed: 'Granata Flash-Sonar: mappa illuminata per 3.8s!',
+          tEmpUsed: 'Campo EMP: {n} guardie paralizzate per 4.8s!',
+          tGhostUsed: 'Passo Fantasma attivo: invisibile per 5.5s!',
+          tGlassStep: 'Vetro calpestato! Rumore rilevato!',
+          tChestDone: 'Forziere aperto! Corri verso l\'Uscita verde!',
+          tChestFirst: 'Primo forziere aperto! Trova il secondo!',
+          tLevelLocked: 'Devi prima completare il Livello {n}!',
+          tChapterLocked: 'Capitolo {id} bloccato! Completa i precedenti o sbloccalo a 0,99 €.',
+          tChapterBought: 'Capitolo {id} sbloccato + Kit Sopravvivenza (+5 Gadget)!',
+          tProBought: '★ PASS PRO ATTIVATO! Tutti i capitoli e Colpo Infinito sbloccati!',
+          tArsenalBought: 'Arsenale aggiunto: +5 Esche, +5 Flash, +5 EMP, +5 Fantasma!',
+          tNoAdsBought: 'Pubblicità automatica rimossa con successo!',
+          tSkinNeedPro: 'Passa a PRO (3,99 €) per sbloccare tutte le Skin Sonar!',
+          tSkinSet: 'Skin Sonar impostata: {name}',
+          tEndlessNeedPro: 'La Modalità Colpo Infinito è inclusa nel Pass PRO (3,99 €)!',
+          tAudioOn: 'Audio attivato',
+          tAudioOff: 'Audio disattivato',
+          tEmpRescue: 'EMP SALVA-VITA ATTIVATO! Guardie paralizzate per 4s!',
+          tNameSaved: 'Nome Agente salvato e sincronizzato!',
+          tLangSwitched: 'Lingua impostata: Italiano',
+          howToTitle: 'COME SI GIOCA',
+          howToBtnOk: 'HO CAPITO, INIZIA!',
+          howToHtml:
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-cyan-300">1. Movimento & Sonar</strong><p class="text-slate-300 mt-1">Trascina il dito sullo schermo (o usa <b>WASD / Frecce</b>) per muoverti. <b>Tocca IMPULSO</b> per un sussurro silenzioso, oppure <b>tieni premuto</b> per un\'onda ampia che rivela più stanza ma attira le guardie vicine.</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Fasi del Colpo</strong><p class="text-slate-300 mt-1">Memorizza la mappa nel radar iniziale. Avvicinati al <b>Forziere dorato</b> e resta fermo 3 secondi per scassinarlo, poi corri verso l\'<b>Uscita verde</b> prima di farti prendere.</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-rose-300">3. Guardie e Segnali</strong><p class="text-slate-300 mt-1">Le guardie lampeggiano ogni 3–5 secondi. Il simbolo <b class="text-amber-400">?</b> significa che stanno investigando un rumore; il simbolo <b class="text-rose-400">!</b> rosso significa che ti stanno inseguendo!</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-purple-300">4. Gadget Tattici</strong><ul class="text-slate-300 mt-1 space-y-1"><li>📡 <b>Esca Sonora:</b> lancia un distrattore che attira lontano le sentinelle.</li><li>☀️ <b>Flash-Sonar:</b> illumina tutta la mappa per 3.8s e stordisce i nemici vicini.</li><li>⚡ <b>Campo EMP:</b> paralizza le guardie vicine per 4.8s.</li><li>👻 <b>Passo Fantasma:</b> silenzioso e invisibile per 5.5s.</li></ul></div>',
+          lbTitle: '🏆 CLASSIFICA MONDIALE',
+          lbSub: 'Punteggio = Livelli × 100 + Stelle × 25 + Infinito × 50',
+          lbPlaceholder: 'Inserisci Nome Agente...',
+          lbSave: 'SALVA',
+          lbMyRankTag: 'LA TUA POSIZIONE MONDIALE',
+          lbOfAgents: 'su {n} agenti',
+          lbLoading: 'Caricamento classifica mondiale...',
+          lbOffline: 'Classifica non raggiungibile (controlla la connessione).',
+          lbEmpty: 'Nessun agente ancora in classifica. Completa il Livello 1 per essere il #1!',
+          lbYouBadge: 'TU',
+          mapYou: 'TU',
+          mapExit: '1. USCITA',
+          mapChest: '2. FORZIERE',
+          guardNames: {
+            SPOTLIGHT: 'Droni Faro',
+            ECHO_HUNTER: 'Eco-Cacciatori',
+            FAST_SENTINEL: 'Sentinelle Rapide',
+            SENTINEL: 'Sentinelle Cieche'
+          },
+          chapters: [
+            { name: 'Caveau Sotterraneo', desc: 'Sentinelle Cieche: cacciano solo a orecchio.' },
+            { name: 'Laboratorio Criogenico', desc: 'Droni Faro: proiettano coni di luce visibili nel buio.' },
+            { name: 'Reattore Quantistico', desc: 'Eco-Cacciatori: rispondono ai tuoi ping con un urlo sonar.' },
+            { name: 'Ala Museale', desc: 'Pavimenti in Vetro: calpestarli fa rumore ma illumina la sala.' },
+            { name: 'Camera Anecoica', desc: 'Zone Mute Fonoassorbenti: assorbono il tuo sonar.' },
+            { name: 'Bunker Nucleare', desc: 'Doppio Forziere: scassina 2 casseforti prima di fuggire.' },
+            { name: 'Settore Ombra (Elite I)', desc: 'Sentinelle, Droni Faro e Pavimenti in Vetro.' },
+            { name: 'Abisso Criogenico (Elite II)', desc: 'Droni Faro, Eco-Cacciatori e Zone Mute.' },
+            { name: 'Cittadella Quantica (Elite III)', desc: 'Eco-Cacciatori, Vetro, Zone Mute e 2 Forzieri.' },
+            { name: 'Caveau Omega (Finale)', desc: 'La sfida finale con tutte le minacce insieme.' }
+          ],
+          skins: { chapter: 'Adattiva', gold: 'Oro Reale', neon: 'Verde Neon', crimson: 'Cremisi' }
+        },
+        en: {
+          howToBtn: 'HOW TO PLAY',
+          rankBtn: 'RANKING',
+          badgeTop: '100 LEVELS • 10 CHAPTERS • ENDLESS HEIST',
+          titleHtml: 'BLIND <span class="text-cyan-400">SONAR</span>',
+          subtitle: 'DARK HEIST — ACOUSTIC INFILTRATION',
+          chapterLabel: 'CHAPTER {id} • LEVELS {range}',
+          rule1: '<strong class="text-sky-300">Pre-Heist Map:</strong> Memorize exit, vaults, and guards before lights out.',
+          rule2: '<strong class="text-rose-300">Guard Signals:</strong> Blink every 3-5s; show red <strong class="text-rose-400">!</strong> when chasing you.',
+          rule3: '<strong class="text-amber-300">Objective:</strong> Crack the vault (3s) and escape to the green exit.',
+          playNow: 'PLAY NOW',
+          levelsBtn: '100 LEVELS',
+          storeBtn: '★ STORE & PRO',
+          hudStore: 'STORE / PRO',
+          hudStorePro: '★ PRO ACTIVE',
+          hudCap: 'CH ',
+          hudLvl: 'LVL ',
+          hudEndless: 'ENDLESS',
+          hudFloor: 'FLOOR ',
+          phaseBriefing: 'PRE-HEIST RADAR',
+          phaseHacking: 'CRACKING VAULT...',
+          phaseFindChest: '1. FIND THE VAULT',
+          phaseFindChests: '1. FIND {n} VAULTS',
+          phaseEscape: '2. RUN TO THE EXIT!',
+          briefingTitle: 'PRE-HEIST TACTICAL RADAR',
+          briefingStart: 'START NOW →',
+          briefingStep1: '1/3 LOCATING <span class="text-emerald-400">ESCAPE EXIT</span>',
+          briefingStep2One: '2/3 TARGET: <span class="text-amber-400">VAULT TO CRACK</span>',
+          briefingStep2Many: '2/3 TARGET: <span class="text-amber-400">2 VAULTS TO CRACK</span>',
+          briefingStep3: '3/3 TRACKING <span class="text-rose-400">{n} GUARDS (!)</span>',
+          briefingThreats: 'THREATS: {n} GUARDS [{list}]',
+          gDecoy: 'SOUND<br>DECOY',
+          gFlash: 'FLASH<br>SONAR',
+          gEmp: 'EMP<br>FIELD',
+          gGhost: 'GHOST<br>STEP',
+          sonarBtn: 'PULSE',
+          sonarHint: 'Tap: Whisper | Hold: Echo',
+          ghostPill: '👻 GHOST STEP: {s}s',
+          skipTut: 'SKIP',
+          tut1: 'Tap the PULSE button at the bottom-right to reveal walls in the dark!',
+          tut2: 'Drag anywhere on screen (or WASD) and reach the golden Vault!',
+          tut3: 'Vault cracked! Dodge the guards and run to the green Exit!',
+          levelsTitle: 'SELECT MISSION',
+          levelsSub: 'Beat each level in order to unlock the next one',
+          endlessTitle: '∞ ENDLESS HEIST',
+          endlessRecPrefix: 'Best:',
+          endlessPlay: 'PLAY ENDLESS',
+          floorWord: 'Floor',
+          chUnlocked: 'CHAPTER UNLOCKED ✓',
+          chUnlockBtn: 'Unlock Chapter {id} (€0.99) + 5 Gadgets',
+          storeTitle: 'TACTICAL STORE',
+          storeSub: 'Upgrade your arsenal and climb the global leaderboard',
+          invDecoy: 'DECOYS+',
+          invGhost: 'GHOST',
+          invPlan: 'PLAN',
+          bestOffer: 'BEST VALUE',
+          proTitle: 'Full PRO Pass "Unlock All"',
+          proList: '<li>✓ Instantly unlock <b>all 10 Chapters</b> + <b>Endless Heist</b></li><li>✓ <b>+1 free rechargeable charge</b> per mission for Decoy, Flash, EMP & Ghost</li><li>✓ <b>Extended Briefing</b> + <b>Sonar Skins</b> + <b>No Ads</b></li>',
+          skinsTitle: 'SONAR WAVE SKINS (PRO EXCLUSIVE):',
+          chSkipOffer: 'Unlock Chapter {id} (Lvl {range})',
+          allChUnlocked: 'All 10 Chapters Unlocked!',
+          chSkipDesc: 'Unlock the next chapter immediately + <b>Survival Kit</b> (+2 Decoys, +1 EMP, +1 Flash, +1 Ghost).',
+          arsenalTitle: 'Tactical Arsenal Pack',
+          arsenalDesc: 'Instant supply of <b>20 Gadgets</b> (+5 Decoys, +5 EMP, +5 Flash, +5 Ghost).',
+          noAdsTitle: 'Remove Ads (No Ads)',
+          noAdsDesc: 'Removes automatic ads between matches.',
+          activeCheck: 'ACTIVE ✓',
+          completeCheck: 'COMPLETE ✓',
+          skinUse: 'USE',
+          skinInUse: 'EQUIPPED',
+          gameOverTitle: 'BUSTED!',
+          adRescueBtn: '🎬 WATCH AD (FREE) → 4s LIFE-SAVER EMP',
+          adLoading: 'Loading ad...',
+          retryBtn: 'RETRY LEVEL',
+          failStoreBtn: '★ UPGRADE ARSENAL OR SKIP CHAPTER',
+          vicBadge: 'MISSION COMPLETE',
+          vicFloor: 'FLOOR {n} CLEARED!',
+          vicLevel: 'LEVEL {n}/100 CLEARED!',
+          vicGoal: '1. Loot secured & escaped',
+          vicPulses: '2. Sonar pulses (max 16)',
+          vicStealth: '3. Zero alerts before cracking',
+          vicNextFloor: 'DESCEND TO FLOOR {n} →',
+          vicNextLvl: 'LEVEL {n} →',
+          vicBack1: 'BACK TO LEVEL 1',
+          vicRankBtn: '🏆 VIEW GLOBAL RANKING',
+          capSpotlight: 'A Spotlight Drone spotted and caught you!',
+          capEcho: 'An Echo-Hunter tracked you down!',
+          capGuard: 'A guard caught you in the dark!',
+          tMuteZone: 'Anechoic Zone: sound absorbed!',
+          tPressStart: 'Tap START NOW to begin!',
+          tNoCharges: 'Out of charges! Open the Store to restock.',
+          tDecoyThrown: 'Sound Decoy thrown! Nearby guards are lured away.',
+          tFlashUsed: 'Flash-Sonar Grenade: full map revealed for 3.8s!',
+          tEmpUsed: 'EMP Field: {n} guards paralyzed for 4.8s!',
+          tGhostUsed: 'Ghost Step active: invisible for 5.5s!',
+          tGlassStep: 'Glass floor stepped on! Noise alert!',
+          tChestDone: 'Vault cracked! Run to the green Exit!',
+          tChestFirst: 'First vault cracked! Find the second one!',
+          tLevelLocked: 'Complete Level {n} first to unlock this level!',
+          tChapterLocked: 'Chapter {id} is locked! Beat previous levels or unlock for €0.99.',
+          tChapterBought: 'Chapter {id} unlocked + Survival Kit (+5 Gadgets)!',
+          tProBought: '★ PRO PASS ACTIVE! All chapters & Endless Heist unlocked!',
+          tArsenalBought: 'Arsenal added: +5 Decoys, +5 Flash, +5 EMP, +5 Ghost!',
+          tNoAdsBought: 'Automatic ads successfully removed!',
+          tSkinNeedPro: 'Upgrade to PRO (€3.99) to unlock all Sonar Skins!',
+          tSkinSet: 'Sonar Skin set: {name}',
+          tEndlessNeedPro: 'Endless Heist mode is included in the PRO Pass (€3.99)!',
+          tAudioOn: 'Audio enabled',
+          tAudioOff: 'Audio muted',
+          tEmpRescue: 'LIFE-SAVER EMP ACTIVATED! Guards stunned for 4s!',
+          tNameSaved: 'Agent Name saved & synced!',
+          tLangSwitched: 'Language set: English',
+          howToTitle: 'HOW TO PLAY',
+          howToBtnOk: 'GOT IT, LET\'S PLAY!',
+          howToHtml:
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-cyan-300">1. Movement & Sonar</strong><p class="text-slate-300 mt-1">Drag anywhere on screen (or use <b>WASD / Arrows</b>) to move. <b>Tap PULSE</b> for a quiet whisper, or <b>Hold</b> for a wide echo that reveals more walls but alerts nearby guards.</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Heist Phases</strong><p class="text-slate-300 mt-1">Memorize the pre-heist radar. Stand next to the <b>golden Vault</b> for 3 seconds to crack it, then sprint to the <b>green Exit</b>.</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-rose-300">3. Guards & Signals</strong><p class="text-slate-300 mt-1">Guards blink every 3–5 seconds. An amber <b class="text-amber-400">?</b> means they are investigating a noise; a red <b class="text-rose-400">!</b> means they are chasing you!</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-purple-300">4. Tactical Gadgets</strong><ul class="text-slate-300 mt-1 space-y-1"><li>📡 <b>Sound Decoy:</b> throws a distractor that lures sentinels away.</li><li>☀️ <b>Flash-Sonar:</b> reveals the entire map for 3.8s and stuns nearby guards.</li><li>⚡ <b>EMP Field:</b> paralyzes nearby guards for 4.8s.</li><li>👻 <b>Ghost Step:</b> silent & invisible for 5.5s.</li></ul></div>',
+          lbTitle: '🏆 GLOBAL LEADERBOARD',
+          lbSub: 'Score = Levels × 100 + Stars × 25 + Endless × 50',
+          lbPlaceholder: 'Enter Agent Name...',
+          lbSave: 'SAVE',
+          lbMyRankTag: 'YOUR GLOBAL RANK',
+          lbOfAgents: 'of {n} agents',
+          lbLoading: 'Loading global rankings...',
+          lbOffline: 'Leaderboard unreachable (check internet connection).',
+          lbEmpty: 'No agents ranked yet. Clear Level 1 to claim #1!',
+          lbYouBadge: 'YOU',
+          mapYou: 'YOU',
+          mapExit: '1. EXIT',
+          mapChest: '2. VAULT',
+          guardNames: {
+            SPOTLIGHT: 'Spotlight Drones',
+            ECHO_HUNTER: 'Echo-Hunters',
+            FAST_SENTINEL: 'Fast Sentinels',
+            SENTINEL: 'Blind Sentinels'
+          },
+          chapters: [
+            { name: 'Underground Vault', desc: 'Blind Sentinels: hunt purely by sound.' },
+            { name: 'Cryo Laboratory', desc: 'Spotlight Drones: cast visible light cones in the dark.' },
+            { name: 'Quantum Reactor', desc: 'Echo-Hunters: answer your pings with a sonic scream.' },
+            { name: 'Museum Wing', desc: 'Glass Floors: stepping makes noise but illuminates the room.' },
+            { name: 'Anechoic Chamber', desc: 'Soundproof Mute Zones: absorb your sonar pulses.' },
+            { name: 'Nuclear Bunker', desc: 'Double Vault: crack 2 safes before escaping.' },
+            { name: 'Shadow Sector (Elite I)', desc: 'Sentinels, Spotlight Drones, and Glass Floors.' },
+            { name: 'Cryo Abyss (Elite II)', desc: 'Spotlight Drones, Echo-Hunters, and Mute Zones.' },
+            { name: 'Quantum Citadel (Elite III)', desc: 'Echo-Hunters, Glass, Mute Zones, and 2 Vaults.' },
+            { name: 'Omega Vault (Finale)', desc: 'The ultimate heist with all threats combined.' }
+          ],
+          skins: { chapter: 'Adaptive', gold: 'Royal Gold', neon: 'Neon Green', crimson: 'Crimson' }
+        }
+      };
+
+      function detectDefaultLang() {
+        try {
+          var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+          return nav.indexOf('it') === 0 ? 'it' : 'en';
+        } catch (e) {
+          return 'it';
+        }
+      }
+
+      // -------------------------------------------------------
+      // 2. SAFE OVERLAY CONTROLLER
       // -------------------------------------------------------
       function showOverlay(id, open) {
         var el = document.getElementById(id);
         if (!el) return;
-        if (open) {
-          el.classList.add('is-open');
-        } else {
-          el.classList.remove('is-open');
-        }
+        if (open) el.classList.add('is-open');
+        else el.classList.remove('is-open');
       }
 
       function hideAllOverlays() {
@@ -576,28 +986,14 @@
         showOverlay('levelsOverlay', false);
         showOverlay('storeOverlay', false);
         showOverlay('endOverlay', false);
+        showOverlay('howToOverlay', false);
+        showOverlay('leaderboardOverlay', false);
         document.getElementById('gameOverBox').classList.add('hidden');
         document.getElementById('victoryBox').classList.add('hidden');
       }
 
-      // Cross-browser rounded rectangle helper (avoids ctx.roundRect incompatibility)
-      function roundRectPath(c, x, y, w, h, r) {
-        var radius = Math.min(r, w / 2, h / 2);
-        c.beginPath();
-        c.moveTo(x + radius, y);
-        c.lineTo(x + w - radius, y);
-        c.quadraticCurveTo(x + w, y, x + w, y + radius);
-        c.lineTo(x + w, y + h - radius);
-        c.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
-        c.lineTo(x + radius, y + h);
-        c.quadraticCurveTo(x, y + h, x, y + h - radius);
-        c.lineTo(x, y + radius);
-        c.quadraticCurveTo(x, y, x + radius, y);
-        c.closePath();
-      }
-
       // -------------------------------------------------------
-      // 2. WEB AUDIO PROCEDURAL SYNTHESIZER
+      // 3. WEB AUDIO PROCEDURAL SYNTHESIZER
       // -------------------------------------------------------
       class SoundFX {
         constructor() {
@@ -693,27 +1089,31 @@
       var sfx = new SoundFX();
 
       // -------------------------------------------------------
-      // 3. CHAPTER DEFINITIONS & SAFE STORAGE
+      // 4. CHAPTERS, SKINS & PERSISTENT STORAGE
       // -------------------------------------------------------
       var CHAPTERS = [
-        { id: 1, name: 'Caveau Sotterraneo', range: '1–10', color: '#00f3ff', bg: '#040811', desc: 'Sentinelle Cieche: cacciano solo a orecchio.' },
-        { id: 2, name: 'Laboratorio Criogenico', range: '11–20', color: '#38bdf8', bg: '#030c18', desc: 'Droni Faro: proiettano coni di luce visibili nel buio.' },
-        { id: 3, name: 'Reattore Quantistico', range: '21–30', color: '#f43f5e', bg: '#0e0410', desc: 'Eco-Cacciatori: rispondono ai tuoi ping con un urlo sonar.' },
-        { id: 4, name: 'Ala Museale', range: '31–40', color: '#fbbf24', bg: '#0d0a04', desc: 'Pavimenti in Vetro: calpestarli fa rumore ma illumina la sala.' },
-        { id: 5, name: 'Camera Anecoica', range: '41–50', color: '#10b981', bg: '#030d09', desc: 'Zone Mute Fonoassorbenti: assorbono il tuo sonar.' },
-        { id: 6, name: 'Bunker Nucleare', range: '51–60', color: '#f97316', bg: '#0f0703', desc: 'Doppio Forziere: scassina 2 casseforti prima di fuggire.' },
-        { id: 7, name: 'Settore Ombra (Elite I)', range: '61–70', color: '#22d3ee', bg: '#040914', desc: 'Sentinelle, Droni Faro e Pavimenti in Vetro.' },
-        { id: 8, name: 'Abisso Criogenico (Elite II)', range: '71–80', color: '#818cf8', bg: '#060616', desc: 'Droni Faro, Eco-Cacciatori e Zone Mute.' },
-        { id: 9, name: 'Cittadella Quantica (Elite III)', range: '81–90', color: '#e879f9', bg: '#0e0414', desc: 'Eco-Cacciatori, Vetro, Zone Mute e 2 Forzieri.' },
-        { id: 10, name: 'Caveau Omega (Finale)', range: '91–100', color: '#fb7185', bg: '#110308', desc: 'La sfida finale con tutte le minacce insieme.' }
+        { id: 1, range: '1–10', color: '#00f3ff', bg: '#040811' },
+        { id: 2, range: '11–20', color: '#38bdf8', bg: '#030c18' },
+        { id: 3, range: '21–30', color: '#f43f5e', bg: '#0e0410' },
+        { id: 4, range: '31–40', color: '#fbbf24', bg: '#0d0a04' },
+        { id: 5, range: '41–50', color: '#10b981', bg: '#030d09' },
+        { id: 6, range: '51–60', color: '#f97316', bg: '#0f0703' },
+        { id: 7, range: '61–70', color: '#22d3ee', bg: '#040914' },
+        { id: 8, range: '71–80', color: '#818cf8', bg: '#060616' },
+        { id: 9, range: '81–90', color: '#e879f9', bg: '#0e0414' },
+        { id: 10, range: '91–100', color: '#fb7185', bg: '#110308' }
       ];
 
       var SONAR_SKINS = [
-        { id: 'chapter', name: 'Adattiva', color: '#00f3ff', pro: false },
-        { id: 'gold', name: 'Oro Reale', color: '#fbbf24', pro: true },
-        { id: 'neon', name: 'Verde Neon', color: '#10b981', pro: true },
-        { id: 'crimson', name: 'Cremisi', color: '#f43f5e', pro: true }
+        { id: 'chapter', color: '#00f3ff', pro: false },
+        { id: 'gold', color: '#fbbf24', pro: true },
+        { id: 'neon', color: '#10b981', pro: true },
+        { id: 'crimson', color: '#f43f5e', pro: true }
       ];
+
+      function generateAgentId() {
+        return 'ag_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
 
       var SAVE_KEY = 'sonar_cieco_v5';
       var memoryFallback = null;
@@ -725,9 +1125,16 @@
         stars: {},
         endlessBest: 1,
         selectedSkin: 'chapter',
+        invDecoy: 0,
         invFlash: 0,
         invEmp: 0,
-        invGhost: 0
+        invGhost: 0,
+        lang: detectDefaultLang(),
+        tutorialDone: false,
+        playerId: generateAgentId(),
+        playerName: '',
+        totalGames: 0,
+        gamesSinceAd: 0
       };
 
       function loadProgress() {
@@ -738,6 +1145,11 @@
             Object.assign(saveData, parsed);
           }
         } catch (e) {}
+        if (!saveData.lang || !I18N[saveData.lang]) saveData.lang = detectDefaultLang();
+        if (!saveData.playerId) saveData.playerId = generateAgentId();
+        if (typeof saveData.invDecoy !== 'number') saveData.invDecoy = 0;
+        if (typeof saveData.totalGames !== 'number') saveData.totalGames = 0;
+        if (typeof saveData.gamesSinceAd !== 'number') saveData.gamesSinceAd = 0;
       }
 
       function saveProgress() {
@@ -750,31 +1162,231 @@
 
       loadProgress();
 
-      function isLevelUnlocked(lvl) {
+      function t(key, vars) {
+        var dict = I18N[saveData.lang] || I18N.it;
+        var str = dict[key] !== undefined ? dict[key] : (I18N.it[key] || key);
+        if (vars && typeof str === 'string') {
+          Object.keys(vars).forEach(function (k) {
+            str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), vars[k]);
+          });
+        }
+        return str;
+      }
+
+      function getChapterInfo(chId) {
+        var base = CHAPTERS[chId - 1];
+        var dict = I18N[saveData.lang] || I18N.it;
+        var loc = dict.chapters[chId - 1];
+        return {
+          id: base.id,
+          range: base.range,
+          color: base.color,
+          bg: base.bg,
+          name: loc.name,
+          desc: loc.desc
+        };
+      }
+
+      // STRICT SEQUENTIAL UNLOCKING INSIDE EVERY CHAPTER
+      function isChapterUnlocked(chId) {
+        if (chId === 1) return true;
         if (saveData.isPro) return true;
-        if (lvl <= saveData.maxUnlockedLevel) return true;
-        var ch = Math.ceil(lvl / 10);
-        return saveData.unlockedChapters.indexOf(ch) !== -1;
+        if (saveData.unlockedChapters.indexOf(chId) !== -1) return true;
+        var firstLvl = (chId - 1) * 10 + 1;
+        return saveData.maxUnlockedLevel >= firstLvl || (saveData.stars[firstLvl - 1] || 0) > 0;
+      }
+
+      function isLevelUnlocked(lvl) {
+        if (lvl < 1 || lvl > 100) return false;
+        var chId = Math.ceil(lvl / 10);
+        if (!isChapterUnlocked(chId)) return false;
+        var firstLvlOfCh = (chId - 1) * 10 + 1;
+        if (lvl === firstLvlOfCh) return true;
+        // Level N inside a chapter unlocks ONLY if Level N-1 has been completed
+        return (saveData.stars[lvl - 1] || 0) > 0;
+      }
+
+      function getHighestPlayableLevelInChapter(chId) {
+        var first = (chId - 1) * 10 + 1;
+        var target = first;
+        for (var l = first; l < first + 10; l++) {
+          if (isLevelUnlocked(l)) target = l;
+          else break;
+        }
+        return target;
       }
 
       // -------------------------------------------------------
-      // 4. DETERMINISTIC SEEDED MAZE & BFS VERIFIER (100 LEVELS)
+      // 5. FIREBASE GLOBAL LEADERBOARD (TOP 50 + EXACT USER RANK)
+      // -------------------------------------------------------
+      function computePlayerStats() {
+        var levelsCompleted = 0;
+        var totalStars = 0;
+        for (var l = 1; l <= 100; l++) {
+          var s = saveData.stars[l] || 0;
+          if (s > 0) {
+            levelsCompleted++;
+            totalStars += s;
+          }
+        }
+        var endlessBonus = Math.max(0, (saveData.endlessBest || 1) - 1);
+        var score = (levelsCompleted * 100) + (totalStars * 25) + (endlessBonus * 50);
+        return {
+          levels: levelsCompleted,
+          stars: totalStars,
+          endless: saveData.endlessBest || 1,
+          score: score
+        };
+      }
+
+      function getDisplayAgentName() {
+        if (saveData.playerName && saveData.playerName.trim().length > 0) {
+          return saveData.playerName.trim();
+        }
+        var suffix = saveData.playerId.slice(-4).toUpperCase();
+        return (saveData.lang === 'en' ? 'Agent-' : 'Agente-') + suffix;
+      }
+
+      function syncScoreToFirebase() {
+        var stats = computePlayerStats();
+        if (stats.score <= 0 && !saveData.playerName) return Promise.resolve();
+        var payload = {
+          name: getDisplayAgentName(),
+          score: stats.score,
+          levels: stats.levels,
+          stars: stats.stars,
+          endless: stats.endless,
+          updatedAt: Date.now()
+        };
+        return fetch(FIREBASE_DB_URL + '/leaderboard/' + encodeURIComponent(saveData.playerId) + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      function openLeaderboard() {
+        var input = document.getElementById('inputAgentName');
+        input.value = saveData.playerName || '';
+        input.placeholder = t('lbPlaceholder');
+
+        var myStats = computePlayerStats();
+        document.getElementById('myRankScore').textContent = myStats.score + ' PT';
+        document.getElementById('myRankDetails').textContent = myStats.levels + ' LIV • ' + myStats.stars + ' ★';
+        document.getElementById('myRankNumber').textContent = '#—';
+        document.getElementById('myRankTotal').textContent = '';
+
+        var listEl = document.getElementById('lbListContainer');
+        listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-slate-400 py-8">' + t('lbLoading') + '</div>';
+        showOverlay('leaderboardOverlay', true);
+
+        syncScoreToFirebase().then(function () {
+          return fetch(FIREBASE_DB_URL + '/leaderboard.json');
+        }).then(function (res) {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.json();
+        }).then(function (data) {
+          var entries = [];
+          if (data && typeof data === 'object') {
+            Object.keys(data).forEach(function (id) {
+              var item = data[id];
+              if (item && typeof item.score === 'number') {
+                entries.push({
+                  id: id,
+                  name: String(item.name || 'Agent').slice(0, 18),
+                  score: item.score,
+                  levels: item.levels || 0,
+                  stars: item.stars || 0
+                });
+              }
+            });
+          }
+
+          entries.sort(function (a, b) {
+            if (b.score !== a.score) return b.score - a.score;
+            if (b.levels !== a.levels) return b.levels - a.levels;
+            return b.stars - a.stars;
+          });
+
+          var totalAgents = entries.length;
+          var myIndex = -1;
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].id === saveData.playerId) {
+              myIndex = i;
+              break;
+            }
+          }
+
+          if (myIndex !== -1) {
+            document.getElementById('myRankNumber').textContent = '#' + (myIndex + 1);
+            document.getElementById('myRankTotal').textContent = t('lbOfAgents', { n: totalAgents });
+          } else {
+            document.getElementById('myRankNumber').textContent = totalAgents > 0 ? '#' + (totalAgents + 1) : '#—';
+            document.getElementById('myRankTotal').textContent = totalAgents > 0 ? t('lbOfAgents', { n: totalAgents }) : '';
+          }
+
+          if (entries.length === 0) {
+            listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-slate-400 py-8">' + t('lbEmpty') + '</div>';
+            return;
+          }
+
+          var top50 = entries.slice(0, 50);
+          var html = '';
+          for (var j = 0; j < top50.length; j++) {
+            var e = top50[j];
+            var rank = j + 1;
+            var isMe = e.id === saveData.playerId;
+            var medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : '#' + rank));
+            var safeName = e.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            html +=
+              '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ' +
+              (isMe ? 'bg-cyan-500/20 border-cyan-400' : 'bg-slate-950/80 border-slate-800') + '">' +
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                  '<span class="w-8 text-center font-mono-tech text-xs font-extrabold ' + (rank <= 3 ? 'text-amber-300' : 'text-slate-400') + '">' + medal + '</span>' +
+                  '<div class="truncate">' +
+                    '<span class="text-xs sm:text-sm font-bold ' + (isMe ? 'text-cyan-200' : 'text-white') + '">' + safeName + '</span>' +
+                    (isMe ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-cyan-400 text-slate-950 font-mono-tech text-[9px] font-extrabold">' + t('lbYouBadge') + '</span>' : '') +
+                    '<div class="text-[10px] font-mono-tech text-slate-400">' + e.levels + ' LIV • ' + e.stars + ' ★</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="shrink-0 font-mono-tech text-xs sm:text-sm font-extrabold text-amber-300">' + e.score + ' PT</div>' +
+              '</div>';
+          }
+          listEl.innerHTML = html;
+        }).catch(function () {
+          listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-rose-300 py-8">' + t('lbOffline') + '</div>';
+        });
+      }
+
+      // -------------------------------------------------------
+      // 6. DETERMINISTIC MAZE, CHOKEPOINT GUARD CHECK & GRID PATHING
       // -------------------------------------------------------
       function createRng(seed) {
         var a = seed >>> 0;
         return function () {
           a |= 0;
           a = (a + 0x6D2B79F5) | 0;
-          var t = Math.imul(a ^ (a >>> 15), 1 | a);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          var tVal = Math.imul(a ^ (a >>> 15), 1 | a);
+          tVal = (tVal + Math.imul(tVal ^ (tVal >>> 7), 61 | tVal)) ^ tVal;
+          return ((tVal ^ (tVal >>> 14)) >>> 0) / 4294967296;
         };
+      }
+
+      // 100% cross-browser deterministic Fisher-Yates shuffle
+      function shuffleDeterministic(arr, rng) {
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(rng() * (i + 1));
+          var tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
       }
 
       function buildLevel(levelNum, isEndless, endlessFloor) {
         var effectiveLvl = isEndless ? Math.min(100, 10 + endlessFloor * 7) : levelNum;
         var chapterId = isEndless ? (((endlessFloor - 1) % 10) + 1) : Math.ceil(levelNum / 10);
-        var chapter = CHAPTERS[chapterId - 1];
+        var chapter = getChapterInfo(chapterId);
         var subIdx = ((levelNum - 1) % 10) + 1;
 
         var waveFactor = subIdx <= 2 ? 0.72 : (subIdx >= 8 ? 1.24 : 0.92 + (subIdx - 3) * 0.05);
@@ -798,7 +1410,7 @@
 
         function carve(cx, cy) {
           grid[cy][cx] = 0;
-          var dirs = [[0, -2], [2, 0], [0, 2], [-2, 0]].sort(function () { return rng() - 0.5; });
+          var dirs = shuffleDeterministic([[0, -2], [2, 0], [0, 2], [-2, 0]], rng);
           for (var i = 0; i < dirs.length; i++) {
             var nx = cx + dirs[i][0];
             var ny = cy + dirs[i][1];
@@ -810,8 +1422,8 @@
         }
         carve(1, 1);
 
-        // Carve tactical loops so stealth evasion is always possible
-        var loopCount = Math.floor(cols * rows * 0.28);
+        // Carve tactical loops so stealth bypass routes always exist
+        var loopCount = Math.floor(cols * rows * 0.34);
         for (var l = 0; l < loopCount; l++) {
           var rx = 2 + Math.floor(rng() * (cols - 4));
           var ry = 2 + Math.floor(rng() * (rows - 4));
@@ -831,9 +1443,10 @@
           }
         }
 
-        function bfs(start) {
+        function bfs(start, blocked) {
           var dist = [];
           for (var rr = 0; rr < rows; rr++) dist.push(new Array(cols).fill(-1));
+          if (blocked && start.x === blocked.x && start.y === blocked.y) return dist;
           var q = [start];
           dist[start.y][start.x] = 0;
           var head = 0;
@@ -843,6 +1456,7 @@
             for (var k = 0; k < 4; k++) {
               var nx = c.x + nbs[k][0];
               var ny = c.y + nbs[k][1];
+              if (blocked && nx === blocked.x && ny === blocked.y) continue;
               if (nx >= 0 && nx < cols && ny >= 0 && ny < rows && grid[ny][nx] === 0 && dist[ny][nx] === -1) {
                 dist[ny][nx] = dist[c.y][c.x] + 1;
                 q.push({ x: nx, y: ny });
@@ -853,7 +1467,7 @@
         }
 
         var startCell = { x: 1, y: 1 };
-        var distStart = bfs(startCell);
+        var distStart = bfs(startCell, null);
 
         var chest1Cell = walkable[walkable.length - 1];
         var bestD1 = -1;
@@ -866,7 +1480,7 @@
           }
         }
 
-        var distChest1 = bfs(chest1Cell);
+        var distChest1 = bfs(chest1Cell, null);
         var chestCells = [chest1Cell];
 
         if (hasTwoChests) {
@@ -903,24 +1517,46 @@
           }
         }
 
-        // Ensure Exit cell always has at least 2 open neighboring pathways
-        var exitNeighbors = [
-          { x: exitCell.x, y: exitCell.y - 1 },
-          { x: exitCell.x + 1, y: exitCell.y },
-          { x: exitCell.x, y: exitCell.y + 1 },
-          { x: exitCell.x - 1, y: exitCell.y }
-        ].filter(function (n) { return n.x > 0 && n.x < cols - 1 && n.y > 0 && n.y < rows - 1; });
+        // Ensure Start, Chests, and Exit each have at least 2 open exits so none are dead-end traps
+        var keyPoints = [startCell, exitCell].concat(chestCells);
+        keyPoints.forEach(function (kp) {
+          var nbs = [
+            { x: kp.x, y: kp.y - 1 },
+            { x: kp.x + 1, y: kp.y },
+            { x: kp.x, y: kp.y + 1 },
+            { x: kp.x - 1, y: kp.y }
+          ].filter(function (n) { return n.x > 0 && n.x < cols - 1 && n.y > 0 && n.y < rows - 1; });
+          var openK = nbs.filter(function (n) { return grid[n.y][n.x] === 0; });
+          if (openK.length < 2) {
+            var closedK = nbs.filter(function (n) { return grid[n.y][n.x] === 1; });
+            if (closedK.length > 0) {
+              var pickK = closedK[Math.floor(rng() * closedK.length)];
+              grid[pickK.y][pickK.x] = 0;
+            }
+          }
+        });
 
-        var openExitNbs = exitNeighbors.filter(function (n) { return grid[n.y][n.x] === 0; });
-        if (openExitNbs.length < 2) {
-          var closedExitNbs = exitNeighbors.filter(function (n) { return grid[n.y][n.x] === 1; });
-          if (closedExitNbs.length > 0) {
-            var pickOpen = closedExitNbs[Math.floor(rng() * closedExitNbs.length)];
-            grid[pickOpen.y][pickOpen.x] = 0;
+        // Recompute walkable & distances after opening bypasses
+        walkable = [];
+        for (var y2 = 1; y2 < rows - 1; y2++) {
+          for (var x2 = 1; x2 < cols - 1; x2++) {
+            if (grid[y2][x2] === 0) walkable.push({ x: x2, y: y2 });
           }
         }
+        distStart = bfs(startCell, null);
+        var distExit = bfs(exitCell, null);
 
-        var distExit = bfs(exitCell);
+        // Helper: returns true ONLY if blocking `cell` leaves an alternate open path from start to ALL chests & exit
+        var criticalTargets = chestCells.concat([exitCell]);
+        function isSafeNonBlockingCell(cell) {
+          var dTest = bfs(startCell, cell);
+          for (var ti = 0; ti < criticalTargets.length; ti++) {
+            var tgt = criticalTargets[ti];
+            if (dTest[tgt.y][tgt.x] === -1) return false;
+          }
+          return true;
+        }
+
         var toWorld = function (cell) {
           return { x: cell.x * cellSize + cellSize / 2, y: cell.y * cellSize + cellSize / 2 };
         };
@@ -970,12 +1606,15 @@
           }
         }
 
+        // Guard placement strictly avoids single-path chokepoints
         var baseGuardCount = Math.min(6, Math.max(1, Math.round((1 + Math.floor(subIdx / 3) + Math.floor(chapterId / 3)) * (subIdx === 1 ? 0.75 : 1))));
-        var guardCandidates = walkable.filter(function (c) {
+        var baseGuardPool = walkable.filter(function (c) {
           return distStart[c.y][c.x] >= 5 &&
             distExit[c.y][c.x] >= 4 &&
             !chestCells.some(function (cc) { return Math.abs(cc.x - c.x) + Math.abs(cc.y - c.y) <= 1; });
         });
+        var safeGuardCandidates = baseGuardPool.filter(isSafeNonBlockingCell);
+        var guardCandidates = safeGuardCandidates.length > 0 ? safeGuardCandidates : baseGuardPool;
 
         var guardsList = [];
         for (var g = 0; g < baseGuardCount; g++) {
@@ -993,7 +1632,8 @@
                   grid[n.y][n.x] === 0 &&
                   distStart[n.y][n.x] >= 4 &&
                   distExit[n.y][n.x] >= 4 &&
-                  !(n.x === exitCell.x && n.y === exitCell.y);
+                  !(n.x === exitCell.x && n.y === exitCell.y) &&
+                  isSafeNonBlockingCell(n);
               });
             if (adj.length > 0) {
               var nonBack = adj.filter(function (n) {
@@ -1033,6 +1673,10 @@
           endlessFloor: endlessFloor,
           chapterId: chapterId,
           chapter: chapter,
+          grid: grid,
+          cols: cols,
+          rows: rows,
+          cellSize: cellSize,
           width: cols * cellSize,
           height: rows * cellSize,
           playerStart: toWorld(startCell),
@@ -1048,8 +1692,58 @@
         };
       }
 
+      // Grid BFS pathfinder for buttery smooth guard navigation around walls & corners
+      function findNextGridWaypoint(sx, sy, tx, ty) {
+        if (!level || !level.grid) return { x: tx, y: ty };
+        var cs = level.cellSize;
+        var scx = Math.max(0, Math.min(level.cols - 1, Math.floor(sx / cs)));
+        var scy = Math.max(0, Math.min(level.rows - 1, Math.floor(sy / cs)));
+        var tcx = Math.max(0, Math.min(level.cols - 1, Math.floor(tx / cs)));
+        var tcy = Math.max(0, Math.min(level.rows - 1, Math.floor(ty / cs)));
+
+        if (scx === tcx && scy === tcy) return { x: tx, y: ty };
+
+        var visited = [];
+        var parent = [];
+        for (var r = 0; r < level.rows; r++) {
+          visited.push(new Array(level.cols).fill(false));
+          parent.push(new Array(level.cols).fill(null));
+        }
+
+        var q = [{ x: scx, y: scy }];
+        visited[scy][scx] = true;
+        var head = 0;
+        var found = false;
+
+        while (head < q.length) {
+          var cur = q[head++];
+          if (cur.x === tcx && cur.y === tcy) {
+            found = true;
+            break;
+          }
+          var dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+          for (var i = 0; i < 4; i++) {
+            var nx = cur.x + dirs[i][0];
+            var ny = cur.y + dirs[i][1];
+            if (nx >= 0 && nx < level.cols && ny >= 0 && ny < level.rows && !visited[ny][nx] && level.grid[ny][nx] === 0) {
+              visited[ny][nx] = true;
+              parent[ny][nx] = cur;
+              q.push({ x: nx, y: ny });
+            }
+          }
+        }
+
+        if (!found) return { x: tx, y: ty };
+
+        var step = { x: tcx, y: tcy };
+        while (parent[step.y][step.x] && !(parent[step.y][step.x].x === scx && parent[step.y][step.x].y === scy)) {
+          step = parent[step.y][step.x];
+        }
+        return { x: step.x * cs + cs / 2, y: step.y * cs + cs / 2 };
+      }
+
       // -------------------------------------------------------
-      // 5. GAME STATE & RUNTIME VARIABLES
+      // 7. GAME STATE & RUNTIME VARIABLES
       // -------------------------------------------------------
       var canvas = document.getElementById('gameCanvas');
       var ctx = canvas ? canvas.getContext('2d') : null;
@@ -1060,7 +1754,7 @@
       var isEndlessMode = false;
       var endlessFloor = 1;
 
-      var gameState = 'START'; // START, BRIEFING, PLAYING, GAMEOVER, VICTORY
+      var gameState = 'START';
       var level = null;
       var wallSegments = [];
       var litMarks = [];
@@ -1076,6 +1770,8 @@
       var briefingDuration = 3.5;
       var briefingStep = 1;
       var lastBriefingPing = -1;
+
+      var tutorialStep = 0; // 0 = off, 1 = pulse, 2 = reach chest, 3 = escape
 
       var player = {
         x: 90,
@@ -1095,6 +1791,8 @@
       var flashRevealTimer = 0;
       var ghostTimer = 0;
 
+      // baseDecoysLeft tracks free per-mission decoys; purchased decoys live in saveData.invDecoy
+      var baseDecoysLeft = 2;
       var missionCharges = { decoy: 2, flash: 0, emp: 0, ghost: 0 };
 
       var keys = {};
@@ -1115,7 +1813,7 @@
       };
 
       // -------------------------------------------------------
-      // 6. UI HELPERS & START MENU CHAPTER SELECTOR
+      // 8. LANGUAGE APPLICATION & UI HELPERS
       // -------------------------------------------------------
       var toastTimer = null;
       function showToast(msg) {
@@ -1127,7 +1825,88 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () {
           box.style.opacity = '0';
-        }, 2300);
+        }, 2400);
+      }
+
+      function applyLanguageToStaticUI() {
+        document.documentElement.lang = saveData.lang;
+        document.getElementById('btnToggleLang').textContent = saveData.lang === 'it' ? '🇮🇹 IT / EN' : '🇬🇧 EN / IT';
+        document.getElementById('lblBtnHowTo').textContent = t('howToBtn');
+        document.getElementById('lblBtnRank').textContent = t('rankBtn');
+        document.getElementById('startBadgeTop').textContent = t('badgeTop');
+        document.getElementById('startTitle').innerHTML = t('titleHtml');
+        document.getElementById('startSubtitle').textContent = t('subtitle');
+        document.getElementById('ruleSummary1').innerHTML = t('rule1');
+        document.getElementById('ruleSummary2').innerHTML = t('rule2');
+        document.getElementById('ruleSummary3').innerHTML = t('rule3');
+        document.getElementById('btnMainPlay').textContent = t('playNow');
+        document.getElementById('btnMainLevels').textContent = t('levelsBtn');
+        document.getElementById('btnMainStore').textContent = t('storeBtn');
+
+        document.getElementById('briefingTitle').textContent = t('briefingTitle');
+        document.getElementById('btnBriefingStartNow').textContent = t('briefingStart');
+        document.getElementById('lblGadgetDecoy').innerHTML = t('gDecoy');
+        document.getElementById('lblGadgetFlash').innerHTML = t('gFlash');
+        document.getElementById('lblGadgetEmp').innerHTML = t('gEmp');
+        document.getElementById('lblGadgetGhost').innerHTML = t('gGhost');
+        document.getElementById('lblSonarPulse').textContent = t('sonarBtn');
+        document.getElementById('lblSonarHint').textContent = t('sonarHint');
+        document.getElementById('btnSkipTutorial').textContent = t('skipTut');
+
+        document.getElementById('levelsModalTitle').textContent = t('levelsTitle');
+        document.getElementById('levelsModalSub').textContent = t('levelsSub');
+        document.getElementById('lblEndlessTitle').textContent = t('endlessTitle');
+        document.getElementById('lblEndlessRecPrefix').textContent = t('endlessRecPrefix');
+        document.getElementById('btnStartEndless').textContent = t('endlessPlay');
+
+        document.getElementById('storeModalTitle').textContent = t('storeTitle');
+        document.getElementById('storeModalSub').textContent = t('storeSub');
+        document.getElementById('lblInvDecoy').textContent = t('invDecoy');
+        document.getElementById('lblInvGhost').textContent = t('invGhost');
+        document.getElementById('lblInvPlan').textContent = t('invPlan');
+        document.getElementById('lblBestOffer').textContent = t('bestOffer');
+        document.getElementById('lblProPassTitle').textContent = t('proTitle');
+        document.getElementById('lblProPassList').innerHTML = t('proList');
+        document.getElementById('lblSkinsTitle').textContent = t('skinsTitle');
+        document.getElementById('lblChapterSkipDesc').innerHTML = t('chSkipDesc');
+        document.getElementById('lblArsenalTitle').textContent = t('arsenalTitle');
+        document.getElementById('lblArsenalDesc').innerHTML = t('arsenalDesc');
+        document.getElementById('lblNoAdsTitle').textContent = t('noAdsTitle');
+        document.getElementById('lblNoAdsDesc').textContent = t('noAdsDesc');
+
+        document.getElementById('lblGameOverTitle').textContent = t('gameOverTitle');
+        document.getElementById('lblBtnAdRescue').textContent = t('adRescueBtn');
+        document.getElementById('lblAdProgress').textContent = t('adLoading');
+        document.getElementById('btnRetryMission').textContent = t('retryBtn');
+        document.getElementById('btnFailOpenStore').textContent = t('failStoreBtn');
+        document.getElementById('lblVictoryBadge').textContent = t('vicBadge');
+        document.getElementById('vicStatGoal').innerHTML = '<span>' + t('vicGoal') + '</span><span>✓</span>';
+        document.getElementById('btnVictoryLeaderboard').textContent = t('vicRankBtn');
+
+        document.getElementById('howToTitle').textContent = t('howToTitle');
+        document.getElementById('howToContent').innerHTML = t('howToHtml');
+        document.getElementById('btnHowToPlayNow').textContent = t('howToBtnOk');
+
+        document.getElementById('lbModalTitle').textContent = t('lbTitle');
+        document.getElementById('lbModalSub').textContent = t('lbSub');
+        document.getElementById('btnSaveAgentName').textContent = t('lbSave');
+        document.getElementById('lblMyRankTag').textContent = t('lbMyRankTag');
+
+        updateStartChapterBox();
+        updateHud();
+        updateTutorialBanner();
+      }
+
+      function updateTutorialBanner() {
+        var banner = document.getElementById('tutorialBanner');
+        if (!banner) return;
+        if (gameState !== 'PLAYING' || tutorialStep === 0 || saveData.tutorialDone) {
+          banner.classList.add('hidden');
+          return;
+        }
+        banner.classList.remove('hidden');
+        document.getElementById('tutorialStepBadge').textContent = tutorialStep + '/3';
+        document.getElementById('tutorialStepText').textContent = t('tut' + tutorialStep);
       }
 
       function getSonarColor() {
@@ -1147,16 +1926,14 @@
       resizeCanvas();
 
       function updateStartChapterBox() {
-        var ch = CHAPTERS[startSelectedChapter - 1];
+        var ch = getChapterInfo(startSelectedChapter);
         var lbl = document.getElementById('startChLabel');
         var name = document.getElementById('startChName');
         if (lbl) {
-          lbl.textContent = 'CAPITOLO ' + ch.id + ' • LIVELLI ' + ch.range;
+          lbl.textContent = t('chapterLabel', { id: ch.id, range: ch.range });
           lbl.style.color = ch.color;
         }
-        if (name) {
-          name.textContent = ch.name;
-        }
+        if (name) name.textContent = ch.name;
       }
 
       function updateHud() {
@@ -1165,30 +1942,30 @@
         var lvlTag = document.getElementById('hudLevelTag');
         var phaseBadge = document.getElementById('hudPhaseBadge');
 
-        chTag.textContent = level.isEndless ? 'INFINITO' : 'CAP ' + level.chapterId;
+        chTag.textContent = level.isEndless ? t('hudEndless') : t('hudCap') + level.chapterId;
         chTag.style.color = level.chapter.color;
         chTag.style.backgroundColor = level.chapter.color + '25';
-        lvlTag.textContent = level.isEndless ? 'PIANO ' + level.endlessFloor : 'LIV ' + level.levelNum + '/100';
+        lvlTag.textContent = level.isEndless ? t('hudFloor') + level.endlessFloor : t('hudLvl') + level.levelNum + '/100';
 
         if (gameState === 'BRIEFING') {
-          phaseBadge.textContent = 'RADAR PRE-COLPO';
+          phaseBadge.textContent = t('phaseBriefing');
           phaseBadge.className = 'bg-slate-900/95 border border-sky-400/60 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-tech font-bold text-sky-300 shadow-lg';
         } else if (phase === 1) {
           var rem = level.chests.filter(function (c) { return !c.hacked; }).length;
           var hacking = level.chests.some(function (c) { return !c.hacked && c.progress > 0; });
           if (hacking) {
-            phaseBadge.textContent = 'SCASSO IN CORSO...';
+            phaseBadge.textContent = t('phaseHacking');
             phaseBadge.className = 'alarm-pulse bg-rose-950/90 border border-rose-500 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-tech font-extrabold text-rose-300 shadow-lg';
           } else {
-            phaseBadge.textContent = rem > 1 ? '1. TROVA ' + rem + ' FORZIERI' : '1. TROVA IL FORZIERE';
+            phaseBadge.textContent = rem > 1 ? t('phaseFindChests', { n: rem }) : t('phaseFindChest');
             phaseBadge.className = 'bg-slate-900/95 border border-amber-500/50 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-tech font-bold text-amber-300 shadow-lg';
           }
         } else {
-          phaseBadge.textContent = "2. CORRI ALL'USCITA!";
+          phaseBadge.textContent = t('phaseEscape');
           phaseBadge.className = 'bg-emerald-950/90 border border-emerald-400 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-tech font-extrabold text-emerald-300 shadow-lg';
         }
 
-        document.getElementById('hudStoreText').textContent = saveData.isPro ? '★ PRO ATTIVO' : 'NEGOZIO / PRO';
+        document.getElementById('hudStoreText').textContent = saveData.isPro ? t('hudStorePro') : t('hudStore');
         document.getElementById('badgeDecoy').textContent = missionCharges.decoy;
         document.getElementById('badgeFlash').textContent = missionCharges.flash;
         document.getElementById('badgeEmp').textContent = missionCharges.emp;
@@ -1196,8 +1973,21 @@
       }
 
       // -------------------------------------------------------
-      // 7. MISSION INITIALIZATION & BRIEFING
+      // 9. MISSION INITIALIZATION & INTERSTITIAL AD PACING (5-6 GAMES)
       // -------------------------------------------------------
+      function maybeRunInterstitialThen(nextAction) {
+        var threshold = (saveData.totalGames % 2 === 0) ? 5 : 6;
+        if (!saveData.noAds && !saveData.isPro && saveData.totalGames > 1 && saveData.gamesSinceAd >= threshold) {
+          saveData.gamesSinceAd = 0;
+          saveProgress();
+          if (typeof window.mostraInterstitialReale === 'function') {
+            window.mostraInterstitialReale(nextAction);
+            return;
+          }
+        }
+        nextAction();
+      }
+
       function buildSegments(walls) {
         var segs = [];
         for (var i = 0; i < walls.length; i++) {
@@ -1246,10 +2036,13 @@
         ghostTimer = 0;
 
         var proBonus = saveData.isPro ? 1 : 0;
-        missionCharges.decoy = 2;
+        baseDecoysLeft = 2 + proBonus;
+        missionCharges.decoy = baseDecoysLeft + saveData.invDecoy;
         missionCharges.flash = saveData.invFlash + proBonus;
         missionCharges.emp = saveData.invEmp + proBonus;
         missionCharges.ghost = saveData.invGhost + proBonus;
+
+        tutorialStep = (!isEndlessMode && lvlNum === 1 && !saveData.tutorialDone) ? 1 : 0;
 
         litMarks = [];
         waves = [];
@@ -1259,6 +2052,7 @@
         joystick.active = false;
         document.getElementById('sonarFillBar').style.height = '0%';
         document.getElementById('ghostBuffPill').classList.add('hidden');
+        document.getElementById('tutorialBanner').classList.add('hidden');
 
         guards = level.guards.map(function (g, idx) {
           var wp1 = g.waypoints[1 % g.waypoints.length];
@@ -1268,6 +2062,7 @@
             x: g.waypoints[0].x,
             y: g.waypoints[0].y,
             radius: 13,
+            collisionRadius: 9.5,
             waypoints: g.waypoints,
             wpIndex: 1 % g.waypoints.length,
             baseSpeed: g.speed,
@@ -1275,6 +2070,12 @@
             state: 'PATROL',
             targetX: null,
             targetY: null,
+            navX: wp1.x,
+            navY: wp1.y,
+            pathTimer: 0,
+            stuckTimer: 0,
+            lastCheckX: g.waypoints[0].x,
+            lastCheckY: g.waypoints[0].y,
             investigateTimer: 0,
             stunTimer: 0,
             echoCooldown: 0,
@@ -1285,18 +2086,14 @@
           };
         });
 
+        var gLabels = t('guardNames');
         var counts = {};
         guards.forEach(function (g) {
-          var label = g.type === 'SPOTLIGHT'
-            ? 'Droni Faro'
-            : (g.type === 'ECHO_HUNTER'
-              ? 'Eco-Cacciatori'
-              : (g.type === 'FAST_SENTINEL' ? 'Sentinelle Rapide' : 'Sentinelle Cieche'));
+          var label = gLabels[g.type] || gLabels.SENTINEL;
           counts[label] = (counts[label] || 0) + 1;
         });
         var breakdown = Object.keys(counts).map(function (k) { return counts[k] + ' ' + k; }).join(' • ');
-        document.getElementById('briefingThreatText').textContent =
-          'MINACCE: ' + guards.length + ' GUARDIE [' + breakdown + ']';
+        document.getElementById('briefingThreatText').textContent = t('briefingThreats', { n: guards.length, list: breakdown });
 
         if (withBriefing) {
           gameState = 'BRIEFING';
@@ -1305,7 +2102,7 @@
           briefingStep = 1;
           lastBriefingPing = -1;
           document.getElementById('briefingBar').style.width = '0%';
-          document.getElementById('briefingStepText').innerHTML = '1/3 POSIZIONE <span class="text-emerald-400">USCITA DI FUGA</span>';
+          document.getElementById('briefingStepText').innerHTML = t('briefingStep1');
           showOverlay('briefingOverlay', true);
         } else {
           enterPlayingPhase();
@@ -1318,12 +2115,13 @@
         lastFrameTime = performance.now();
         showOverlay('briefingOverlay', false);
         updateHud();
+        updateTutorialBanner();
         sfx.sonar(0.15);
         emitSonar(player.x, player.y, 190, getSonarColor(), 0, false, false);
       }
 
       // -------------------------------------------------------
-      // 8. RAYCASTING, SONAR & GADGETS
+      // 10. RAYCASTING, SONAR & GADGETS (WITH REAL DECOY LURE)
       // -------------------------------------------------------
       function isInsideMuteZone(px, py) {
         if (!level || !level.muteZones) return false;
@@ -1349,21 +2147,38 @@
 
           var qpx = s.x1 - ox;
           var qpy = s.y1 - oy;
-          var t = (qpx * sy - qpy * sx) / denom;
+          var tVal = (qpx * sy - qpy * sx) / denom;
           var u = (qpx * dy - qpy * dx) / denom;
 
-          if (t >= 0 && t < closestT && u >= 0 && u <= 1) {
-            closestT = t;
-            hitX = ox + dx * t;
-            hitY = oy + dy * t;
+          if (tVal >= 0 && tVal < closestT && u >= 0 && u <= 1) {
+            closestT = tVal;
+            hitX = ox + dx * tVal;
+            hitY = oy + dy * tVal;
             didHit = true;
           }
         }
         return { x: hitX, y: hitY, dist: closestT, hit: didHit };
       }
 
-      function emitSonar(x, y, maxRadius, color, noiseRadius, alertEnemies, isEnemyEcho) {
-        var muted = !isEnemyEcho && isInsideMuteZone(x, y);
+      function hasClearLineOfSight(x1, y1, x2, y2, pad) {
+        var dx = x2 - x1;
+        var dy = y2 - y1;
+        var dist = Math.hypot(dx, dy);
+        if (dist < 2) return true;
+        var ux = dx / dist;
+        var uy = dy / dist;
+        if (castRay(x1, y1, ux, uy, dist).hit) return false;
+        if (pad > 0) {
+          var px = -uy * pad;
+          var py = ux * pad;
+          if (castRay(x1 + px, y1 + py, ux, uy, dist).hit) return false;
+          if (castRay(x1 - px, y1 - py, ux, uy, dist).hit) return false;
+        }
+        return true;
+      }
+
+      function emitSonar(x, y, maxRadius, color, noiseRadius, alertEnemies, isEnemyEcho, isDecoyLure) {
+        var muted = !isEnemyEcho && !isDecoyLure && isInsideMuteZone(x, y);
         var effRadius = muted ? Math.min(72, maxRadius * 0.35) : maxRadius;
         var effNoise = muted ? 0 : (noiseRadius || 0);
 
@@ -1398,6 +2213,18 @@
             if (g.stunTimer > 0) continue;
             var d = Math.hypot(g.x - x, g.y - y);
             if (d <= effNoise) {
+              if (isDecoyLure) {
+                // Sound Decoy genuinely lures sentinels away toward the decoy point
+                sfx.investigate();
+                g.state = 'INVESTIGATE';
+                g.targetX = x;
+                g.targetY = y;
+                g.investigateTimer = 5.5;
+                g.pathTimer = 0;
+                g.revealedAlpha = 0.9;
+                continue;
+              }
+
               if (phase === 1) alertedBeforeHack = true;
 
               if (g.type === 'ECHO_HUNTER') {
@@ -1406,11 +2233,12 @@
                 g.targetX = x;
                 g.targetY = y;
                 g.investigateTimer = 5.0;
+                g.pathTimer = 0;
                 g.revealedAlpha = 1.0;
                 if (g.echoCooldown <= 0) {
                   g.echoCooldown = 2.8;
                   sfx.echoScream();
-                  emitSonar(g.x, g.y, 240, '#f43f5e', 0, false, true);
+                  emitSonar(g.x, g.y, 240, '#f43f5e', 0, false, true, false);
                 }
               } else {
                 var chaseNow = (d < 175 && phase === 2);
@@ -1424,6 +2252,7 @@
                 g.targetX = x;
                 g.targetY = y;
                 g.investigateTimer = 4.2;
+                g.pathTimer = 0;
               }
             }
           }
@@ -1434,8 +2263,13 @@
         if (gameState !== 'PLAYING') return;
         pulsesUsed++;
 
+        if (tutorialStep === 1) {
+          tutorialStep = 2;
+          updateTutorialBanner();
+        }
+
         if (isInsideMuteZone(player.x, player.y)) {
-          showToast('Zona Anecoica: suono assorbito!');
+          showToast(t('tMuteZone'));
         }
 
         var isWhisper = chargeRatio < 0.22;
@@ -1444,22 +2278,30 @@
         var col = chargeRatio > 0.68 ? '#f43f5e' : getSonarColor();
 
         sfx.sonar(chargeRatio);
-        emitSonar(player.x, player.y, radius, col, noise, true, false);
+        emitSonar(player.x, player.y, radius, col, noise, true, false, false);
       }
 
       function useGadget(type) {
         if (gameState !== 'PLAYING') {
-          if (gameState === 'BRIEFING') showToast('Premi INIZIA SUBITO per giocare!');
+          if (gameState === 'BRIEFING') showToast(t('tPressStart'));
           return;
         }
 
         if (missionCharges[type] <= 0) {
-          showToast('Cariche esaurite! Apri il Negozio per ricaricare.');
+          showToast(t('tNoCharges'));
           openStore();
           return;
         }
 
         missionCharges[type]--;
+        if (type === 'decoy') {
+          // Consume free mission decoys first so purchased decoys in invDecoy are never wasted
+          if (baseDecoysLeft > 0) {
+            baseDecoysLeft--;
+          } else if (saveData.invDecoy > 0) {
+            saveData.invDecoy--;
+          }
+        }
         if (type === 'flash' && saveData.invFlash > 0) saveData.invFlash--;
         if (type === 'emp' && saveData.invEmp > 0) saveData.invEmp--;
         if (type === 'ghost' && saveData.invGhost > 0) saveData.invGhost--;
@@ -1475,7 +2317,7 @@
             vy: Math.sin(player.facingAngle) * 370,
             life: 0.56
           });
-          showToast('Esca Sonora lanciata!');
+          showToast(t('tDecoyThrown'));
         } else if (type === 'flash') {
           sfx.flash();
           flashRevealTimer = 3.8;
@@ -1486,7 +2328,7 @@
               g.state = 'PATROL';
             }
           });
-          showToast('Granata Flash-Sonar: mappa illuminata per 3.8s!');
+          showToast(t('tFlashUsed'));
         } else if (type === 'emp') {
           sfx.emp();
           waves.push({ x: player.x, y: player.y, radius: 10, maxRadius: 420, speed: 700, color: '#38bdf8', alpha: 1 });
@@ -1499,18 +2341,19 @@
               stunned++;
             }
           });
-          showToast('Campo EMP: ' + stunned + ' guardie paralizzate per 4.8s!');
+          showToast(t('tEmpUsed', { n: stunned }));
         } else if (type === 'ghost') {
           sfx.ghost();
           ghostTimer = 5.5;
-          showToast('Passo Fantasma attivo: invisibile per 5.5s!');
+          showToast(t('tGhostUsed'));
         }
       }
 
       // -------------------------------------------------------
-      // 9. PHYSICS & SIMULATION UPDATE
+      // 11. FLUID PHYSICS & SIMULATION UPDATE
       // -------------------------------------------------------
-      function resolveWalls(ent) {
+      function resolveWalls(ent, customRadius) {
+        var r = customRadius || ent.radius;
         for (var i = 0; i < level.walls.length; i++) {
           var w = level.walls[i];
           var wx = w[0], wy = w[1], ww = w[2], wh = w[3];
@@ -1519,9 +2362,9 @@
           var dx = ent.x - cx;
           var dy = ent.y - cy;
           var dSq = dx * dx + dy * dy;
-          if (dSq < ent.radius * ent.radius) {
+          if (dSq < r * r) {
             var d = Math.sqrt(dSq) || 0.001;
-            var overlap = ent.radius - d;
+            var overlap = r - d;
             ent.x += (dx / d) * overlap;
             ent.y += (dy / d) * overlap;
           }
@@ -1567,12 +2410,11 @@
 
             var stepEl = document.getElementById('briefingStepText');
             if (step === 1) {
-              stepEl.innerHTML = '1/3 POSIZIONE <span class="text-emerald-400">USCITA DI FUGA</span>';
+              stepEl.innerHTML = t('briefingStep1');
             } else if (step === 2) {
-              var cLbl = level.chests.length > 1 ? '2 FORZIERI DA SCASSINARE' : 'FORZIERE DA SCASSINARE';
-              stepEl.innerHTML = '2/3 BERSAGLIO: <span class="text-amber-400">' + cLbl + '</span>';
+              stepEl.innerHTML = level.chests.length > 1 ? t('briefingStep2Many') : t('briefingStep2One');
             } else {
-              stepEl.innerHTML = '3/3 POSIZIONE DELLE <span class="text-rose-400">' + guards.length + ' GUARDIE (!)</span>';
+              stepEl.innerHTML = t('briefingStep3', { n: guards.length });
             }
           }
 
@@ -1590,7 +2432,7 @@
           var gPill = document.getElementById('ghostBuffPill');
           if (ghostTimer > 0) {
             gPill.classList.remove('hidden');
-            document.getElementById('ghostBuffLabel').textContent = '👻 PASSO FANTASMA: ' + ghostTimer.toFixed(1) + 's';
+            document.getElementById('ghostBuffLabel').textContent = t('ghostPill', { s: ghostTimer.toFixed(1) });
           } else {
             gPill.classList.add('hidden');
           }
@@ -1626,8 +2468,9 @@
         }
 
         player.x += player.vx * dt;
+        resolveWalls(player, player.radius);
         player.y += player.vy * dt;
-        resolveWalls(player);
+        resolveWalls(player, player.radius);
 
         // Glass floor tiles
         for (var gi = 0; gi < level.glassTiles.length; gi++) {
@@ -1642,8 +2485,8 @@
           ) {
             gt.cooldown = 3.2;
             sfx.glass();
-            showToast('Vetro calpestato! Rumore rilevato!');
-            emitSonar(player.x, player.y, 330, '#fbbf24', 440, true, false);
+            showToast(t('tGlassStep'));
+            emitSonar(player.x, player.y, 330, '#fbbf24', 440, true, false, false);
           }
         }
 
@@ -1676,22 +2519,25 @@
                   silent ? '#c084fc' : '#fbbf24',
                   silent ? 0 : 480,
                   !silent,
+                  false,
                   false
                 );
               }
               if (c.progress >= 3.0) {
                 c.hacked = true;
                 sfx.victory();
-                showToast(level.chests.every(function (ch) { return ch.hacked; })
-                  ? "Forziere aperto! Corri verso l'Uscita verde!"
-                  : 'Primo forziere aperto! Trova il secondo!');
+                showToast(level.chests.every(function (ch) { return ch.hacked; }) ? t('tChestDone') : t('tChestFirst'));
               }
             }
           }
 
           if (level.chests.every(function (c) { return c.hacked; })) {
             phase = 2;
-            emitSonar(level.exitPos.x, level.exitPos.y, 260, '#10b981', 0, false, false);
+            if (tutorialStep > 0) {
+              tutorialStep = 3;
+              updateTutorialBanner();
+            }
+            emitSonar(level.exitPos.x, level.exitPos.y, 260, '#10b981', 0, false, false, false);
             if (ghostTimer <= 0) {
               guards.forEach(function (g) {
                 if (g.stunTimer <= 0) {
@@ -1699,6 +2545,7 @@
                   g.targetX = player.x;
                   g.targetY = player.y;
                   g.investigateTimer = 5.5;
+                  g.pathTimer = 0;
                 }
               });
             }
@@ -1716,7 +2563,7 @@
           }
         }
 
-        // Decoy Projectiles
+        // Decoy Projectiles -> emit strong lure wave upon detonation
         for (var pi = projectiles.length - 1; pi >= 0; pi--) {
           var proj = projectiles[pi];
           proj.life -= dt;
@@ -1726,7 +2573,7 @@
           proj.y += proj.vy * dt;
           if (proj.life <= 0) {
             sfx.sonar(0.45);
-            emitSonar(proj.x, proj.y, 290, '#fbbf24', 460, true, false);
+            emitSonar(proj.x, proj.y, 310, '#22d3ee', 520, true, false, true);
             projectiles.splice(pi, 1);
           }
         }
@@ -1754,12 +2601,11 @@
           }
         }
 
-        // Guards AI, Intermittent Transponder & Instant Capture
+        // Guards AI with Fluid Grid Pathfinding & Frictionless Sliding
         for (var idx = 0; idx < guards.length; idx++) {
           var g = guards[idx];
           if (g.echoCooldown > 0) g.echoCooldown = Math.max(0, g.echoCooldown - dt);
 
-          // Intermittent transponder illumination every 3.2 - 4.8 seconds
           g.blinkTimer += dt;
           if (g.blinkTimer >= g.blinkPeriod) {
             g.blinkTimer -= g.blinkPeriod;
@@ -1812,59 +2658,87 @@
             g.state = 'PATROL';
           }
 
-          var gx = g.x;
-          var gy = g.y;
+          var goalX = g.x;
+          var goalY = g.y;
           var spd = g.baseSpeed * (phase === 2 ? 1.22 : 1.0);
 
           if (g.state === 'PATROL') {
             var wp = g.waypoints[g.wpIndex];
-            gx = wp.x;
-            gy = wp.y;
-            if (Math.hypot(gx - g.x, gy - g.y) < 10) {
+            goalX = wp.x;
+            goalY = wp.y;
+            if (Math.hypot(goalX - g.x, goalY - g.y) < 12) {
               g.wpIndex = (g.wpIndex + 1) % g.waypoints.length;
+              g.pathTimer = 0;
             }
           } else {
             if (g.state === 'CHASE' && ghostTimer <= 0 && distP < 260) {
               g.targetX = player.x;
               g.targetY = player.y;
             }
-            gx = g.targetX;
-            gy = g.targetY;
-            spd *= g.state === 'CHASE' ? (g.type === 'ECHO_HUNTER' ? 1.62 : 1.48) : 1.28;
-            if (Math.hypot(gx - g.x, gy - g.y) < 14) {
+            goalX = g.targetX;
+            goalY = g.targetY;
+            spd *= g.state === 'CHASE' ? (g.type === 'ECHO_HUNTER' ? 1.6 : 1.46) : 1.25;
+            if (Math.hypot(goalX - g.x, goalY - g.y) < 16) {
               g.investigateTimer -= dt;
-              if (g.investigateTimer <= 0) g.state = 'PATROL';
+              if (g.investigateTimer <= 0) {
+                g.state = 'PATROL';
+                g.pathTimer = 0;
+              }
             }
           }
 
-          var moveD = Math.hypot(gx - g.x, gy - g.y);
-          if (moveD > 4) {
-            var prevX = g.x;
-            var prevY = g.y;
-            var ang = Math.atan2(gy - g.y, gx - g.x);
-            g.facingAngle = ang;
-            g.x += Math.cos(ang) * spd * dt;
-            resolveWalls(g);
-            g.y += Math.sin(ang) * spd * dt;
-            resolveWalls(g);
+          // Compute frictionless path steering target around walls
+          g.pathTimer -= dt;
+          if (g.pathTimer <= 0 || Math.hypot(g.navX - g.x, g.navY - g.y) < 10) {
+            g.pathTimer = 0.22;
+            if (hasClearLineOfSight(g.x, g.y, goalX, goalY, g.collisionRadius + 2)) {
+              g.navX = goalX;
+              g.navY = goalY;
+            } else {
+              var nextPt = findNextGridWaypoint(g.x, g.y, goalX, goalY);
+              g.navX = nextPt.x;
+              g.navY = nextPt.y;
+            }
+          }
 
-            if (Math.hypot(g.x - prevX, g.y - prevY) < spd * dt * 0.25 && g.state === 'PATROL') {
-              var perp = ang + Math.PI / 2;
-              g.x += Math.cos(perp) * spd * dt * 0.6;
-              g.y += Math.sin(perp) * spd * dt * 0.6;
-              resolveWalls(g);
+          var moveD = Math.hypot(g.navX - g.x, g.navY - g.y);
+          if (moveD > 3) {
+            var ang = Math.atan2(g.navY - g.y, g.navX - g.x);
+            g.facingAngle = ang;
+            var stepX = Math.cos(ang) * spd * dt;
+            var stepY = Math.sin(ang) * spd * dt;
+
+            // Independent X and Y axis sliding prevents wall-corner snagging
+            g.x += stepX;
+            resolveWalls(g, g.collisionRadius);
+            g.y += stepY;
+            resolveWalls(g, g.collisionRadius);
+
+            // Auto-unstuck safety check
+            g.stuckTimer += dt;
+            if (g.stuckTimer >= 0.45) {
+              var movedDist = Math.hypot(g.x - g.lastCheckX, g.y - g.lastCheckY);
+              g.lastCheckX = g.x;
+              g.lastCheckY = g.y;
+              g.stuckTimer = 0;
+              if (movedDist < 5) {
+                if (g.state === 'PATROL') {
+                  g.wpIndex = (g.wpIndex + 1) % g.waypoints.length;
+                } else {
+                  g.state = 'PATROL';
+                }
+                g.pathTimer = 0;
+              }
             }
           } else if (g.type === 'SPOTLIGHT') {
             g.facingAngle += dt * 1.1;
           }
 
           var finalDist = Math.hypot(player.x - g.x, player.y - g.y);
-          if (finalDist <= player.radius + g.radius && ghostTimer <= 0) {
+          if (finalDist <= player.radius + g.radius - 1 && ghostTimer <= 0) {
             var reason = g.type === 'SPOTLIGHT'
-              ? 'Un Drone Faro ti ha inquadrato e catturato!'
-              : (g.type === 'ECHO_HUNTER'
-                ? 'Un Eco-Cacciatore ti ha raggiunto durante il colpo!'
-                : 'Una guardia ti ha toccato e catturato!');
+              ? t('capSpotlight')
+              : (g.type === 'ECHO_HUNTER' ? t('capEcho') : t('capGuard'));
             onCapture(reason);
             return;
           }
@@ -1897,7 +2771,7 @@
       }
 
       // -------------------------------------------------------
-      // 10. CANVAS RENDERING
+      // 12. CANVAS RENDERING
       // -------------------------------------------------------
       function drawBriefingMap(vw, vh) {
         ctx.fillStyle = '#030814';
@@ -1971,7 +2845,7 @@
         ctx.fill();
         ctx.font = '800 15px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('TU', level.playerStart.x, level.playerStart.y - 16);
+        ctx.fillText(t('mapYou'), level.playerStart.x, level.playerStart.y - 16);
 
         var pulse = 1 + Math.sin(performance.now() * 0.011) * 0.22;
 
@@ -1993,7 +2867,7 @@
           ctx.font = '800 16px "JetBrains Mono", monospace';
           ctx.fillStyle = '#34d399';
           ctx.textAlign = 'center';
-          ctx.fillText('1. USCITA', ex, ey - 38);
+          ctx.fillText(t('mapExit'), ex, ey - 38);
           ctx.restore();
         }
 
@@ -2015,7 +2889,7 @@
             ctx.font = '800 16px "JetBrains Mono", monospace';
             ctx.fillStyle = '#fbbf24';
             ctx.textAlign = 'center';
-            var lbl = level.chests.length > 1 ? '2. FORZIERE #' + (idx + 1) : '2. FORZIERE';
+            var lbl = level.chests.length > 1 ? t('mapChest') + ' #' + (idx + 1) : t('mapChest');
             ctx.fillText(lbl, 0, -40);
             ctx.restore();
           });
@@ -2086,7 +2960,6 @@
         ctx.scale(camera.zoom, camera.zoom);
         ctx.translate(-camera.x, -camera.y);
 
-        // Subtle grid
         ctx.strokeStyle = level.chapter.color + '0a';
         ctx.lineWidth = 1;
         for (var gx = 0; gx <= level.width; gx += 60) {
@@ -2096,7 +2969,6 @@
           ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(level.width, gy); ctx.stroke();
         }
 
-        // Mute zones
         for (var mzi = 0; mzi < level.muteZones.length; mzi++) {
           var mz = level.muteZones[mzi];
           var grad = ctx.createRadialGradient(mz.x, mz.y, 6, mz.x, mz.y, mz.radius);
@@ -2112,7 +2984,6 @@
           ctx.setLineDash([]);
         }
 
-        // Glass tiles
         for (var gti = 0; gti < level.glassTiles.length; gti++) {
           var gt = level.glassTiles[gti];
           ctx.strokeStyle = 'rgba(251, 191, 36, 0.28)';
@@ -2124,7 +2995,6 @@
           ctx.stroke();
         }
 
-        // Flash-Sonar full wall reveal
         if (flashRevealTimer > 0) {
           var a = Math.min(0.45, flashRevealTimer * 0.22);
           ctx.fillStyle = 'rgba(251, 191, 36, ' + (a * 0.35) + ')';
@@ -2137,7 +3007,6 @@
           }
         }
 
-        // Spotlight Drone Cones
         for (var sgi = 0; sgi < guards.length; sgi++) {
           var sg = guards[sgi];
           if (sg.type === 'SPOTLIGHT' && sg.stunTimer <= 0) {
@@ -2167,7 +3036,6 @@
           }
         }
 
-        // Player ambient aura
         var auraGrad = ctx.createRadialGradient(player.x, player.y, 2, player.x, player.y, 44);
         auraGrad.addColorStop(0, ghostTimer > 0 ? 'rgba(192, 132, 252, 0.24)' : 'rgba(0, 243, 255, 0.13)');
         auraGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -2176,7 +3044,6 @@
         ctx.arc(player.x, player.y, 44, 0, Math.PI * 2);
         ctx.fill();
 
-        // Lit wall marks
         for (var lmi = 0; lmi < litMarks.length; lmi++) {
           var m = litMarks[lmi];
           if (m.delay > 0) continue;
@@ -2186,7 +3053,6 @@
         }
         ctx.globalAlpha = 1;
 
-        // Expanding sonar rings
         for (var wvi = 0; wvi < waves.length; wvi++) {
           var wv = waves[wvi];
           ctx.strokeStyle = wv.color;
@@ -2198,7 +3064,6 @@
         }
         ctx.globalAlpha = 1;
 
-        // Chests
         for (var ci = 0; ci < level.chests.length; ci++) {
           var c = level.chests[ci];
           if (c.hacked) continue;
@@ -2231,7 +3096,6 @@
           }
         }
 
-        // Exit portal (Phase 2)
         if (phase === 2) {
           var ex = level.exitPos.x;
           var ey = level.exitPos.y;
@@ -2256,16 +3120,14 @@
           ctx.fill();
         }
 
-        // Projectiles
         for (var pri = 0; pri < projectiles.length; pri++) {
           var pr = projectiles[pri];
-          ctx.fillStyle = '#fbbf24';
+          ctx.fillStyle = '#22d3ee';
           ctx.beginPath();
           ctx.arc(pr.x, pr.y, 5, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Guards (Intermittent Transponder + Red "!" Chase / Amber "?" Investigate)
         for (var gi2 = 0; gi2 < guards.length; gi2++) {
           var g = guards[gi2];
           var dP = Math.hypot(g.x - player.x, g.y - player.y);
@@ -2283,7 +3145,6 @@
               ? '#38bdf8'
               : (g.type === 'SPOTLIGHT' ? '#a5f3fc' : (g.type === 'ECHO_HUNTER' ? '#e879f9' : '#f43f5e'));
 
-            // Intermittent transponder pulse ring every 3-5 seconds
             if (g.blinkAlpha > 0.05 && g.stunTimer <= 0) {
               ctx.save();
               ctx.strokeStyle = col;
@@ -2344,7 +3205,6 @@
             ctx.arc(g.x, g.y, 4.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // Red "!" badge when chasing, Amber "?" badge when investigating
             if (g.stunTimer <= 0 && (g.state === 'CHASE' || g.state === 'INVESTIGATE')) {
               var isChase = g.state === 'CHASE';
               var bounce = isChase ? Math.abs(Math.sin(performance.now() * 0.016)) * 4 : 0;
@@ -2413,7 +3273,6 @@
 
         ctx.restore();
 
-        // Virtual Joystick overlay
         if (joystick.active) {
           ctx.save();
           ctx.strokeStyle = 'rgba(0, 243, 255, 0.35)';
@@ -2431,14 +3290,19 @@
       }
 
       // -------------------------------------------------------
-      // 11. VICTORY & CAPTURE HANDLERS
+      // 13. VICTORY & CAPTURE HANDLERS
       // -------------------------------------------------------
       function onCapture(reason) {
         gameState = 'GAMEOVER';
         isChargingSonar = false;
         joystick.active = false;
         document.getElementById('sonarFillBar').style.height = '0%';
+        document.getElementById('tutorialBanner').classList.add('hidden');
         sfx.capture();
+
+        saveData.totalGames++;
+        saveData.gamesSinceAd++;
+        saveProgress();
 
         document.getElementById('captureReasonText').textContent = reason;
         document.getElementById('adProgressBox').classList.add('hidden');
@@ -2453,7 +3317,16 @@
         isChargingSonar = false;
         joystick.active = false;
         document.getElementById('sonarFillBar').style.height = '0%';
+        document.getElementById('tutorialBanner').classList.add('hidden');
         sfx.victory();
+
+        saveData.totalGames++;
+        saveData.gamesSinceAd++;
+
+        if (tutorialStep > 0) {
+          saveData.tutorialDone = true;
+          tutorialStep = 0;
+        }
 
         document.getElementById('gameOverBox').classList.add('hidden');
         document.getElementById('victoryBox').classList.remove('hidden');
@@ -2462,12 +3335,14 @@
           var nextFloor = level.endlessFloor + 1;
           if (nextFloor > saveData.endlessBest) {
             saveData.endlessBest = nextFloor;
-            saveProgress();
           }
-          document.getElementById('victoryHeading').textContent = 'PIANO ' + level.endlessFloor + ' SUPERATO!';
-          document.getElementById('vicStatPulses').innerHTML = '<span>Impulsi usati</span><span>' + pulsesUsed + '</span>';
-          document.getElementById('vicStatStealth').innerHTML = '<span>Record Infinito</span><span>Piano ' + saveData.endlessBest + '</span>';
-          document.getElementById('btnNextMission').textContent = 'SCENDI AL PIANO ' + nextFloor + ' →';
+          saveProgress();
+          syncScoreToFirebase();
+
+          document.getElementById('victoryHeading').textContent = t('vicFloor', { n: level.endlessFloor });
+          document.getElementById('vicStatPulses').innerHTML = '<span>' + t('vicPulses') + '</span><span>' + pulsesUsed + '</span>';
+          document.getElementById('vicStatStealth').innerHTML = '<span>' + t('endlessRecPrefix') + '</span><span>' + t('floorWord') + ' ' + saveData.endlessBest + '</span>';
+          document.getElementById('btnNextMission').textContent = t('vicNextFloor', { n: nextFloor });
           showOverlay('endOverlay', true);
           return;
         }
@@ -2481,8 +3356,9 @@
         var starsEarned = 1 + (star2 ? 1 : 0) + (star3 ? 1 : 0);
         saveData.stars[level.levelNum] = Math.max(saveData.stars[level.levelNum] || 0, starsEarned);
         saveProgress();
+        syncScoreToFirebase();
 
-        document.getElementById('victoryHeading').textContent = 'LIVELLO ' + level.levelNum + '/100 COMPLETATO!';
+        document.getElementById('victoryHeading').textContent = t('vicLevel', { n: level.levelNum });
         var starEls = document.getElementById('victoryStarsRow').children;
         for (var i = 0; i < 3; i++) {
           starEls[i].className = i < starsEarned ? 'text-amber-400' : 'text-slate-600';
@@ -2490,19 +3366,19 @@
 
         var c2 = document.getElementById('vicStatPulses');
         c2.className = 'flex justify-between ' + (star2 ? 'text-emerald-400' : 'text-slate-400');
-        c2.innerHTML = '<span>2. Impulsi sonar (max 16)</span><span>' + pulsesUsed + ' ' + (star2 ? '✓' : '✗') + '</span>';
+        c2.innerHTML = '<span>' + t('vicPulses') + '</span><span>' + pulsesUsed + ' ' + (star2 ? '✓' : '✗') + '</span>';
 
         var c3 = document.getElementById('vicStatStealth');
         c3.className = 'flex justify-between ' + (star3 ? 'text-emerald-400' : 'text-slate-400');
-        c3.innerHTML = '<span>3. Zero allerte prima dello scasso</span><span>' + (star3 ? '✓' : '✗') + '</span>';
+        c3.innerHTML = '<span>' + t('vicStealth') + '</span><span>' + (star3 ? '✓' : '✗') + '</span>';
 
         document.getElementById('btnNextMission').textContent =
-          level.levelNum < 100 ? 'LIVELLO ' + (level.levelNum + 1) + ' →' : 'TORNA AL LIVELLO 1';
+          level.levelNum < 100 ? t('vicNextLvl', { n: level.levelNum + 1 }) : t('vicBack1');
         showOverlay('endOverlay', true);
       }
 
       // -------------------------------------------------------
-      // 12. LEVELS MODAL (CENTERED 5x2 CHAPTERS & 5x2 LEVELS) & STORE
+      // 14. LEVELS MODAL & STORE (WITH REAL GOOGLE PLAY BILLING)
       // -------------------------------------------------------
       function openLevels(chId) {
         if (chId) modalSelectedChapter = chId;
@@ -2511,9 +3387,8 @@
       }
 
       function renderLevels() {
-        document.getElementById('endlessRecordLabel').textContent = 'Piano ' + saveData.endlessBest;
+        document.getElementById('endlessRecordLabel').textContent = t('floorWord') + ' ' + saveData.endlessBest;
 
-        // 5x2 Symmetric Chapter Boxes
         var chGrid = document.getElementById('chaptersGrid5x2');
         chGrid.innerHTML = '';
         CHAPTERS.forEach(function (ch) {
@@ -2526,7 +3401,7 @@
               : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
           );
           btn.innerHTML =
-            '<span class="text-[10px] sm:text-xs font-extrabold leading-tight">CAP. ' + ch.id + '</span>' +
+            '<span class="text-[10px] sm:text-xs font-extrabold leading-tight">' + t('hudCap') + ch.id + '</span>' +
             '<span class="text-[9px] sm:text-[10px] opacity-80 leading-tight mt-0.5">' + ch.range + '</span>';
           btn.addEventListener('click', function () {
             modalSelectedChapter = ch.id;
@@ -2535,28 +3410,29 @@
           chGrid.appendChild(btn);
         });
 
-        var ch = CHAPTERS[modalSelectedChapter - 1];
+        var ch = getChapterInfo(modalSelectedChapter);
         var firstLvl = (modalSelectedChapter - 1) * 10 + 1;
-        var chUnlocked = isLevelUnlocked(firstLvl);
+        var chUnlocked = isChapterUnlocked(ch.id);
         var bannerEl = document.getElementById('selectedChapterBanner');
 
         bannerEl.innerHTML =
           '<div class="w-full flex flex-col items-center justify-center text-center">' +
-            '<div class="font-extrabold text-sm sm:text-base" style="color:' + ch.color + '">CAPITOLO ' + ch.id + ': ' + ch.name + ' <span class="text-xs font-mono-tech text-slate-400">(' + ch.range + ')</span></div>' +
+            '<div class="font-extrabold text-sm sm:text-base" style="color:' + ch.color + '">' + t('hudCap') + ch.id + ': ' + ch.name + ' <span class="text-xs font-mono-tech text-slate-400">(' + ch.range + ')</span></div>' +
             '<p class="text-xs text-slate-300 mt-1">' + ch.desc + '</p>' +
           '</div>' +
           (!chUnlocked
-            ? '<button type="button" id="btnUnlockChNow" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono-tech text-xs font-extrabold shadow active:scale-95">Sblocca Capitolo ' + ch.id + ' (0,99 €) + 3 Gadget</button>'
-            : '<span class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono-tech text-xs font-bold">CAPITOLO SBLOCCATO ✓</span>');
+            ? '<button type="button" id="btnUnlockChNow" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono-tech text-xs font-extrabold shadow active:scale-95">' + t('chUnlockBtn', { id: ch.id }) + '</button>'
+            : '<span class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono-tech text-xs font-bold">' + t('chUnlocked') + '</span>');
 
         var unlockBtn = document.getElementById('btnUnlockChNow');
         if (unlockBtn) {
           unlockBtn.addEventListener('click', function () {
-            unlockChapter(ch.id);
+            triggerPurchase('sonar_pack_099', function () {
+              unlockChapter(ch.id);
+            });
           });
         }
 
-        // 5x2 Symmetric Level Cells
         var lvlGrid = document.getElementById('levelsGrid5x2');
         lvlGrid.innerHTML = '';
         for (var i = 0; i < 10; i++) {
@@ -2581,12 +3457,16 @@
               : '<span class="text-xs mt-1 text-amber-400">🔒</span>';
 
             cell.innerHTML =
-              '<span class="font-mono-tech text-xs sm:text-sm font-extrabold ' + (unlocked ? 'text-white' : 'text-slate-400') + '">LIV ' + lvlNum + '</span>' +
+              '<span class="font-mono-tech text-xs sm:text-sm font-extrabold ' + (unlocked ? 'text-white' : 'text-slate-400') + '">' + t('hudLvl') + lvlNum + '</span>' +
               starsHtml;
 
             cell.addEventListener('click', function () {
               if (!unlocked) {
-                showToast('Completa i livelli precedenti o sblocca il Capitolo ' + ch.id + ' a 0,99 €!');
+                if (!chUnlocked) {
+                  showToast(t('tChapterLocked', { id: ch.id }));
+                } else {
+                  showToast(t('tLevelLocked', { n: lvlNum - 1 }));
+                }
                 return;
               }
               hideAllOverlays();
@@ -2601,9 +3481,11 @@
         if (saveData.unlockedChapters.indexOf(chId) === -1) {
           saveData.unlockedChapters.push(chId);
         }
+        saveData.invDecoy += 2;
         saveData.invEmp += 1;
         saveData.invFlash += 1;
         saveData.invGhost += 1;
+        missionCharges.decoy += 2;
         missionCharges.emp += 1;
         missionCharges.flash += 1;
         missionCharges.ghost += 1;
@@ -2612,7 +3494,15 @@
         renderLevels();
         renderStore();
         sfx.victory();
-        showToast('Capitolo ' + chId + ' sbloccato + Kit Sopravvivenza (+3 Gadget)!');
+        showToast(t('tChapterBought', { id: chId }));
+      }
+
+      function triggerPurchase(productId, onUnlocked) {
+        if (typeof window.avviaAcquistoGooglePlay === 'function') {
+          window.avviaAcquistoGooglePlay(productId, onUnlocked);
+        } else if (typeof onUnlocked === 'function') {
+          onUnlocked(productId);
+        }
       }
 
       function openStore() {
@@ -2621,18 +3511,19 @@
       }
 
       function renderStore() {
+        document.getElementById('invDecoyVal').textContent = saveData.invDecoy;
         document.getElementById('invFlashVal').textContent = saveData.invFlash;
         document.getElementById('invEmpVal').textContent = saveData.invEmp;
         document.getElementById('invGhostVal').textContent = saveData.invGhost;
         document.getElementById('invPlanVal').textContent = saveData.isPro ? '★ PRO' : (saveData.noAds ? 'NO ADS' : 'BASE');
         document.getElementById('invPlanVal').className = 'text-xs font-extrabold mt-0.5 ' + (saveData.isPro ? 'text-amber-300' : 'text-slate-300');
 
-        document.getElementById('btnBuyProPass').textContent = saveData.isPro ? 'ATTIVO ✓' : '3,99 €';
-        document.getElementById('btnBuyNoAdsPack').textContent = (saveData.noAds || saveData.isPro) ? 'ATTIVO ✓' : '1,99 €';
+        document.getElementById('btnBuyProPass').textContent = saveData.isPro ? t('activeCheck') : '3,99 €';
+        document.getElementById('btnBuyNoAdsPack').textContent = (saveData.noAds || saveData.isPro) ? t('activeCheck') : '1,99 €';
 
         var nextLockedCh = null;
         for (var c = 2; c <= 10; c++) {
-          if (!isLevelUnlocked((c - 1) * 10 + 1)) {
+          if (!isChapterUnlocked(c)) {
             nextLockedCh = c;
             break;
           }
@@ -2640,21 +3531,24 @@
         var titleEl = document.getElementById('nextChapterOfferTitle');
         var btnCh = document.getElementById('btnBuyChapterSkip');
         if (nextLockedCh) {
-          titleEl.textContent = 'Sblocco Capitolo ' + nextLockedCh + ' (Liv. ' + ((nextLockedCh - 1) * 10 + 1) + '–' + (nextLockedCh * 10) + ')';
+          var rangeStr = ((nextLockedCh - 1) * 10 + 1) + '–' + (nextLockedCh * 10);
+          titleEl.textContent = t('chSkipOffer', { id: nextLockedCh, range: rangeStr });
           btnCh.textContent = '0,99 €';
           btnCh.disabled = false;
           btnCh.dataset.targetCh = nextLockedCh;
         } else {
-          titleEl.textContent = 'Tutti i 10 Capitoli Sbloccati!';
-          btnCh.textContent = 'COMPLETO ✓';
+          titleEl.textContent = t('allChUnlocked');
+          btnCh.textContent = t('completeCheck');
           btnCh.disabled = true;
         }
 
+        var skinNames = t('skins');
         var skinsEl = document.getElementById('skinsGrid');
         skinsEl.innerHTML = '';
         SONAR_SKINS.forEach(function (sk) {
           var locked = sk.pro && !saveData.isPro;
           var active = saveData.selectedSkin === sk.id;
+          var skName = skinNames[sk.id] || sk.id;
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'p-2 rounded-xl border text-center font-mono-tech text-[10px] font-bold ' + (
@@ -2662,25 +3556,81 @@
           );
           b.innerHTML =
             '<div class="w-3.5 h-3.5 rounded-full mx-auto mb-1" style="background:' + sk.color + '"></div>' +
-            '<div>' + sk.name + '</div>' +
-            '<div class="text-[9px] ' + (locked ? 'text-amber-400' : 'text-emerald-400') + '">' + (locked ? 'PRO' : (active ? 'IN USO' : 'USA')) + '</div>';
+            '<div>' + skName + '</div>' +
+            '<div class="text-[9px] ' + (locked ? 'text-amber-400' : 'text-emerald-400') + '">' + (locked ? 'PRO' : (active ? t('skinInUse') : t('skinUse'))) + '</div>';
           b.addEventListener('click', function () {
             if (locked) {
-              showToast('Passa a PRO (3,99 €) per sbloccare tutte le Skin Sonar!');
+              showToast(t('tSkinNeedPro'));
               return;
             }
             saveData.selectedSkin = sk.id;
             saveProgress();
             renderStore();
-            showToast('Skin Sonar impostata: ' + sk.name);
+            showToast(t('tSkinSet', { name: skName }));
           });
           skinsEl.appendChild(b);
         });
       }
 
       // -------------------------------------------------------
-      // 13. BIND ALL BUTTONS & CONTROLS
+      // 15. BIND ALL BUTTONS & CONTROLS
       // -------------------------------------------------------
+      document.getElementById('btnToggleLang').addEventListener('click', function () {
+        sfx.unlock();
+        saveData.lang = saveData.lang === 'it' ? 'en' : 'it';
+        saveProgress();
+        applyLanguageToStaticUI();
+        showToast(t('tLangSwitched'));
+      });
+
+      document.getElementById('btnMainHowTo').addEventListener('click', function () {
+        sfx.unlock();
+        showOverlay('howToOverlay', true);
+      });
+
+      document.getElementById('btnCloseHowTo').addEventListener('click', function () {
+        showOverlay('howToOverlay', false);
+      });
+
+      document.getElementById('btnHowToPlayNow').addEventListener('click', function () {
+        showOverlay('howToOverlay', false);
+      });
+
+      document.getElementById('btnMainLeaderboard').addEventListener('click', function () {
+        sfx.unlock();
+        openLeaderboard();
+      });
+
+      document.getElementById('btnHudLeaderboard').addEventListener('click', function () {
+        sfx.unlock();
+        openLeaderboard();
+      });
+
+      document.getElementById('btnVictoryLeaderboard').addEventListener('click', function () {
+        sfx.unlock();
+        openLeaderboard();
+      });
+
+      document.getElementById('btnCloseLeaderboard').addEventListener('click', function () {
+        showOverlay('leaderboardOverlay', false);
+      });
+
+      document.getElementById('btnSaveAgentName').addEventListener('click', function () {
+        var val = (document.getElementById('inputAgentName').value || '').trim().slice(0, 16);
+        if (!val) return;
+        saveData.playerName = val;
+        saveProgress();
+        showToast(t('tNameSaved'));
+        openLeaderboard();
+      });
+
+      document.getElementById('btnSkipTutorial').addEventListener('click', function () {
+        saveData.tutorialDone = true;
+        tutorialStep = 0;
+        saveProgress();
+        updateTutorialBanner();
+      });
+
       document.getElementById('btnStartPrevCh').addEventListener('click', function () {
         sfx.unlock();
         startSelectedChapter = startSelectedChapter > 1 ? startSelectedChapter - 1 : 10;
@@ -2695,15 +3645,12 @@
 
       document.getElementById('btnMainPlay').addEventListener('click', function () {
         sfx.unlock();
-        var firstLvlOfSelectedCh = (startSelectedChapter - 1) * 10 + 1;
-        if (!isLevelUnlocked(firstLvlOfSelectedCh)) {
-          showToast('Il Capitolo ' + startSelectedChapter + ' è bloccato! Sbloccalo nel Negozio o completa i precedenti.');
+        if (!isChapterUnlocked(startSelectedChapter)) {
+          showToast(t('tChapterLocked', { id: startSelectedChapter }));
           openLevels(startSelectedChapter);
           return;
         }
-        var targetLvl = startSelectedChapter === Math.ceil(saveData.maxUnlockedLevel / 10)
-          ? saveData.maxUnlockedLevel
-          : firstLvlOfSelectedCh;
+        var targetLvl = getHighestPlayableLevelInChapter(startSelectedChapter);
         hideAllOverlays();
         startMission(targetLvl, false, 1, true);
       });
@@ -2730,7 +3677,7 @@
       document.getElementById('btnStartEndless').addEventListener('click', function () {
         sfx.unlock();
         if (!saveData.isPro) {
-          showToast('La Modalità Colpo Infinito è inclusa nel Pass PRO (3,99 €)!');
+          showToast(t('tEndlessNeedPro'));
           showOverlay('levelsOverlay', false);
           openStore();
           return;
@@ -2757,76 +3704,71 @@
         var muted = sfx.toggleMute();
         document.getElementById('iconAudioOn').classList.toggle('hidden', muted);
         document.getElementById('iconAudioOff').classList.toggle('hidden', !muted);
-        showToast(muted ? 'Audio disattivato' : 'Audio attivato');
+        showToast(muted ? t('tAudioOff') : t('tAudioOn'));
       });
 
+      // Store Purchases connected to Google Play Billing
       document.getElementById('btnBuyProPass').addEventListener('click', function () {
         if (saveData.isPro) return;
-        saveData.isPro = true;
-        saveData.noAds = true;
-        missionCharges.flash += 1;
-        missionCharges.emp += 1;
-        missionCharges.ghost += 1;
-        saveProgress();
-        updateHud();
-        renderStore();
-        sfx.victory();
-        showToast('★ PASS PRO ATTIVATO! Tutti i 100 livelli e Colpo Infinito sbloccati!');
+        triggerPurchase('sonar_vip_399', function () {
+          saveData.isPro = true;
+          saveData.noAds = true;
+          baseDecoysLeft += 1;
+          missionCharges.decoy += 1;
+          missionCharges.flash += 1;
+          missionCharges.emp += 1;
+          missionCharges.ghost += 1;
+          saveProgress();
+          updateHud();
+          renderStore();
+          sfx.victory();
+          showToast(t('tProBought'));
+        });
       });
 
       document.getElementById('btnBuyChapterSkip').addEventListener('click', function (e) {
         var ch = Number(e.currentTarget.dataset.targetCh);
-        if (ch) unlockChapter(ch);
+        if (!ch) return;
+        triggerPurchase('sonar_pack_099', function () {
+          unlockChapter(ch);
+        });
       });
 
       document.getElementById('btnBuyArsenalPack').addEventListener('click', function () {
-        saveData.invFlash += 5;
-        saveData.invEmp += 5;
-        saveData.invGhost += 5;
-        missionCharges.flash += 5;
-        missionCharges.emp += 5;
-        missionCharges.ghost += 5;
-        saveProgress();
-        updateHud();
-        renderStore();
-        sfx.victory();
-        showToast('Arsenale aggiunto: +5 Flash, +5 EMP, +5 Fantasma!');
+        triggerPurchase('sonar_pack_149', function () {
+          saveData.invDecoy += 5;
+          saveData.invFlash += 5;
+          saveData.invEmp += 5;
+          saveData.invGhost += 5;
+          missionCharges.decoy += 5;
+          missionCharges.flash += 5;
+          missionCharges.emp += 5;
+          missionCharges.ghost += 5;
+          saveProgress();
+          updateHud();
+          renderStore();
+          sfx.victory();
+          showToast(t('tArsenalBought'));
+        });
       });
 
       document.getElementById('btnBuyNoAdsPack').addEventListener('click', function () {
         if (saveData.noAds || saveData.isPro) return;
-        saveData.noAds = true;
-        saveProgress();
-        updateHud();
-        renderStore();
-        sfx.victory();
-        showToast('Pubblicità rimossa con successo!');
-      });
-
-      document.getElementById('btnResetDemo').addEventListener('click', function () {
-        try { if (window.localStorage) window.localStorage.removeItem(SAVE_KEY); } catch (e) {}
-        memoryFallback = null;
-        saveData = {
-          isPro: false,
-          noAds: false,
-          maxUnlockedLevel: 1,
-          unlockedChapters: [1],
-          stars: {},
-          endlessBest: 1,
-          selectedSkin: 'chapter',
-          invFlash: 0,
-          invEmp: 0,
-          invGhost: 0
-        };
-        saveProgress();
-        updateHud();
-        renderStore();
-        showToast('Acquisti demo ripristinati.');
+        triggerPurchase('sonar_pro_199', function () {
+          saveData.noAds = true;
+          saveProgress();
+          updateHud();
+          renderStore();
+          sfx.victory();
+          showToast(t('tNoAdsBought'));
+        });
       });
 
       document.getElementById('btnRetryMission').addEventListener('click', function () {
-        hideAllOverlays();
-        startMission(currentLevelNum, isEndlessMode, endlessFloor, true);
+        maybeRunInterstitialThen(function () {
+          hideAllOverlays();
+          startMission(currentLevelNum, isEndlessMode, endlessFloor, true);
+        });
       });
 
       document.getElementById('btnFailOpenStore').addEventListener('click', function () {
@@ -2834,9 +3776,31 @@
         openStore();
       });
 
+      // Rewarded Ad Rescue (Real AdMob on Android, smooth fallback on Web)
       document.getElementById('btnAdRescue').addEventListener('click', function (e) {
         var btn = e.currentTarget;
         btn.disabled = true;
+
+        function grantRescueEmp() {
+          hideAllOverlays();
+          gameState = 'PLAYING';
+          lastFrameTime = performance.now();
+          sfx.emp();
+          waves.push({ x: player.x, y: player.y, radius: 10, maxRadius: 500, speed: 750, color: '#38bdf8', alpha: 1 });
+          guards.forEach(function (g) {
+            g.stunTimer = 4.0;
+            g.state = 'PATROL';
+            g.revealedAlpha = 1.0;
+          });
+          ghostTimer = 2.5;
+          showToast(t('tEmpRescue'));
+        }
+
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob && typeof window.mostraSpotReale === 'function') {
+          window.mostraSpotReale(grantRescueEmp);
+          return;
+        }
+
         var box = document.getElementById('adProgressBox');
         var fill = document.getElementById('adProgressFill');
         box.classList.remove('hidden');
@@ -2848,30 +3812,21 @@
           fill.style.width = Math.min(100, (elapsed / 1800) * 100) + '%';
           if (elapsed >= 1800) {
             clearInterval(iv);
-            hideAllOverlays();
-            gameState = 'PLAYING';
-            lastFrameTime = performance.now();
-            sfx.emp();
-            waves.push({ x: player.x, y: player.y, radius: 10, maxRadius: 500, speed: 750, color: '#38bdf8', alpha: 1 });
-            guards.forEach(function (g) {
-              g.stunTimer = 4.0;
-              g.state = 'PATROL';
-              g.revealedAlpha = 1.0;
-            });
-            ghostTimer = 2.5;
-            showToast('EMP SALVA-VITA ATTIVATO! Guardie paralizzate per 4s!');
+            grantRescueEmp();
           }
         }, 50);
       });
 
       document.getElementById('btnNextMission').addEventListener('click', function () {
-        hideAllOverlays();
-        if (isEndlessMode) {
-          startMission(1, true, endlessFloor + 1, true);
-        } else {
-          var next = currentLevelNum < 100 ? currentLevelNum + 1 : 1;
-          startMission(next, false, 1, true);
-        }
+        maybeRunInterstitialThen(function () {
+          hideAllOverlays();
+          if (isEndlessMode) {
+            startMission(1, true, endlessFloor + 1, true);
+          } else {
+            var next = currentLevelNum < 100 ? currentLevelNum + 1 : 1;
+            startMission(next, false, 1, true);
+          }
+        });
       });
 
       // Tactical Gadget buttons
@@ -2944,14 +3899,14 @@
           if (gameState !== 'PLAYING') return;
           e.preventDefault();
           for (var i = 0; i < e.changedTouches.length; i++) {
-            var t = e.changedTouches[i];
+            var tTouch = e.changedTouches[i];
             if (!joystick.active) {
               joystick.active = true;
-              joystick.id = t.identifier;
-              joystick.ox = t.clientX;
-              joystick.oy = t.clientY;
-              joystick.cx = t.clientX;
-              joystick.cy = t.clientY;
+              joystick.id = tTouch.identifier;
+              joystick.ox = tTouch.clientX;
+              joystick.oy = tTouch.clientY;
+              joystick.cx = tTouch.clientX;
+              joystick.cy = tTouch.clientY;
               joystick.dx = 0;
               joystick.dy = 0;
             }
@@ -2962,10 +3917,10 @@
           if (!joystick.active || gameState !== 'PLAYING') return;
           e.preventDefault();
           for (var i = 0; i < e.changedTouches.length; i++) {
-            var t = e.changedTouches[i];
-            if (t.identifier === joystick.id) {
-              var rdx = t.clientX - joystick.ox;
-              var rdy = t.clientY - joystick.oy;
+            var tTouch = e.changedTouches[i];
+            if (tTouch.identifier === joystick.id) {
+              var rdx = tTouch.clientX - joystick.ox;
+              var rdy = tTouch.clientY - joystick.oy;
               var dist = Math.hypot(rdx, rdy);
               var clamped = Math.min(dist, joystick.maxR);
               var ang = Math.atan2(rdy, rdx);
@@ -2979,8 +3934,8 @@
 
         function endJoystick(e) {
           for (var i = 0; i < e.changedTouches.length; i++) {
-            var t = e.changedTouches[i];
-            if (t.identifier === joystick.id) {
+            var tTouch = e.changedTouches[i];
+            if (tTouch.identifier === joystick.id) {
               joystick.active = false;
               joystick.id = null;
               joystick.dx = 0;
@@ -3008,13 +3963,13 @@
       }
 
       // -------------------------------------------------------
-      // 14. INITIALIZE START SCREEN & ANIMATION LOOP
+      // 16. INITIALIZE START SCREEN & ANIMATION LOOP
       // -------------------------------------------------------
-      updateStartChapterBox();
       startMission(1, false, 1, false);
       gameState = 'START';
       showOverlay('briefingOverlay', false);
       showOverlay('startOverlay', true);
+      applyLanguageToStaticUI();
 
       function mainLoop(now) {
         var dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
@@ -3026,82 +3981,139 @@
       requestAnimationFrame(mainLoop);
     })();
   </script>
-<script>
-  // === COLLEGAMENTO REALE ADMOB E ACQUISTI GOOGLE PLAY ===
-  const ADMOB_REWARD_ID = 'ca-app-pub-6624516194387159/7636398423';
 
-  // ID prodotti da creare identici su Google Play Console -> Prodotti in-app
-  const PLAY_PRODUCTS = {
-    tier1: 'sonar_pack_099', // 0,99 €
-    tier2: 'sonar_pack_149', // 1,49 €
-    tier3: 'sonar_pro_199',  // 1,99 €
-    tier4: 'sonar_vip_399'   // 3,99 €
-  };
+  <script>
+    // === COLLEGAMENTO REALE ADMOB (REWARDED + INTERSTITIAL) E ACQUISTI GOOGLE PLAY ===
+    const ADMOB_REWARD_ID = 'ca-app-pub-6624516194387159/7636398423';
+    const ADMOB_INTERSTITIAL_ID = 'ca-app-pub-6624516194387159/7959958365';
 
-  let admobPronto = false;
+    const PLAY_PRODUCTS = {
+      tier1: 'sonar_pack_099', // 0,99 €
+      tier2: 'sonar_pack_149', // 1,49 €
+      tier3: 'sonar_pro_199',  // 1,99 €
+      tier4: 'sonar_vip_399'   // 3,99 €
+    };
 
-  async function inizializzaServiziNativi() {
-    const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-    if (AdMob) {
-      try {
-        await AdMob.initialize({ initializeForTesting: false });
-        AdMob.addListener('onRewardedVideoAdReward', () => {
-          if (typeof window.concediPremioSpot === 'function') window.concediPremioSpot();
+    let admobRewardPronto = false;
+    let admobInterstitialPronto = false;
+    let callbackDopoInterstitial = null;
+
+    async function inizializzaServiziNativi() {
+      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (AdMob) {
+        try {
+          await AdMob.initialize({ initializeForTesting: false });
+
+          // Rewarded Video Listeners
+          AdMob.addListener('onRewardedVideoAdReward', () => {
+            if (typeof window.concediPremioSpot === 'function') {
+              const cb = window.concediPremioSpot;
+              window.concediPremioSpot = null;
+              cb();
+            }
+          });
+          AdMob.addListener('onRewardedVideoAdDismissed', () => {
+            admobRewardPronto = false;
+            AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID }).then(() => {
+              admobRewardPronto = true;
+            }).catch(() => {});
+          });
+
+          // Interstitial Listeners
+          AdMob.addListener('onInterstitialAdDismissed', () => {
+            admobInterstitialPronto = false;
+            if (typeof callbackDopoInterstitial === 'function') {
+              const nextCb = callbackDopoInterstitial;
+              callbackDopoInterstitial = null;
+              nextCb();
+            }
+            AdMob.prepareInterstitial({ adId: ADMOB_INTERSTITIAL_ID }).then(() => {
+              admobInterstitialPronto = true;
+            }).catch(() => {});
+          });
+
+          await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID }).then(() => {
+            admobRewardPronto = true;
+          }).catch(() => {});
+
+          await AdMob.prepareInterstitial({ adId: ADMOB_INTERSTITIAL_ID }).then(() => {
+            admobInterstitialPronto = true;
+          }).catch(() => {});
+        } catch (e) {
+          console.warn('AdMob non disponibile in anteprima web:', e);
+        }
+      }
+
+      if (window.CdvPurchase) {
+        const { store, ProductType, Platform } = window.CdvPurchase;
+        store.register([
+          { id: PLAY_PRODUCTS.tier1, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
+          { id: PLAY_PRODUCTS.tier2, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
+          { id: PLAY_PRODUCTS.tier3, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY },
+          { id: PLAY_PRODUCTS.tier4, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY }
+        ]);
+
+        store.when().approved((transaction) => {
+          const idAcquistato = transaction.products[0]?.id;
+          if (typeof window.sbloccaAcquistoReale === 'function') {
+            const cb = window.sbloccaAcquistoReale;
+            window.sbloccaAcquistoReale = null;
+            cb(idAcquistato);
+          }
+          transaction.finish();
         });
-        AdMob.addListener('onRewardedVideoAdDismissed', () => {
-          AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID });
-        });
-        await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID });
-        admobPronto = true;
-      } catch (e) {
-        console.warn('AdMob non disponibile in anteprima web:', e);
+
+        store.initialize([Platform.GOOGLE_PLAY]);
       }
     }
 
-    if (window.CdvPurchase) {
-      const { store, ProductType, Platform } = window.CdvPurchase;
-      store.register([
-        { id: PLAY_PRODUCTS.tier1, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
-        { id: PLAY_PRODUCTS.tier2, type: ProductType.CONSUMABLE, platform: Platform.GOOGLE_PLAY },
-        { id: PLAY_PRODUCTS.tier3, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY },
-        { id: PLAY_PRODUCTS.tier4, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY }
-      ]);
-
-      store.when().approved((transaction) => {
-        const idAcquistato = transaction.products[0]?.id;
-        if (typeof window.sbloccaAcquistoReale === 'function') {
-          window.sbloccaAcquistoReale(idAcquistato);
+    window.mostraSpotReale = async function (callbackPremio) {
+      window.concediPremioSpot = callbackPremio;
+      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (AdMob && admobRewardPronto) {
+        try {
+          await AdMob.showRewardVideoAd();
+        } catch (e) {
+          if (typeof callbackPremio === 'function') callbackPremio();
         }
-        transaction.finish();
-      });
+      } else if (typeof callbackPremio === 'function') {
+        callbackPremio();
+      }
+    };
 
-      store.initialize([Platform.GOOGLE_PLAY]);
-    }
-  }
+    window.mostraInterstitialReale = async function (callbackDopo) {
+      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (AdMob && admobInterstitialPronto) {
+        callbackDopoInterstitial = callbackDopo;
+        try {
+          await AdMob.showInterstitial();
+        } catch (e) {
+          callbackDopoInterstitial = null;
+          if (typeof callbackDopo === 'function') callbackDopo();
+        }
+      } else if (typeof callbackDopo === 'function') {
+        callbackDopo();
+      }
+    };
 
-  window.mostraSpotReale = async function(callbackPremio) {
-    window.concediPremioSpot = callbackPremio;
-    const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-    if (AdMob && admobPronto) {
-      await AdMob.showRewardVideoAd();
-    } else if (typeof callbackPremio === 'function') {
-      callbackPremio();
-    }
-  };
+    window.avviaAcquistoGooglePlay = function (productId, callbackSblocco) {
+      window.sbloccaAcquistoReale = callbackSblocco;
+      if (window.CdvPurchase) {
+        const { store, Platform } = window.CdvPurchase;
+        const offer = store.get(productId, Platform.GOOGLE_PLAY)?.getOffer();
+        if (offer) {
+          offer.order();
+          return;
+        }
+      }
+      // Fallback automatico solo in anteprima web (non su Android Play Store)
+      if (!window.Capacitor && typeof callbackSblocco === 'function') {
+        callbackSblocco(productId);
+      }
+    };
 
-  window.avviaAcquistoGooglePlay = function(productId, callbackSblocco) {
-    window.sbloccaAcquistoReale = callbackSblocco;
-    if (window.CdvPurchase) {
-      const { store, Platform } = window.CdvPurchase;
-      const offer = store.get(productId, Platform.GOOGLE_PLAY)?.getOffer();
-      if (offer) offer.order();
-    } else if (typeof callbackSblocco === 'function') {
-      callbackSblocco(productId);
-    }
-  };
-
-  document.addEventListener('deviceready', inizializzaServiziNativi);
-  window.addEventListener('load', inizializzaServiziNativi);
-</script>
+    document.addEventListener('deviceready', inizializzaServiziNativi);
+    window.addEventListener('load', inizializzaServiziNativi);
+  </script>
 </body>
 </html>
