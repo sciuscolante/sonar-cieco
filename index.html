@@ -250,7 +250,7 @@
   <!-- ACTIVE GHOST BUFF BADGE -->
   <div id="ghostBuffPill" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
     <div id="ghostBuffLabel" class="bg-purple-950/90 border border-purple-400 text-purple-200 font-mono-tech text-xs font-bold px-3.5 py-1.5 rounded-full shadow-lg">
-      👻 PASSO FANTASMA: 5.0s
+      👻 PASSO FANTASMA: 4.0s
     </div>
   </div>
 
@@ -429,7 +429,7 @@
       <p id="storeModalSub" class="text-xs font-mono-tech text-slate-400 mb-4">Potenzia il tuo arsenale e scala la classifica mondiale</p>
 
       <!-- Inventory Summary (5 columns: Decoy, Flash, EMP, Ghost, Plan) -->
-      <div class="grid grid-cols-5 gap-1.5 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 mb-4 text-center font-mono-tech">
+      <div class="grid grid-cols-5 gap-1.5 bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5 mb-3 text-center font-mono-tech">
         <div>
           <div id="lblInvDecoy" class="text-[9px] text-slate-400">ESCHE+</div>
           <div id="invDecoyVal" class="text-sm font-extrabold text-cyan-300">0</div>
@@ -449,6 +449,27 @@
         <div>
           <div id="lblInvPlan" class="text-[9px] text-slate-400">PIANO</div>
           <div id="invPlanVal" class="text-xs font-extrabold text-slate-300 mt-0.5">BASE</div>
+        </div>
+      </div>
+
+      <!-- Compact Gadget Descriptions beside each gadget -->
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 mb-4 space-y-1.5 text-[11px] sm:text-xs">
+        <div id="lblStoreGuideTitle" class="text-[10px] font-mono-tech font-extrabold text-slate-400 uppercase tracking-wider mb-1">COSA FA OGNI GADGET</div>
+        <div class="flex items-start gap-2">
+          <span class="shrink-0">📡</span>
+          <span id="storeDescDecoy" class="text-slate-300"><strong class="text-cyan-300">Esca Sonora:</strong> Attira lontano le sentinelle verso il punto d'impatto.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="shrink-0">☀️</span>
+          <span id="storeDescFlash" class="text-slate-300"><strong class="text-amber-300">Flash-Sonar:</strong> Illumina tutta la mappa per 3.8s e stordisce le guardie vicine.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="shrink-0">⚡</span>
+          <span id="storeDescEmp" class="text-slate-300"><strong class="text-sky-300">Campo EMP:</strong> Paralizza le sentinelle vicine per 4.8s.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="shrink-0">👻</span>
+          <span id="storeDescGhost" class="text-slate-300"><strong class="text-purple-300">Passo Fantasma:</strong> Ti rende silenzioso, invisibile e più veloce per 5.5s.</span>
         </div>
       </div>
 
@@ -524,7 +545,7 @@
 
       <div class="mb-3">
         <button type="button" id="btnAdRescue" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-extrabold text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 active:scale-95">
-          <span id="lblBtnAdRescue">🎬 GUARDA SPOT (GRATIS) → EMP SALVA-VITA 4s</span>
+          <span id="lblBtnAdRescue">🎬 GUARDA SPOT (GRATIS) → EMP + FANTASMA 4s</span>
         </button>
         <div id="adProgressBox" class="hidden mt-2 bg-slate-950 border border-sky-500/40 rounded-xl p-3">
           <div id="lblAdProgress" class="text-xs font-mono-tech text-sky-300 mb-1.5">Caricamento spot in corso...</div>
@@ -711,6 +732,11 @@
           invDecoy: 'ESCHE+',
           invGhost: 'FANTASMA',
           invPlan: 'PIANO',
+          storeGuideTitle: 'COSA FA OGNI GADGET',
+          storeDescDecoy: '<strong class="text-cyan-300">Esca Sonora:</strong> Attira lontano le sentinelle verso il punto d\'impatto.',
+          storeDescFlash: '<strong class="text-amber-300">Flash-Sonar:</strong> Illumina tutta la mappa per 3.8s e stordisce le guardie vicine.',
+          storeDescEmp: '<strong class="text-sky-300">Campo EMP:</strong> Paralizza le sentinelle vicine per 4.8s.',
+          storeDescGhost: '<strong class="text-purple-300">Passo Fantasma:</strong> Ti rende silenzioso, invisibile e più veloce per 5.5s.',
           bestOffer: 'MIGLIOR OFFERTA',
           proTitle: 'Pass Completo PRO "Sblocca Tutto"',
           proList: '<li>✓ Sblocca subito <b>tutti i 10 Capitoli</b> + <b>Colpo Infinito</b></li><li>✓ <b>+1 carica ricaricabile gratis</b> a ogni missione di Esca, Flash, EMP e Fantasma</li><li>✓ <b>Briefing Esteso</b> + <b>Skin Sonar</b> + <b>Zero Pubblicità</b></li>',
@@ -727,7 +753,7 @@
           skinUse: 'USA',
           skinInUse: 'IN USO',
           gameOverTitle: 'SCOPERTO!',
-          adRescueBtn: '🎬 GUARDA SPOT (GRATIS) → EMP SALVA-VITA 4s',
+          adRescueBtn: '🎬 GUARDA SPOT (GRATIS) → EMP + FANTASMA 4s',
           adLoading: 'Caricamento spot in corso...',
           retryBtn: 'RIPROVA LIVELLO',
           failStoreBtn: '★ POTENZIA ARSENALE O SALTA CAPITOLO',
@@ -766,7 +792,8 @@
           tEndlessNeedPro: 'La Modalità Colpo Infinito è inclusa nel Pass PRO (3,99 €)!',
           tAudioOn: 'Audio attivato',
           tAudioOff: 'Audio disattivato',
-          tEmpRescue: 'EMP SALVA-VITA ATTIVATO! Guardie paralizzate per 4s!',
+          tEmpRescue: 'EMP + PASSO FANTASMA (4s)! Scappa prima che riprendano la caccia!',
+          tRescueChaseResume: 'Passo Fantasma finito: le guardie riprendono l\'inseguimento!',
           tNameSaved: 'Nome Agente salvato e sincronizzato!',
           tLangSwitched: 'Lingua impostata: Italiano',
           howToTitle: 'COME SI GIOCA',
@@ -864,6 +891,11 @@
           invDecoy: 'DECOYS+',
           invGhost: 'GHOST',
           invPlan: 'PLAN',
+          storeGuideTitle: 'WHAT EACH GADGET DOES',
+          storeDescDecoy: '<strong class="text-cyan-300">Sound Decoy:</strong> Lures sentinels away toward the impact point.',
+          storeDescFlash: '<strong class="text-amber-300">Flash-Sonar:</strong> Reveals the entire map for 3.8s and stuns nearby guards.',
+          storeDescEmp: '<strong class="text-sky-300">EMP Field:</strong> Paralyzes nearby sentinels for 4.8s.',
+          storeDescGhost: '<strong class="text-purple-300">Ghost Step:</strong> Makes you silent, invisible, and faster for 5.5s.',
           bestOffer: 'BEST VALUE',
           proTitle: 'Full PRO Pass "Unlock All"',
           proList: '<li>✓ Instantly unlock <b>all 10 Chapters</b> + <b>Endless Heist</b></li><li>✓ <b>+1 free rechargeable charge</b> per mission for Decoy, Flash, EMP & Ghost</li><li>✓ <b>Extended Briefing</b> + <b>Sonar Skins</b> + <b>No Ads</b></li>',
@@ -880,7 +912,7 @@
           skinUse: 'USE',
           skinInUse: 'EQUIPPED',
           gameOverTitle: 'BUSTED!',
-          adRescueBtn: '🎬 WATCH AD (FREE) → 4s LIFE-SAVER EMP',
+          adRescueBtn: '🎬 WATCH AD (FREE) → 4s EMP + GHOST',
           adLoading: 'Loading ad...',
           retryBtn: 'RETRY LEVEL',
           failStoreBtn: '★ UPGRADE ARSENAL OR SKIP CHAPTER',
@@ -919,7 +951,8 @@
           tEndlessNeedPro: 'Endless Heist mode is included in the PRO Pass (€3.99)!',
           tAudioOn: 'Audio enabled',
           tAudioOff: 'Audio muted',
-          tEmpRescue: 'LIFE-SAVER EMP ACTIVATED! Guards stunned for 4s!',
+          tEmpRescue: 'EMP + GHOST STEP (4s)! Run before they resume the chase!',
+          tRescueChaseResume: 'Ghost Step ended: guards are back on your trail!',
           tNameSaved: 'Agent Name saved & synced!',
           tLangSwitched: 'Language set: English',
           howToTitle: 'HOW TO PLAY',
@@ -1189,7 +1222,6 @@
         };
       }
 
-      // STRICT SEQUENTIAL UNLOCKING INSIDE EVERY CHAPTER
       function isChapterUnlocked(chId) {
         if (chId === 1) return true;
         if (saveData.isPro) return true;
@@ -1782,6 +1814,7 @@
       var pulsesUsed = 0;
       var pulsesBeforeHack = 0;
       var wasActivelyHacking = false;
+      var rescueResumeChasePending = false;
       var shakeOffToastCooldown = 0;
       var hackTickTimer = 0;
       var beaconTimer = 0;
@@ -1860,6 +1893,11 @@
         document.getElementById('lblInvDecoy').textContent = t('invDecoy');
         document.getElementById('lblInvGhost').textContent = t('invGhost');
         document.getElementById('lblInvPlan').textContent = t('invPlan');
+        document.getElementById('lblStoreGuideTitle').textContent = t('storeGuideTitle');
+        document.getElementById('storeDescDecoy').innerHTML = t('storeDescDecoy');
+        document.getElementById('storeDescFlash').innerHTML = t('storeDescFlash');
+        document.getElementById('storeDescEmp').innerHTML = t('storeDescEmp');
+        document.getElementById('storeDescGhost').innerHTML = t('storeDescGhost');
         document.getElementById('lblBestOffer').textContent = t('bestOffer');
         document.getElementById('lblProPassTitle').textContent = t('proTitle');
         document.getElementById('lblProPassList').innerHTML = t('proList');
@@ -2026,6 +2064,7 @@
         pulsesUsed = 0;
         pulsesBeforeHack = 0;
         wasActivelyHacking = false;
+        rescueResumeChasePending = false;
         shakeOffToastCooldown = 0;
         hackTickTimer = 0;
         beaconTimer = 0.5;
@@ -2075,6 +2114,7 @@
             lastCheckY: g.waypoints[0].y,
             investigateTimer: 0,
             chaseTimer: 0,
+            rescueChaseLock: 0,
             chestAlert: false,
             stunTimer: 0,
             echoCooldown: 0,
@@ -2217,6 +2257,7 @@
                 sfx.investigate();
                 g.chestAlert = false;
                 g.chaseTimer = 0;
+                g.rescueChaseLock = 0;
                 g.state = 'INVESTIGATE';
                 g.targetX = x;
                 g.targetY = y;
@@ -2226,7 +2267,6 @@
                 continue;
               }
 
-              // Close sound -> immediate CHASE (11-14s in Phase 1); distant sound -> INVESTIGATE (?)
               var isVeryClose = d <= closeChaseDist;
               if (isVeryClose) {
                 if (g.state !== 'CHASE') sfx.chase();
@@ -2234,7 +2274,7 @@
                 g.chestAlert = false;
                 g.targetX = x;
                 g.targetY = y;
-                g.chaseTimer = 11.0 + (g.id % 4) * 1.1; // 11.0s to 14.3s escape window in Phase 1
+                g.chaseTimer = 11.0 + (g.id % 4) * 1.1;
                 g.investigateTimer = 4.5;
                 g.pathTimer = 0;
                 g.revealedAlpha = 1.0;
@@ -2245,7 +2285,6 @@
                   emitSonar(g.x, g.y, 240, '#f43f5e', 0, false, true, false);
                 }
               } else {
-                // Distant sound: guards grow suspicious (?) and move closer
                 if (g.state === 'PATROL') sfx.investigate();
                 if (g.state !== 'CHASE') {
                   g.state = 'INVESTIGATE';
@@ -2336,6 +2375,7 @@
               g.state = 'PATROL';
               g.chestAlert = false;
               g.chaseTimer = 0;
+              g.rescueChaseLock = 0;
             }
           });
           showToast(t('tFlashUsed'));
@@ -2349,6 +2389,7 @@
               g.state = 'PATROL';
               g.chestAlert = false;
               g.chaseTimer = 0;
+              g.rescueChaseLock = 0;
               g.revealedAlpha = 1.0;
               stunned++;
             }
@@ -2357,6 +2398,7 @@
         } else if (type === 'ghost') {
           sfx.ghost();
           ghostTimer = 5.5;
+          rescueResumeChasePending = false;
           showToast(t('tGhostUsed'));
         }
       }
@@ -2448,6 +2490,25 @@
             document.getElementById('ghostBuffLabel').textContent = t('ghostPill', { s: ghostTimer.toFixed(1) });
           } else {
             gPill.classList.add('hidden');
+            // Right when Ad-Rescue Ghost Step (4s) ends, guards immediately resume chasing the player
+            if (rescueResumeChasePending) {
+              rescueResumeChasePending = false;
+              sfx.chase();
+              for (var rci = 0; rci < guards.length; rci++) {
+                var rg = guards[rci];
+                rg.stunTimer = 0;
+                rg.chestAlert = false;
+                rg.state = 'CHASE';
+                rg.targetX = player.x;
+                rg.targetY = player.y;
+                rg.chaseTimer = 11.5 + (rg.id % 4) * 1.1;
+                rg.rescueChaseLock = 3.5;
+                rg.investigateTimer = 4.5;
+                rg.pathTimer = 0;
+                rg.revealedAlpha = 1.0;
+              }
+              showToast(t('tRescueChaseResume'));
+            }
           }
         }
 
@@ -2527,7 +2588,6 @@
                 hackTickTimer = 0.6;
                 sfx.hackTick(c.progress / 3.0);
                 var silent = ghostTimer > 0;
-                // Visual pulse around chest (alerting is handled directly below so all guards converge)
                 emitSonar(
                   c.x,
                   c.y,
@@ -2550,7 +2610,6 @@
           var isNowHacking = !!(activelyHackingChest && !activelyHackingChest.hacked);
 
           if (isNowHacking && ghostTimer <= 0) {
-            // All active guards activate and converge toward the chest being cracked
             if (!wasActivelyHacking) {
               sfx.chase();
             }
@@ -2565,14 +2624,12 @@
               if (!wasActivelyHacking) hg.pathTimer = 0;
             }
           } else if (wasActivelyHacking && !isNowHacking && !level.chests.every(function (c) { return c.hacked; })) {
-            // Player detached before finishing: guards gradually de-escalate, linger briefly nearby, then peel off
             for (var di = 0; di < guards.length; di++) {
               var dg = guards[di];
               if (dg.stunTimer > 0 || !dg.chestAlert) continue;
               dg.chestAlert = false;
               dg.chaseTimer = 0;
               dg.state = 'INVESTIGATE';
-              // Staggered timer (2.2s to 6.1s) so guards gradually lose alert one by one
               dg.investigateTimer = 2.2 + (di % 4) * 1.3;
               dg.pathTimer = 0;
             }
@@ -2656,6 +2713,7 @@
         for (var idx = 0; idx < guards.length; idx++) {
           var g = guards[idx];
           if (g.echoCooldown > 0) g.echoCooldown = Math.max(0, g.echoCooldown - dt);
+          if (g.rescueChaseLock > 0) g.rescueChaseLock = Math.max(0, g.rescueChaseLock - dt);
 
           g.blinkTimer += dt;
           if (g.blinkTimer >= g.blinkPeriod) {
@@ -2726,13 +2784,12 @@
             }
           } else if (g.state === 'CHASE') {
             if (phase === 1 && !g.chestAlert) {
-              // Phase 1 chase: guard actively pursues, but player can shake it off by distance (>360px) or evading for 11-14s
               g.chaseTimer -= dt;
-              if (ghostTimer <= 0 && distP <= 360) {
+              if (ghostTimer <= 0 && (distP <= 360 || g.rescueChaseLock > 0)) {
                 g.targetX = player.x;
                 g.targetY = player.y;
               }
-              if (g.chaseTimer <= 0 || distP > 360) {
+              if (g.chaseTimer <= 0 || (distP > 360 && g.rescueChaseLock <= 0)) {
                 g.state = 'PATROL';
                 g.chaseTimer = 0;
                 g.pathTimer = 0;
@@ -2749,8 +2806,7 @@
                 spd *= (g.type === 'ECHO_HUNTER' ? 1.56 : 1.42);
               }
             } else {
-              // Chest convergence or Phase 2 pursuit
-              if (phase === 2 && ghostTimer <= 0 && distP < 260) {
+              if (phase === 2 && ghostTimer <= 0 && (distP < 260 || g.rescueChaseLock > 0)) {
                 g.targetX = player.x;
                 g.targetY = player.y;
               }
@@ -2766,7 +2822,6 @@
               }
             }
           } else {
-            // INVESTIGATE (?): moves toward sound/chest, timer ticks gradually en route and faster once nearby
             goalX = g.targetX;
             goalY = g.targetY;
             spd *= 1.22;
@@ -2783,7 +2838,6 @@
             }
           }
 
-          // Compute frictionless path steering target around walls
           g.pathTimer -= dt;
           if (g.pathTimer <= 0 || Math.hypot(g.navX - g.x, g.navY - g.y) < 10) {
             g.pathTimer = 0.22;
@@ -3392,6 +3446,7 @@
         isChargingSonar = false;
         joystick.active = false;
         wasActivelyHacking = false;
+        rescueResumeChasePending = false;
         document.getElementById('sonarFillBar').style.height = '0%';
         document.getElementById('tutorialBanner').classList.add('hidden');
         sfx.capture();
@@ -3413,6 +3468,7 @@
         isChargingSonar = false;
         joystick.active = false;
         wasActivelyHacking = false;
+        rescueResumeChasePending = false;
         document.getElementById('sonarFillBar').style.height = '0%';
         document.getElementById('tutorialBanner').classList.add('hidden');
         sfx.victory();
@@ -3887,9 +3943,11 @@
             g.state = 'PATROL';
             g.chestAlert = false;
             g.chaseTimer = 0;
+            g.rescueChaseLock = 0;
             g.revealedAlpha = 1.0;
           });
-          ghostTimer = 2.5;
+          ghostTimer = 4.0;
+          rescueResumeChasePending = true;
           showToast(t('tEmpRescue'));
         }
 
