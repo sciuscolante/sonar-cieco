@@ -663,6 +663,37 @@
     </div>
   </div>
 
+
+    <!-- ========================================================= -->
+  <!-- OVERLAY 7: CHAPTER TRANSITION / NEW CHAPTER BRIEFING      -->
+  <!-- ========================================================= -->
+  <div id="chapterIntroOverlay" class="overlay-screen">
+    <div id="chIntroCard" class="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-slate-900 border-2 border-cyan-400/70 rounded-3xl p-5 sm:p-6 shadow-2xl text-center">
+      <div id="chIntroBadge" class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 font-mono-tech text-[11px] font-extrabold mb-2">
+        NUOVO CAPITOLO • CAPITOLO 2
+      </div>
+      <h2 id="chIntroTitle" class="text-2xl sm:text-3xl font-extrabold text-white mb-2">Laboratorio Criogenico</h2>
+      <p id="chIntroSetting" class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
+        Ambientazione...
+      </p>
+
+      <div class="space-y-2.5 text-left mb-5">
+        <div class="bg-slate-950/90 border border-rose-500/40 rounded-2xl p-3">
+          <div id="chIntroNewGuardLabel" class="text-[10px] font-mono-tech font-extrabold text-rose-400 uppercase tracking-wider mb-1">NUOVA GUARDIA DEL CAPITOLO</div>
+          <div id="chIntroNewGuardText" class="text-xs sm:text-sm text-slate-200 leading-snug">...</div>
+        </div>
+        <div id="chIntroOtherGuardsBox" class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3">
+          <div id="chIntroOtherGuardsLabel" class="text-[10px] font-mono-tech font-extrabold text-slate-400 uppercase tracking-wider mb-1">ALTRE GUARDIE PRESENTI</div>
+          <div id="chIntroOtherGuardsText" class="text-xs text-slate-300 leading-snug">...</div>
+        </div>
+      </div>
+
+      <button type="button" id="btnChapterIntroContinue" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg active:scale-95">
+        ENTRA NEL CAPITOLO →
+      </button>
+    </div>
+  </div>
+
   <!-- ========================================================= -->
   <!-- COMPLETE GAME ENGINE & 100-LEVEL PROCEDURAL ARCHITECTURE  -->
   <!-- ========================================================= -->
@@ -1009,6 +1040,543 @@
       // -------------------------------------------------------
       // 2. SAFE OVERLAY CONTROLLER
       // -------------------------------------------------------
+      // 1. TRANSLATION DICTIONARY (IT / EN)
+      // -------------------------------------------------------
+      var I18N = {
+        it: {
+          howToBtn: 'COME SI GIOCA',
+          rankBtn: 'CLASSIFICA',
+          badgeTop: '100 LIVELLI • 10 CAPITOLI • COLPO INFINITO',
+          titleHtml: 'SONAR <span class="text-cyan-400">CIECO</span>',
+          subtitle: 'COLPO AL BUIO — INFILTRAZIONE ACUSTICA',
+          chapterLabel: 'CAPITOLO {id} • LIVELLI {range}',
+          rule1: '<strong class="text-sky-300">Mappa Pre-Colpo:</strong> Memorizza uscita, forzieri e guardie prima del buio.',
+          rule2: '<strong class="text-rose-300">Segnali Guardie:</strong> Ogni capitolo introduce una guardia unica; mostrano <strong class="text-rose-400">!</strong> se ti inseguono.',
+          rule3: '<strong class="text-amber-300">Obiettivo:</strong> Scassina il forziere (3s) e scappa verso l\'uscita verde.',
+          playNow: 'GIOCA ORA',
+          levelsBtn: '100 LIVELLI',
+          storeBtn: '★ NEGOZIO & PRO',
+          hudStore: 'NEGOZIO / PRO',
+          hudStorePro: '★ PRO ATTIVO',
+          hudCap: 'CAP ',
+          hudLvl: 'LIV ',
+          hudEndless: 'INFINITO',
+          hudFloor: 'PIANO ',
+          phaseBriefing: 'RADAR PRE-COLPO',
+          phaseHacking: 'SCASSO IN CORSO...',
+          phaseFindChest: '1. TROVA IL FORZIERE',
+          phaseFindChests: '1. TROVA {n} FORZIERI',
+          phaseEscape: '2. CORRI ALL\'USCITA!',
+          briefingTitle: 'RADAR TATTICO PRE-COLPO',
+          briefingStart: 'INIZIA SUBITO →',
+          briefingStep1: '1/3 POSIZIONE <span class="text-emerald-400">USCITA DI FUGA</span>',
+          briefingStep2One: '2/3 BERSAGLIO: <span class="text-amber-400">FORZIERE DA SCASSINARE</span>',
+          briefingStep2Many: '2/3 BERSAGLIO: <span class="text-amber-400">2 FORZIERI DA SCASSINARE</span>',
+          briefingStep3: '3/3 POSIZIONE DELLE <span class="text-rose-400">{n} GUARDIE (!)</span>',
+          briefingStep3Boss: '3/3 ATTENZIONE: <span class="text-rose-400">BOSS FINALE OMEGA (!)</span>',
+          briefingThreats: 'MINACCE: {n} GUARDIE [{list}]',
+          briefingThreatBoss: 'SCONTRO FINALE LIV. 100: 1 BOSS OMEGA SUPREMO',
+          chIntroBadge: 'NUOVO CAPITOLO • CAPITOLO {id} (LIV. {range})',
+          chIntroBossBadge: 'SCONTRO FINALE • LIVELLO 100',
+          chIntroNewGuardLabel: 'NUOVA GUARDIA ESCLUSIVA',
+          chIntroOtherGuardsLabel: 'ALTRE GUARDIE PRESENTI',
+          chIntroBossLabel: 'MINACCIA UNICA DEL LIVELLO 100',
+          chIntroStartBtn: 'ENTRA NEL CAPITOLO {id} →',
+          chIntroBossBtn: 'AFFRONTA IL BOSS FINALE →',
+          chIntroBossTitle: 'BOSS FINALE: OMEGA SUPREMO',
+          chIntroBossSetting: 'Sei arrivato nel cuore blindato del Caveau Omega. Nessuna pattuglia secondaria: qui ti aspetta il guardiano definitivo del complesso.',
+          chIntroBossDesc: 'Un solo colosso dotato di <b>doppio fascio radar</b>, <b>onde sonar rosse telegrafate</b>, scatti nei corridoi con breve pausa di recupero e <b>corazza anti-gadget</b> (EMP e Flash durano 2s). Sfrutta gli incroci per scassinare e fuggire!',
+          gDecoy: 'ESCA<br>SONORA',
+          gFlash: 'FLASH<br>SONAR',
+          gEmp: 'CAMPO<br>EMP',
+          gGhost: 'PASSO<br>FANTASMA',
+          sonarBtn: 'IMPULSO',
+          sonarHint: 'Tocca: Sussurro | Tieni: Eco',
+          ghostPill: '👻 PASSO FANTASMA: {s}s',
+          skipTut: 'SALTA',
+          tut1: 'Tocca il tasto IMPULSO in basso a destra per vedere i muri al buio!',
+          tut2: 'Trascina sullo schermo (o usa WASD) e raggiungi il Forziere dorato!',
+          tut3: 'Forziere aperto! Evita le guardie e corri verso l\'Uscita verde!',
+          levelsTitle: 'SELEZIONA MISSIONE',
+          levelsSub: 'Supera ogni livello in ordine per sbloccare il successivo',
+          endlessTitle: '∞ COLPO INFINITO',
+          endlessRecPrefix: 'Record:',
+          endlessPlay: 'GIOCA INFINITO',
+          floorWord: 'Piano',
+          chUnlocked: 'CAPITOLO SBLOCCATO ✓',
+          chUnlockBtn: 'Sblocca Capitolo {id} (0,99 €) + 5 Gadget',
+          storeTitle: 'NEGOZIO TATTICO',
+          storeSub: 'Potenzia il tuo arsenale e scala la classifica mondiale',
+          invDecoy: 'ESCHE+',
+          invGhost: 'FANTASMA',
+          invPlan: 'PIANO',
+          storeGuideTitle: 'COSA FA OGNI GADGET',
+          storeDescDecoy: '<strong class="text-cyan-300">Esca Sonora:</strong> Attira lontano le sentinelle verso il punto d\'impatto.',
+          storeDescFlash: '<strong class="text-amber-300">Flash-Sonar:</strong> Illumina tutta la mappa per 3.8s e stordisce le guardie vicine.',
+          storeDescEmp: '<strong class="text-sky-300">Campo EMP:</strong> Paralizza le sentinelle vicine per 4.8s.',
+          storeDescGhost: '<strong class="text-purple-300">Passo Fantasma:</strong> Ti rende silenzioso, invisibile e più veloce per 5.5s.',
+          bestOffer: 'MIGLIOR OFFERTA',
+          proTitle: 'Pass Completo PRO "Sblocca Tutto"',
+          proList: '<li>✓ Sblocca subito <b>tutti i 10 Capitoli</b> + <b>Colpo Infinito</b></li><li>✓ <b>+1 carica ricaricabile gratis</b> a ogni missione di Esca, Flash, EMP e Fantasma</li><li>✓ <b>Briefing Esteso</b> + <b>Skin Sonar</b> + <b>Zero Pubblicità</b></li>',
+          skinsTitle: 'SKIN ONDE SONAR (ESCLUSIVA PRO):',
+          chSkipOffer: 'Sblocco Capitolo {id} (Liv. {range})',
+          allChUnlocked: 'Tutti i 10 Capitoli Sbloccati!',
+          chSkipDesc: 'Sblocca subito il capitolo successivo + <b>Kit Sopravvivenza</b> (+2 Esche, +1 EMP, +1 Flash, +1 Fantasma).',
+          arsenalTitle: 'Pacchetto Arsenale Tattico',
+          arsenalDesc: 'Scorta immediata di <b>20 Gadget</b> (+5 Esche, +5 EMP, +5 Flash, +5 Fantasma).',
+          noAdsTitle: 'Rimozione Pubblicità (No Ads)',
+          noAdsDesc: 'Elimina gli annunci automatici tra una partita e l\'altra.',
+          activeCheck: 'ATTIVO ✓',
+          completeCheck: 'COMPLETO ✓',
+          skinUse: 'USA',
+          skinInUse: 'IN USO',
+          gameOverTitle: 'SCOPERTO!',
+          adRescueBtn: '🎬 GUARDA SPOT (GRATIS) → EMP + FANTASMA 4s',
+          adLoading: 'Caricamento spot in corso...',
+          retryBtn: 'RIPROVA LIVELLO',
+          failStoreBtn: '★ POTENZIA ARSENALE O SALTA CAPITOLO',
+          vicBadge: 'MISSIONE COMPLETATA',
+          vicFloor: 'PIANO {n} SUPERATO!',
+          vicLevel: 'LIVELLO {n}/100 COMPLETATO!',
+          vicGoal: '1. Bottino recuperato & fuga',
+          vicPulses: '2. Impulsi sonar (max 16)',
+          vicStealth: '3. Forziere aperto senza impulsi',
+          vicNextFloor: 'SCENDI AL PIANO {n} →',
+          vicNextLvl: 'LIVELLO {n} →',
+          vicBack1: 'TORNA AL LIVELLO 1',
+          vicRankBtn: '🏆 VEDI POSIZIONE IN CLASSIFICA',
+          capSpotlight: 'Un Drone Faro ti ha inquadrato e catturato!',
+          capEcho: 'Un Eco-Cacciatore ti ha agganciato e raggiunto!',
+          capGlass: 'Un Segugio del Vetro ti ha intercettato dopo il rumore!',
+          capWraith: 'Uno Spettro Silente ti ha sorpreso nel buio!',
+          capWarden: 'Un Guardiano del Caveau ti ha bloccato!',
+          capJammer: 'Un Disturbatore Jammer ti ha catturato nella sua area!',
+          capRadar: 'Una Sentinella Radar ti ha rilevato e preso!',
+          capColossus: 'Un Colosso Omega ti ha fermato!',
+          capBoss: 'Il Boss Finale Omega ti ha intercettato!',
+          capGuard: 'Una guardia ti ha toccato e catturato!',
+          tMuteZone: 'Zona Anecoica: suono assorbito!',
+          tJammerNear: 'Interferenza Jammer: raggio sonar ridotto!',
+          tRadarHit: 'Rilevato dall\'onda Radar! Scappa!',
+          tBossArmor: 'Corazza Omega: stordimento ridotto a 2s!',
+          tPressStart: 'Premi INIZIA SUBITO per giocare!',
+          tNoCharges: 'Cariche esaurite! Apri il Negozio per ricaricare.',
+          tDecoyThrown: 'Esca Sonora lanciata! Le guardie vicine vengono attirate.',
+          tFlashUsed: 'Granata Flash-Sonar: mappa illuminata per 3.8s!',
+          tEmpUsed: 'Campo EMP: {n} guardie paralizzate!',
+          tGhostUsed: 'Passo Fantasma attivo: invisibile per 5.5s!',
+          tGlassStep: 'Vetro calpestato! Rumore rilevato!',
+          tChestDone: 'Forziere aperto! Corri verso l\'Uscita verde!',
+          tChestFirst: 'Primo forziere aperto! Trova il secondo!',
+          tGuardLost: 'Sentinella seminata!',
+          tLevelLocked: 'Devi prima completare il Livello {n}!',
+          tChapterLocked: 'Capitolo {id} bloccato! Completa i precedenti o sbloccalo a 0,99 €.',
+          tChapterBought: 'Capitolo {id} sbloccato + Kit Sopravvivenza (+5 Gadget)!',
+          tProBought: '★ PASS PRO ATTIVATO! Tutti i capitoli e Colpo Infinito sbloccati!',
+          tArsenalBought: 'Arsenale aggiunto: +5 Esche, +5 Flash, +5 EMP, +5 Fantasma!',
+          tNoAdsBought: 'Pubblicità automatica rimossa con successo!',
+          tSkinNeedPro: 'Passa a PRO (3,99 €) per sbloccare tutte le Skin Sonar!',
+          tSkinSet: 'Skin Sonar impostata: {name}',
+          tEndlessNeedPro: 'La Modalità Colpo Infinito è inclusa nel Pass PRO (3,99 €)!',
+          tAudioOn: 'Audio attivato',
+          tAudioOff: 'Audio disattivato',
+          tEmpRescue: 'EMP + PASSO FANTASMA (4s)! Scappa prima che riprendano la caccia!',
+          tRescueChaseResume: 'Passo Fantasma finito: le guardie riprendono l\'inseguimento!',
+          tNameSaved: 'Nome Agente salvato e sincronizzato!',
+          tLangSwitched: 'Lingua impostata: Italiano',
+          howToTitle: 'COME SI GIOCA',
+          howToBtnOk: 'HO CAPITO, INIZIA!',
+          howToHtml:
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-cyan-300">1. Movimento & Sonar</strong><p class="text-slate-300 mt-1">Trascina il dito sullo schermo (o usa <b>WASD / Frecce</b>) per muoverti. <b>Tocca IMPULSO</b> per un sussurro silenzioso, oppure <b>tieni premuto</b> per un\'onda ampia che rivela più stanza ma attira le guardie vicine.</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Fasi del Colpo & Fuga</strong><p class="text-slate-300 mt-1">Memorizza il radar iniziale, resta 3s sul <b>Forziere dorato</b> per scassinarlo e corri all\'<b>Uscita verde</b>. Prima dello scasso i suoni lontani insospettiscono (<b class="text-amber-400">?</b>), quelli vicini attivano la caccia (<b class="text-rose-400">!</b>) ma puoi seminarli resistendo 11–14s o allontanandoti.</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-purple-300">3. Gadget Tattici</strong><ul class="text-slate-300 mt-1 space-y-1"><li>📡 <b>Esca Sonora:</b> attira lontano le sentinelle verso l\'impatto.</li><li>☀️ <b>Flash-Sonar:</b> illumina tutta la mappa per 3.8s e stordisce i nemici vicini.</li><li>⚡ <b>Campo EMP:</b> paralizza le guardie vicine per 4.8s.</li><li>👻 <b>Passo Fantasma:</b> silenzioso, invisibile e più veloce per 5.5s.</li></ul></div>' +
+            '<div class="bg-slate-950/80 border border-rose-500/35 rounded-2xl p-3"><strong class="text-rose-300">4. Legenda Guardie (1 nuova per Capitolo)</strong><div class="mt-2 space-y-1.5 text-[11px] sm:text-xs text-slate-300">' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-full shrink-0" style="background:#f43f5e"></span><span><b class="text-rose-300">Cap. 1 — Sentinella Cieca:</b> caccia solo a orecchio e accelera sui suoni vicini.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-full shrink-0" style="background:#a5f3fc;box-shadow:0 0 6px #38bdf8"></span><span><b class="text-sky-300">Cap. 2 — Drone Faro:</b> cono di luce visibile nel buio; ti vede anche se fai silenzio.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rotate-45 shrink-0" style="background:#e879f9"></span><span><b class="text-fuchsia-300">Cap. 3 — Eco-Cacciatore:</b> risponde ai tuoi impulsi con un urlo sonar e aggancia la tua scia per 3s.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-0 h-0 shrink-0" style="border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid #fbbf24"></span><span><b class="text-amber-300">Cap. 4 — Segugio del Vetro:</b> scatta rapido appena calpesti una lastra di vetro.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-full shrink-0 border border-purple-400" style="background:#581c87"></span><span><b class="text-purple-300">Cap. 5 — Spettro Silente:</b> lampeggia pochissimo nel buio e pattuglia le Zone Mute.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-sm shrink-0 border border-amber-200" style="background:#f97316"></span><span><b class="text-orange-300">Cap. 6 — Guardiano del Caveau:</b> corazzato, dimezza lo stordimento di EMP e Flash.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-0 h-0 shrink-0" style="border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:11px solid #fb7185"></span><span><b class="text-rose-400">Cap. 7 — Inseguitore Rapido:</b> pattuglia e insegue a passo velocissimo negli incroci.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-sm shrink-0 border border-indigo-200" style="background:#6366f1"></span><span><b class="text-indigo-300">Cap. 8 — Disturbatore Jammer:</b> quando sei vicino riduce il raggio del tuo impulso sonar.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-full shrink-0 border-2 border-pink-200" style="background:#ec4899"></span><span><b class="text-pink-300">Cap. 9 — Sentinella Radar:</b> carica ed emette onde rosse; se ti toccano ti individua!</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-sm shrink-0 border-2 border-amber-300" style="background:#dc2626"></span><span><b class="text-red-300">Cap. 10 (91–99) — Colosso Omega:</b> combina fascio luminoso e impulsi radar.</span></div>' +
+              '<div class="flex items-start gap-2 pt-1 border-t border-rose-500/30"><span class="mt-0.5 inline-block w-3.5 h-3.5 rounded-full shrink-0 border-2 border-amber-300" style="background:#b91c1c;box-shadow:0 0 8px #ef4444"></span><span><b class="text-amber-300">Liv. 100 — BOSS FINALE OMEGA:</b> unico guardiano gigante con doppio fascio, onde radar telegrafate, scatti con pausa e corazza anti-gadget (EMP/Flash 2s).</span></div>' +
+            '</div></div>',
+          lbTitle: '🏆 CLASSIFICA MONDIALE',
+          lbSub: 'Punteggio = Livelli × 100 + Stelle × 25 + Infinito × 50',
+          lbPlaceholder: 'Inserisci Nome Agente...',
+          lbSave: 'SALVA',
+          lbMyRankTag: 'LA TUA POSIZIONE MONDIALE',
+          lbOfAgents: 'su {n} agenti',
+          lbLoading: 'Caricamento classifica mondiale...',
+          lbOffline: 'Classifica non raggiungibile (controlla la connessione).',
+          lbEmpty: 'Nessun agente ancora in classifica. Completa il Livello 1 per essere il #1!',
+          lbYouBadge: 'TU',
+          mapYou: 'TU',
+          mapExit: '1. USCITA',
+          mapChest: '2. FORZIERE',
+          guardNames: {
+            SENTINEL: 'Sentinelle Cieche',
+            SPOTLIGHT: 'Droni Faro',
+            ECHO_HUNTER: 'Eco-Cacciatori',
+            GLASS_HOUND: 'Segugi del Vetro',
+            SILENT_WRAITH: 'Spettri Silenti',
+            VAULT_WARDEN: 'Guardiani Caveau',
+            FAST_SENTINEL: 'Inseguitori Rapidi',
+            JAMMER: 'Disturbatori Jammer',
+            RADAR_SENTINEL: 'Sentinelle Radar',
+            OMEGA_COLOSSUS: 'Colossi Omega',
+            OMEGA_BOSS: 'Boss Finale Omega'
+          },
+          chapters: [
+            {
+              name: 'Caveau Sotterraneo',
+              desc: 'Sentinelle Cieche: cacciano solo a orecchio.',
+              setting: 'Sei nei sotterranei blindati della vecchia banca centrale: buio assoluto e corridoi stretti dove ogni suono rimbomba.',
+              newGuard: '<b>Sentinella Cieca (cerchio rosso):</b> non vede nulla ma sente ogni impulso vicino e corre al forziere quando scassini.',
+              mixGuards: 'Solo Sentinelle Cieche — capitolo ideale per padroneggiare il sonar.'
+            },
+            {
+              name: 'Laboratorio Criogenico',
+              desc: 'Droni Faro: proiettano coni di luce visibili nel buio.',
+              setting: 'Accedi all\'ala refrigerata dei laboratori: nebbia fredda e fari di sorveglianza che tagliano l\'oscurità.',
+              newGuard: '<b>Drone Faro (cerchio azzurro):</b> proietta un fascio luminoso; se ci entri ti vede e parte subito all\'inseguimento.',
+              mixGuards: 'Affiancato dalle Sentinelle Cieche.'
+            },
+            {
+              name: 'Reattore Quantistico',
+              desc: 'Eco-Cacciatori: rispondono ai tuoi ping con un urlo sonar e ti agganciano.',
+              setting: 'Entri nel nucleo energetico ad alta risonanza: qui le tue onde acustiche rimbalzano sugli apparati di sicurezza.',
+              newGuard: '<b>Eco-Cacciatore (doppio rombo fucsia):</b> risponde ai tuoi impulsi con un urlo sonar rosso e aggancia la tua posizione reale per 3s.',
+              mixGuards: 'Affiancato dalle Sentinelle Cieche.'
+            },
+            {
+              name: 'Ala Museale',
+              desc: 'Segugi del Vetro + Pavimenti in Vetro rumorosi.',
+              setting: 'Ti infiltri nelle sale espositive del museo: teche di cristallo e lastre di vetro sparse lungo i passaggi principali.',
+              newGuard: '<b>Segugio del Vetro (triangolo ambra):</b> se calpesti una lastra di vetro scatta ad alta velocità verso il rumore.',
+              mixGuards: 'Affiancato da Sentinelle Cieche e Droni Faro.'
+            },
+            {
+              name: 'Camera Anecoica',
+              desc: 'Spettri Silenti + Zone Mute fonoassorbenti.',
+              setting: 'Sei nei corridoi fonoassorbenti sperimentali: le aree verdi assorbono i tuoi impulsi sonar e attutiscono i suoni.',
+              newGuard: '<b>Spettro Silente (cerchio viola scuro):</b> lampeggia pochissimo nel buio e si muove indisturbato tra le Zone Mute.',
+              mixGuards: 'Affiancato da Sentinelle Cieche ed Eco-Cacciatori.'
+            },
+            {
+              name: 'Bunker Nucleare',
+              desc: 'Guardiani del Caveau corazzati + Doppio Forziere.',
+              setting: 'Scendi nel bunker di massima sicurezza: corridoi rinforzati e due casseforti da forzare prima di poter fuggire.',
+              newGuard: '<b>Guardiano del Caveau (quadrato arancione):</b> corazza pesante che dimezza la durata dello stordimento di EMP e Flash.',
+              mixGuards: 'Affiancato da Droni Faro e Segugi del Vetro.'
+            },
+            {
+              name: 'Settore Ombra (Elite I)',
+              desc: 'Inseguitori Rapidi + Pavimenti in Vetro.',
+              setting: 'Varchi la soglia del Settore Ombra: sorveglianza d\'élite ad alta mobilità tra pavimenti fragili e incroci stretti.',
+              newGuard: '<b>Inseguitore Rapido (freccia cremisi):</b> pattuglia e insegue a velocità elevata chiudendo rapidamente le vie di fuga.',
+              mixGuards: 'Affiancato da Sentinelle Cieche e Droni Faro.'
+            },
+            {
+              name: 'Abisso Criogenico (Elite II)',
+              desc: 'Disturbatori Jammer + Zone Mute.',
+              setting: 'Profondità gelide protette da contromisure elettroniche che interferiscono con il tuo ricevitore sonar.',
+              newGuard: '<b>Disturbatore Jammer (esagono indaco):</b> emana un campo magnetico che riduce il raggio del tuo sonar quando sei vicino.',
+              mixGuards: 'Affiancato da Droni Faro e Spettri Silenti.'
+            },
+            {
+              name: 'Cittadella Quantica (Elite III)',
+              desc: 'Sentinelle Radar + Vetro, Zone Mute e 2 Forzieri.',
+              setting: 'La fortezza interna prima del Caveau Finale: scanner autonomi, lastre di vetro, zone mute e doppio forziere.',
+              newGuard: '<b>Sentinella Radar (stella magenta):</b> carica ed emette onde sonar rosse autonome; se ti colpiscono ti individua subito.',
+              mixGuards: 'Affiancato da Eco-Cacciatori e Inseguitori Rapidi.'
+            },
+            {
+              name: 'Caveau Omega (Finale)',
+              desc: 'Colossi Omega (Liv. 91–99) e Boss Finale (Liv. 100).',
+              setting: 'L\'ultimo piano del complesso: tutte le tecnologie difensive riunite fino allo scontro finale uno-contro-uno del Livello 100.',
+              newGuard: '<b>Colosso Omega (ottagono rosso-oro):</b> unisce fascio luminoso e impulsi radar. Al <b>Livello 100</b> affronti l\'unico <b>Boss Finale</b>!',
+              mixGuards: 'Mix di guardie d\'élite nei livelli 91–99; solo il Boss Finale al Livello 100.'
+            }
+          ],
+          skins: { chapter: 'Adattiva', gold: 'Oro Reale', neon: 'Verde Neon', crimson: 'Cremisi' }
+        },
+        en: {
+          howToBtn: 'HOW TO PLAY',
+          rankBtn: 'RANKING',
+          badgeTop: '100 LEVELS • 10 CHAPTERS • ENDLESS HEIST',
+          titleHtml: 'BLIND <span class="text-cyan-400">SONAR</span>',
+          subtitle: 'DARK HEIST — ACOUSTIC INFILTRATION',
+          chapterLabel: 'CHAPTER {id} • LEVELS {range}',
+          rule1: '<strong class="text-sky-300">Pre-Heist Map:</strong> Memorize exit, vaults, and guards before lights out.',
+          rule2: '<strong class="text-rose-300">Guard Signals:</strong> Every chapter introduces a unique guard; red <strong class="text-rose-400">!</strong> means chase.',
+          rule3: '<strong class="text-amber-300">Objective:</strong> Crack the vault (3s) and escape to the green exit.',
+          playNow: 'PLAY NOW',
+          levelsBtn: '100 LEVELS',
+          storeBtn: '★ STORE & PRO',
+          hudStore: 'STORE / PRO',
+          hudStorePro: '★ PRO ACTIVE',
+          hudCap: 'CH ',
+          hudLvl: 'LVL ',
+          hudEndless: 'ENDLESS',
+          hudFloor: 'FLOOR ',
+          phaseBriefing: 'PRE-HEIST RADAR',
+          phaseHacking: 'CRACKING VAULT...',
+          phaseFindChest: '1. FIND THE VAULT',
+          phaseFindChests: '1. FIND {n} VAULTS',
+          phaseEscape: '2. RUN TO THE EXIT!',
+          briefingTitle: 'PRE-HEIST TACTICAL RADAR',
+          briefingStart: 'START NOW →',
+          briefingStep1: '1/3 LOCATING <span class="text-emerald-400">ESCAPE EXIT</span>',
+          briefingStep2One: '2/3 TARGET: <span class="text-amber-400">VAULT TO CRACK</span>',
+          briefingStep2Many: '2/3 TARGET: <span class="text-amber-400">2 VAULTS TO CRACK</span>',
+          briefingStep3: '3/3 TRACKING <span class="text-rose-400">{n} GUARDS (!)</span>',
+          briefingStep3Boss: '3/3 WARNING: <span class="text-rose-400">FINAL OMEGA BOSS (!)</span>',
+          briefingThreats: 'THREATS: {n} GUARDS [{list}]',
+          briefingThreatBoss: 'FINAL SHOWDOWN LVL 100: 1 SUPREME OMEGA BOSS',
+          chIntroBadge: 'NEW CHAPTER • CHAPTER {id} (LVL {range})',
+          chIntroBossBadge: 'FINAL SHOWDOWN • LEVEL 100',
+          chIntroNewGuardLabel: 'NEW EXCLUSIVE GUARD',
+          chIntroOtherGuardsLabel: 'OTHER GUARDS PRESENT',
+          chIntroBossLabel: 'LEVEL 100 UNIQUE THREAT',
+          chIntroStartBtn: 'ENTER CHAPTER {id} →',
+          chIntroBossBtn: 'FACE THE FINAL BOSS →',
+          chIntroBossTitle: 'FINAL BOSS: SUPREME OMEGA',
+          chIntroBossSetting: 'You reached the armored core of the Omega Vault. No secondary patrols: only the ultimate guardian stands between you and victory.',
+          chIntroBossDesc: 'A single giant entity with a <b>double radar beam</b>, <b>telegraphed red sonar waves</b>, corridor dashes with a recovery pause, and <b>anti-gadget armor</b> (EMP & Flash last 2s). Use loops to crack and escape!',
+          gDecoy: 'SOUND<br>DECOY',
+          gFlash: 'FLASH<br>SONAR',
+          gEmp: 'EMP<br>FIELD',
+          gGhost: 'GHOST<br>STEP',
+          sonarBtn: 'PULSE',
+          sonarHint: 'Tap: Whisper | Hold: Echo',
+          ghostPill: '👻 GHOST STEP: {s}s',
+          skipTut: 'SKIP',
+          tut1: 'Tap the PULSE button at the bottom-right to reveal walls in the dark!',
+          tut2: 'Drag anywhere on screen (or WASD) and reach the golden Vault!',
+          tut3: 'Vault cracked! Dodge the guards and run to the green Exit!',
+          levelsTitle: 'SELECT MISSION',
+          levelsSub: 'Beat each level in order to unlock the next one',
+          endlessTitle: '∞ ENDLESS HEIST',
+          endlessRecPrefix: 'Best:',
+          endlessPlay: 'PLAY ENDLESS',
+          floorWord: 'Floor',
+          chUnlocked: 'CHAPTER UNLOCKED ✓',
+          chUnlockBtn: 'Unlock Chapter {id} (€0.99) + 5 Gadgets',
+          storeTitle: 'TACTICAL STORE',
+          storeSub: 'Upgrade your arsenal and climb the global leaderboard',
+          invDecoy: 'DECOYS+',
+          invGhost: 'GHOST',
+          invPlan: 'PLAN',
+          storeGuideTitle: 'WHAT EACH GADGET DOES',
+          storeDescDecoy: '<strong class="text-cyan-300">Sound Decoy:</strong> Lures sentinels away toward the impact point.',
+          storeDescFlash: '<strong class="text-amber-300">Flash-Sonar:</strong> Reveals the entire map for 3.8s and stuns nearby guards.',
+          storeDescEmp: '<strong class="text-sky-300">EMP Field:</strong> Paralyzes nearby sentinels for 4.8s.',
+          storeDescGhost: '<strong class="text-purple-300">Ghost Step:</strong> Makes you silent, invisible, and faster for 5.5s.',
+          bestOffer: 'BEST VALUE',
+          proTitle: 'Full PRO Pass "Unlock All"',
+          proList: '<li>✓ Instantly unlock <b>all 10 Chapters</b> + <b>Endless Heist</b></li><li>✓ <b>+1 free rechargeable charge</b> per mission for Decoy, Flash, EMP & Ghost</li><li>✓ <b>Extended Briefing</b> + <b>Sonar Skins</b> + <b>No Ads</b></li>',
+          skinsTitle: 'SONAR WAVE SKINS (PRO EXCLUSIVE):',
+          chSkipOffer: 'Unlock Chapter {id} (Lvl {range})',
+          allChUnlocked: 'All 10 Chapters Unlocked!',
+          chSkipDesc: 'Unlock the next chapter immediately + <b>Survival Kit</b> (+2 Decoys, +1 EMP, +1 Flash, +1 Ghost).',
+          arsenalTitle: 'Tactical Arsenal Pack',
+          arsenalDesc: 'Instant supply of <b>20 Gadgets</b> (+5 Decoys, +5 EMP, +5 Flash, +5 Ghost).',
+          noAdsTitle: 'Remove Ads (No Ads)',
+          noAdsDesc: 'Removes automatic ads between matches.',
+          activeCheck: 'ACTIVE ✓',
+          completeCheck: 'COMPLETE ✓',
+          skinUse: 'USE',
+          skinInUse: 'EQUIPPED',
+          gameOverTitle: 'BUSTED!',
+          adRescueBtn: '🎬 WATCH AD (FREE) → 4s EMP + GHOST',
+          adLoading: 'Loading ad...',
+          retryBtn: 'RETRY LEVEL',
+          failStoreBtn: '★ UPGRADE ARSENAL OR SKIP CHAPTER',
+          vicBadge: 'MISSION COMPLETE',
+          vicFloor: 'FLOOR {n} CLEARED!',
+          vicLevel: 'LEVEL {n}/100 CLEARED!',
+          vicGoal: '1. Loot secured & escaped',
+          vicPulses: '2. Sonar pulses (max 16)',
+          vicStealth: '3. Vault cracked with zero pulses',
+          vicNextFloor: 'DESCEND TO FLOOR {n} →',
+          vicNextLvl: 'LEVEL {n} →',
+          vicBack1: 'BACK TO LEVEL 1',
+          vicRankBtn: '🏆 VIEW GLOBAL RANKING',
+          capSpotlight: 'A Spotlight Drone spotted and caught you!',
+          capEcho: 'An Echo-Hunter locked onto your signal and caught you!',
+          capGlass: 'A Glass Hound sprinted in and caught you!',
+          capWraith: 'A Silent Wraith ambushed you in the dark!',
+          capWarden: 'A Vault Warden blocked and caught you!',
+          capJammer: 'A Jammer Disruptor caught you in its field!',
+          capRadar: 'A Radar Sentinel scanned and caught you!',
+          capColossus: 'An Omega Colossus stopped you!',
+          capBoss: 'The Final Omega Boss intercepted you!',
+          capGuard: 'A guard caught you in the dark!',
+          tMuteZone: 'Anechoic Zone: sound absorbed!',
+          tJammerNear: 'Jammer Interference: sonar range reduced!',
+          tRadarHit: 'Detected by Radar pulse! Run!',
+          tBossArmor: 'Omega Armor: stun reduced to 2s!',
+          tPressStart: 'Tap START NOW to begin!',
+          tNoCharges: 'Out of charges! Open the Store to restock.',
+          tDecoyThrown: 'Sound Decoy thrown! Nearby guards are lured away.',
+          tFlashUsed: 'Flash-Sonar Grenade: full map revealed for 3.8s!',
+          tEmpUsed: 'EMP Field: {n} guards paralyzed!',
+          tGhostUsed: 'Ghost Step active: invisible for 5.5s!',
+          tGlassStep: 'Glass floor stepped on! Noise alert!',
+          tChestDone: 'Vault cracked! Run to the green Exit!',
+          tChestFirst: 'First vault cracked! Find the second one!',
+          tGuardLost: 'Guard shaken off!',
+          tLevelLocked: 'Complete Level {n} first to unlock this level!',
+          tChapterLocked: 'Chapter {id} is locked! Beat previous levels or unlock for €0.99.',
+          tChapterBought: 'Chapter {id} unlocked + Survival Kit (+5 Gadgets)!',
+          tProBought: '★ PRO PASS ACTIVE! All chapters & Endless Heist unlocked!',
+          tArsenalBought: 'Arsenal added: +5 Decoys, +5 Flash, +5 EMP, +5 Ghost!',
+          tNoAdsBought: 'Automatic ads successfully removed!',
+          tSkinNeedPro: 'Upgrade to PRO (€3.99) to unlock all Sonar Skins!',
+          tSkinSet: 'Sonar Skin set: {name}',
+          tEndlessNeedPro: 'Endless Heist mode is included in the PRO Pass (€3.99)!',
+          tAudioOn: 'Audio enabled',
+          tAudioOff: 'Audio muted',
+          tEmpRescue: 'EMP + GHOST STEP (4s)! Run before they resume the chase!',
+          tRescueChaseResume: 'Ghost Step ended: guards are back on your trail!',
+          tNameSaved: 'Agent Name saved & synced!',
+          tLangSwitched: 'Language set: English',
+          howToTitle: 'HOW TO PLAY',
+          howToBtnOk: 'GOT IT, LET\'S PLAY!',
+          howToHtml:
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-cyan-300">1. Movement & Sonar</strong><p class="text-slate-300 mt-1">Drag anywhere on screen (or use <b>WASD / Arrows</b>) to move. <b>Tap PULSE</b> for a quiet whisper, or <b>Hold</b> for a wide echo that reveals more walls but alerts nearby guards.</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Heist Phases & Escape</strong><p class="text-slate-300 mt-1">Memorize the pre-heist radar, stand 3s on the <b>golden Vault</b> to crack it, and sprint to the <b>green Exit</b>. Before cracking, distant sounds trigger suspicion (<b class="text-amber-400">?</b>) while close sounds trigger a chase (<b class="text-rose-400">!</b>) that you can shake off in 11–14s or by putting distance.</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-purple-300">3. Tactical Gadgets</strong><ul class="text-slate-300 mt-1 space-y-1"><li>📡 <b>Sound Decoy:</b> lures sentinels away toward the impact point.</li><li>☀️ <b>Flash-Sonar:</b> reveals the whole map for 3.8s and stuns nearby guards.</li><li>⚡ <b>EMP Field:</b> paralyzes nearby guards for 4.8s.</li><li>👻 <b>Ghost Step:</b> silent, invisible & faster for 5.5s.</li></ul></div>' +
+            '<div class="bg-slate-950/80 border border-rose-500/35 rounded-2xl p-3"><strong class="text-rose-300">4. Guard Legend (1 new per Chapter)</strong><div class="mt-2 space-y-1.5 text-[11px] sm:text-xs text-slate-300">' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-full shrink-0" style="background:#f43f5e"></span><span><b class="text-rose-300">Ch. 1 — Blind Sentinel:</b> hunts purely by sound and speeds up on close noises.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-full shrink-0" style="background:#a5f3fc;box-shadow:0 0 6px #38bdf8"></span><span><b class="text-sky-300">Ch. 2 — Spotlight Drone:</b> projects a light cone in the dark; spots you even silently.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rotate-45 shrink-0" style="background:#e879f9"></span><span><b class="text-fuchsia-300">Ch. 3 — Echo-Hunter:</b> answers your pulses with a sonic scream and locks onto your trail for 3s.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-0 h-0 shrink-0" style="border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:11px solid #fbbf24"></span><span><b class="text-amber-300">Ch. 4 — Glass Hound:</b> sprints rapidly the moment you step on a glass tile.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-full shrink-0 border border-purple-400" style="background:#581c87"></span><span><b class="text-purple-300">Ch. 5 — Silent Wraith:</b> rarely blinks in the dark and patrols Mute Zones freely.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-sm shrink-0 border border-amber-200" style="background:#f97316"></span><span><b class="text-orange-300">Ch. 6 — Vault Warden:</b> armored unit that halves EMP and Flash stun duration.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-0 h-0 shrink-0" style="border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:11px solid #fb7185"></span><span><b class="text-rose-400">Ch. 7 — Fast Pursuer:</b> patrols and chases at high speed across junctions.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-sm shrink-0 border border-indigo-200" style="background:#6366f1"></span><span><b class="text-indigo-300">Ch. 8 — Jammer Disruptor:</b> shrinks your sonar pulse radius while you are nearby.</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-full shrink-0 border-2 border-pink-200" style="background:#ec4899"></span><span><b class="text-pink-300">Ch. 9 — Radar Sentinel:</b> charges and fires red sonar waves; if hit, it locks on!</span></div>' +
+              '<div class="flex items-start gap-2"><span class="mt-0.5 inline-block w-3 h-3 rounded-sm shrink-0 border-2 border-amber-300" style="background:#dc2626"></span><span><b class="text-red-300">Ch. 10 (91–99) — Omega Colossus:</b> combines a light cone with autonomous radar waves.</span></div>' +
+              '<div class="flex items-start gap-2 pt-1 border-t border-rose-500/30"><span class="mt-0.5 inline-block w-3.5 h-3.5 rounded-full shrink-0 border-2 border-amber-300" style="background:#b91c1c;box-shadow:0 0 8px #ef4444"></span><span><b class="text-amber-300">Lvl 100 — FINAL OMEGA BOSS:</b> lone giant guardian with double radar beams, telegraphed red waves, dashes with recovery pauses & anti-gadget armor (2s stun).</span></div>' +
+            '</div></div>',
+          lbTitle: '🏆 GLOBAL LEADERBOARD',
+          lbSub: 'Score = Levels × 100 + Stars × 25 + Endless × 50',
+          lbPlaceholder: 'Enter Agent Name...',
+          lbSave: 'SAVE',
+          lbMyRankTag: 'YOUR GLOBAL RANK',
+          lbOfAgents: 'of {n} agents',
+          lbLoading: 'Loading global rankings...',
+          lbOffline: 'Leaderboard unreachable (check internet connection).',
+          lbEmpty: 'No agents ranked yet. Clear Level 1 to claim #1!',
+          lbYouBadge: 'YOU',
+          mapYou: 'YOU',
+          mapExit: '1. EXIT',
+          mapChest: '2. VAULT',
+          guardNames: {
+            SENTINEL: 'Blind Sentinels',
+            SPOTLIGHT: 'Spotlight Drones',
+            ECHO_HUNTER: 'Echo-Hunters',
+            GLASS_HOUND: 'Glass Hounds',
+            SILENT_WRAITH: 'Silent Wraiths',
+            VAULT_WARDEN: 'Vault Wardens',
+            FAST_SENTINEL: 'Fast Pursuers',
+            JAMMER: 'Jammer Disruptors',
+            RADAR_SENTINEL: 'Radar Sentinels',
+            OMEGA_COLOSSUS: 'Omega Colossi',
+            OMEGA_BOSS: 'Final Omega Boss'
+          },
+          chapters: [
+            {
+              name: 'Underground Vault',
+              desc: 'Blind Sentinels: hunt purely by sound.',
+              setting: 'You enter the armored basement of the old central bank: pitch-black corridors where every echo travels far.',
+              newGuard: '<b>Blind Sentinel (red circle):</b> cannot see, but locks onto nearby pulses and rushes to the vault when you crack it.',
+              mixGuards: 'Blind Sentinels only — ideal chapter to master sonar timing.'
+            },
+            {
+              name: 'Cryo Laboratory',
+              desc: 'Spotlight Drones: cast visible light cones in the dark.',
+              setting: 'You breach the sub-zero research wing: icy mist and sweeping security beams cutting through the darkness.',
+              newGuard: '<b>Spotlight Drone (cyan circle):</b> casts a bright light cone; step inside and it chases you immediately.',
+              mixGuards: 'Paired with Blind Sentinels.'
+            },
+            {
+              name: 'Quantum Reactor',
+              desc: 'Echo-Hunters: answer your pings with a sonic scream and track you.',
+              setting: 'Inside the high-resonance reactor core, your acoustic waves rebound off active defense arrays.',
+              newGuard: '<b>Echo-Hunter (fuchsia diamond):</b> screams back at your sonar pulse and locks onto your real movement for 3s.',
+              mixGuards: 'Paired with Blind Sentinels.'
+            },
+            {
+              name: 'Museum Wing',
+              desc: 'Glass Hounds + noisy Glass Floors.',
+              setting: 'You slip into the dark exhibition halls: fragile glass panels line key corridors throughout the wing.',
+              newGuard: '<b>Glass Hound (amber triangle):</b> sprints at high speed toward the noise whenever you step on glass.',
+              mixGuards: 'Paired with Blind Sentinels and Spotlight Drones.'
+            },
+            {
+              name: 'Anechoic Chamber',
+              desc: 'Silent Wraiths + soundproof Mute Zones.',
+              setting: 'Experimental soundproof corridors: green acoustic zones absorb your sonar waves and muffle sound.',
+              newGuard: '<b>Silent Wraith (dark violet circle):</b> barely blinks in the dark and patrols Mute Zones effortlessly.',
+              mixGuards: 'Paired with Blind Sentinels and Echo-Hunters.'
+            },
+            {
+              name: 'Nuclear Bunker',
+              desc: 'Armored Vault Wardens + Double Vault.',
+              setting: 'Deep inside a fortified bunker: heavy corridors and two vaults to crack before the exit unlocks.',
+              newGuard: '<b>Vault Warden (orange square):</b> armored hull that cuts EMP and Flash stun duration in half.',
+              mixGuards: 'Paired with Spotlight Drones and Glass Hounds.'
+            },
+            {
+              name: 'Shadow Sector (Elite I)',
+              desc: 'Fast Pursuers + Glass Floors.',
+              setting: 'Welcome to the Shadow Sector: high-mobility elite security patrolling fragile floors and tight intersections.',
+              newGuard: '<b>Fast Pursuer (crimson arrow):</b> patrols and chases at high speed to cut off escape routes.',
+              mixGuards: 'Paired with Blind Sentinels and Spotlight Drones.'
+            },
+            {
+              name: 'Cryo Abyss (Elite II)',
+              desc: 'Jammer Disruptors + Mute Zones.',
+              setting: 'Frozen sub-levels shielded by electronic countermeasures that scramble your sonar receiver.',
+              newGuard: '<b>Jammer Disruptor (indigo hexagon):</b> projects a magnetic field that shrinks your sonar radius when nearby.',
+              mixGuards: 'Paired with Spotlight Drones and Silent Wraiths.'
+            },
+            {
+              name: 'Quantum Citadel (Elite III)',
+              desc: 'Radar Sentinels + Glass, Mute Zones & 2 Vaults.',
+              setting: 'The inner fortress before the Final Vault: active radar sweeps, glass floors, mute zones, and double vaults.',
+              newGuard: '<b>Radar Sentinel (magenta star):</b> charges and emits red sonar waves; get tagged and it hunts you down.',
+              mixGuards: 'Paired with Echo-Hunters and Fast Pursuers.'
+            },
+            {
+              name: 'Omega Vault (Finale)',
+              desc: 'Omega Colossi (Lvl 91–99) & Final Boss (Lvl 100).',
+              setting: 'The final floor of the complex: every defense system combined, leading to the 1v1 showdown on Level 100.',
+              newGuard: '<b>Omega Colossus (red-gold octagon):</b> combines spotlight beam and radar pulses. On <b>Level 100</b> you face the lone <b>Final Boss</b>!',
+              mixGuards: 'Elite mix on Levels 91–99; only the Final Boss on Level 100.'
+            }
+          ],
+          skins: { chapter: 'Adaptive', gold: 'Royal Gold', neon: 'Neon Green', crimson: 'Crimson' }
+        }
+      };
+
+      function detectDefaultLang() {
+        try {
+          var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+          return nav.indexOf('it') === 0 ? 'it' : 'en';
+        } catch (e) {
+          return 'it';
+        }
+      }
+
+      // -------------------------------------------------------
+      // 2. SAFE OVERLAY CONTROLLER
+      // -------------------------------------------------------
       function showOverlay(id, open) {
         var el = document.getElementById(id);
         if (!el) return;
@@ -1023,6 +1591,7 @@
         showOverlay('endOverlay', false);
         showOverlay('howToOverlay', false);
         showOverlay('leaderboardOverlay', false);
+        showOverlay('chapterIntroOverlay', false);
         document.getElementById('gameOverBox').classList.add('hidden');
         document.getElementById('victoryBox').classList.add('hidden');
       }
