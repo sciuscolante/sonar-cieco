@@ -2715,8 +2715,72 @@
         } else {
           enterPlayingPhase();
         }
-        updateHud();
+                updateHud();
+        maybeShowChapterIntro();
       }
+
+      var shownChapterIntros = {};
+      var resumeStateAfterIntro = 'BRIEFING';
+
+      function maybeShowChapterIntro() {
+        if (!level || level.isEndless) return;
+        var isChapterStart = (level.levelNum === 100) || (level.levelNum % 10 === 1);
+        if (!isChapterStart) return;
+
+        var introKey = level.isBossLevel ? 'BOSS_100' : ('CH_' + level.chapterId);
+        if (shownChapterIntros[introKey]) return;
+        shownChapterIntros[introKey] = true;
+
+        resumeStateAfterIntro = gameState;
+        gameState = 'CHAPTER_INTRO';
+
+        var ch = getChapterInfo(level.chapterId);
+        var card = document.getElementById('chIntroCard');
+        var badge = document.getElementById('chIntroBadge');
+        var title = document.getElementById('chIntroTitle');
+        var setting = document.getElementById('chIntroSetting');
+        var newLabel = document.getElementById('chIntroNewGuardLabel');
+        var newText = document.getElementById('chIntroNewGuardText');
+        var otherBox = document.getElementById('chIntroOtherGuardsBox');
+        var otherLabel = document.getElementById('chIntroOtherGuardsLabel');
+        var otherText = document.getElementById('chIntroOtherGuardsText');
+        var btn = document.getElementById('btnChapterIntroContinue');
+
+        if (level.isBossLevel) {
+          card.style.borderColor = '#ef4444';
+          badge.textContent = t('chIntroBossBadge');
+          title.textContent = t('chIntroBossTitle');
+          setting.textContent = t('chIntroBossSetting');
+          newLabel.textContent = t('chIntroBossLabel');
+          newText.innerHTML = t('chIntroBossDesc');
+          otherBox.classList.add('hidden');
+          btn.textContent = t('chIntroBossBtn');
+        } else {
+          card.style.borderColor = ch.color;
+          badge.textContent = t('chIntroBadge', { id: ch.id, range: ch.range });
+          title.textContent = ch.name;
+          setting.textContent = ch.setting;
+          newLabel.textContent = t('chIntroNewGuardLabel');
+          newText.innerHTML = ch.newGuard;
+          otherBox.classList.remove('hidden');
+          otherLabel.textContent = t('chIntroOtherGuardsLabel');
+          otherText.textContent = ch.mixGuards;
+          btn.textContent = t('chIntroStartBtn', { id: ch.id });
+        }
+
+        showOverlay('chapterIntroOverlay', true);
+      }
+
+      (function bindChapterIntroButton() {
+        var btnChIntro = document.getElementById('btnChapterIntroContinue');
+        if (!btnChIntro) return;
+        btnChIntro.addEventListener('click', function () {
+          showOverlay('chapterIntroOverlay', false);
+          gameState = resumeStateAfterIntro || 'BRIEFING';
+          sfx.briefingPing(0);
+        });
+      })();
+
 
       function enterPlayingPhase() {
         gameState = 'PLAYING';
@@ -3636,6 +3700,296 @@
         camera.x += (tx - camera.x) * Math.min(1, dt * 10);
         camera.y += (ty - camera.y) * Math.min(1, dt * 10);
       }
+      function drawSpotlightCone(g, angle, coneDist, coneHalf, colorRgb) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(g.x, g.y);
+        var rays = 14;
+        for (var r = 0; r <= rays; r++) {
+          var a = angle - coneHalf + (r / rays) * (coneHalf * 2);
+          var hit = castRay(g.x, g.y, Math.cos(a), Math.sin(a), coneDist);
+          var px = hit.hit ? hit.x : (g.x + Math.cos(a) * coneDist);
+          var py = hit.hit ? hit.y : (g.y + Math.sin(a) * coneDist);
+          ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        var grad = ctx.createRadialGradient(g.x, g.y, 6, g.x, g.y, coneDist);
+        grad.addColorStop(0, 'rgba(' + colorRgb + ', 0.42)');
+        grad.addColorStop(0.7, 'rgba(' + colorRgb + ', 0.16)');
+        grad.addColorStop(1, 'rgba(' + colorRgb + ', 0.02)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawRegularPoly(x, y, r, sides, rot) {
+        ctx.beginPath();
+        for (var i = 0; i < sides; i++) {
+          var a = rot + (i / sides) * Math.PI * 2;
+          var px = x + Math.cos(a) * r;
+          var py = y + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function drawStarShape(x, y, outerR, innerR, pts, rot) {
+        ctx.beginPath();
+        for (var i = 0; i < pts * 2; i++) {
+          var rad = (i % 2 === 0) ? outerR : innerR;
+          var a = rot + (i / (pts * 2)) * Math.PI * 2;
+          var px = x + Math.cos(a) * rad;
+          var py = y + Math.sin(a) * rad;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+      }
+
+      function drawAllGuards() {
+        var nowSec = performance.now() * 0.001;
+        var fullReveal = flashRevealTimer > 0 || gameState === 'GAMEOVER' || gameState === 'VICTORY';
+
+        for (var gi = 0; gi < guards.length; gi++) {
+          var g = guards[gi];
+          if (gameState === 'BRIEFING' && briefingStep < 3) continue;
+
+          var isAlwaysLit = (g.type === 'SPOTLIGHT' || g.type === 'OMEGA_COLOSSUS' || g.type === 'OMEGA_BOSS');
+
+          if (g.type === 'JAMMER' && g.stunTimer <= 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([8, 8]);
+            ctx.arc(g.x, g.y, 215, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(99, 102, 241, ' + (fullReveal ? 0.38 : 0.22) + ')';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          if (isAlwaysLit && g.stunTimer <= 0) {
+            if (g.type === 'SPOTLIGHT') {
+              drawSpotlightCone(g, g.facingAngle, 200, 0.35, '56, 189, 248');
+            } else if (g.type === 'OMEGA_COLOSSUS') {
+              drawSpotlightCone(g, g.facingAngle, 175, 0.28, '251, 146, 60');
+            } else if (g.type === 'OMEGA_BOSS') {
+              drawSpotlightCone(g, g.facingAngle, 175, 0.22, '244, 63, 94');
+              drawSpotlightCone(g, g.facingAngle + Math.PI, 175, 0.22, '244, 63, 94');
+            }
+          }
+
+          var vis = 0;
+          if (gameState === 'BRIEFING' || fullReveal || g.stunTimer > 0 || g.radarCharge > 0) {
+            vis = 1.0;
+          } else if (isAlwaysLit) {
+            vis = Math.max(0.88, g.revealedAlpha);
+          } else if (g.type === 'SILENT_WRAITH') {
+            vis = Math.max(g.revealedAlpha, g.blinkAlpha * 0.42, g.state === 'CHASE' ? 0.38 : 0);
+          } else {
+            vis = Math.max(g.revealedAlpha, g.blinkAlpha * 0.72, g.state === 'CHASE' ? 0.68 : 0);
+          }
+
+          if (vis <= 0.03) continue;
+
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, vis);
+
+          if (g.radarCharge > 0) {
+            var chargePct = Math.min(1, g.radarCharge / 1.35);
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, g.radius + 6 + (1 - chargePct) * 30, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(244, 63, 94, 0.9)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, g.radius + 6, -Math.PI / 2, -Math.PI / 2 + chargePct * Math.PI * 2);
+            ctx.strokeStyle = '#fda4af';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+
+          if (g.type === 'OMEGA_BOSS' && g.dashTimer > 0) {
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, g.radius + 7, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(251, 146, 60, 0.95)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          } else if (g.type === 'OMEGA_BOSS' && g.dashRecovery > 0) {
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, g.radius + 6, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          } else if (g.echoLockTimer > 0) {
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, g.radius + 5 + Math.sin(nowSec * 14) * 2.5, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(232, 121, 249, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else if (g.glassSprintTimer > 0) {
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, g.radius + 5, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          var r = g.radius;
+          if (g.type === 'SPOTLIGHT') {
+            ctx.fillStyle = '#a5f3fc';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else if (g.type === 'ECHO_HUNTER') {
+            drawRegularPoly(g.x, g.y, r + 2, 4, 0);
+            ctx.fillStyle = '#e879f9';
+            ctx.strokeStyle = '#f5d0fe';
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+            drawRegularPoly(g.x, g.y, r * 0.52, 4, Math.PI / 4);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+          } else if (g.type === 'GLASS_HOUND') {
+            ctx.save();
+            ctx.translate(g.x, g.y);
+            ctx.rotate(g.facingAngle);
+            ctx.beginPath();
+            ctx.moveTo(r + 4, 0);
+            ctx.lineTo(-r, -r * 0.85);
+            ctx.lineTo(-r, r * 0.85);
+            ctx.closePath();
+            ctx.fillStyle = '#fbbf24';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          } else if (g.type === 'SILENT_WRAITH') {
+            ctx.fillStyle = '#581c87';
+            ctx.strokeStyle = '#c084fc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          } else if (g.type === 'VAULT_WARDEN') {
+            drawRegularPoly(g.x, g.y, r + 1, 4, Math.PI / 4);
+            ctx.fillStyle = '#f97316';
+            ctx.strokeStyle = '#fde68a';
+            ctx.lineWidth = 3;
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#431407';
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (g.type === 'FAST_SENTINEL') {
+            ctx.save();
+            ctx.translate(g.x, g.y);
+            ctx.rotate(g.facingAngle);
+            ctx.beginPath();
+            ctx.moveTo(r + 5, 0);
+            ctx.lineTo(-r + 1, -r * 0.82);
+            ctx.lineTo(-r * 0.35, 0);
+            ctx.lineTo(-r + 1, r * 0.82);
+            ctx.closePath();
+            ctx.fillStyle = '#fb7185';
+            ctx.strokeStyle = '#ffe4e6';
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          } else if (g.type === 'JAMMER') {
+            drawRegularPoly(g.x, g.y, r + 1, 6, nowSec * 0.8);
+            ctx.fillStyle = '#6366f1';
+            ctx.strokeStyle = '#c7d2fe';
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+          } else if (g.type === 'RADAR_SENTINEL') {
+            drawStarShape(g.x, g.y, r + 3, r * 0.52, 5, nowSec * 1.1);
+            ctx.fillStyle = '#ec4899';
+            ctx.strokeStyle = '#fbcfe8';
+            ctx.lineWidth = 2;
+            ctx.fill();
+            ctx.stroke();
+          } else if (g.type === 'OMEGA_COLOSSUS') {
+            drawRegularPoly(g.x, g.y, r + 1, 8, Math.PI / 8);
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 2.8;
+            ctx.fill();
+            ctx.stroke();
+          } else if (g.type === 'OMEGA_BOSS') {
+            drawRegularPoly(g.x, g.y, r + 2, 8, nowSec * 0.5);
+            ctx.fillStyle = '#991b1b';
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 3.5;
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, r * 0.48, 0, Math.PI * 2);
+            ctx.fillStyle = '#ef4444';
+            ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#f43f5e';
+            ctx.strokeStyle = '#fda4af';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+          }
+
+          if (g.stunTimer > 0) {
+            ctx.beginPath();
+            ctx.arc(g.x, g.y, r + 5, 0, Math.PI * 2);
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          var badgeText = '';
+          var badgeCol = '#ffffff';
+          if (g.stunTimer > 0) {
+            badgeText = '⚡';
+            badgeCol = '#38bdf8';
+          } else if (g.type === 'OMEGA_BOSS' && g.dashRecovery > 0) {
+            badgeText = '•••';
+            badgeCol = '#7dd3fc';
+          } else if (g.radarCharge > 0) {
+            badgeText = '◎';
+            badgeCol = '#fda4af';
+          } else if (g.state === 'CHASE') {
+            badgeText = '!';
+            badgeCol = '#fb7185';
+          } else if (g.state === 'INVESTIGATE') {
+            badgeText = '?';
+            badgeCol = '#fbbf24';
+          }
+
+          if (badgeText) {
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillStyle = '#020617';
+            ctx.fillText(badgeText, g.x + 1, g.y - r - 5);
+            ctx.fillStyle = badgeCol;
+            ctx.fillText(badgeText, g.x, g.y - r - 6);
+          }
+
+          ctx.restore();
+        }
+      }
 
       // -------------------------------------------------------
       // 12. CANVAS RENDERING
@@ -3781,7 +4135,7 @@
             ctx.textAlign = 'center';
             ctx.fillText('!', g.x, g.y + 5);
 
-            var tag = g.type === 'SPOTLIGHT' ? 'FARO' : (g.type === 'ECHO_HUNTER' ? 'ECO' : 'G' + (idx + 1));
+            var tag = ({ SPOTLIGHT: 'FARO', ECHO_HUNTER: 'ECO', GLASS_HOUND: 'VETRO', SILENT_WRAITH: 'SPETTRO', VAULT_WARDEN: 'CAVEAU', FAST_SENTINEL: 'RAPIDO', JAMMER: 'JAMMER', RADAR_SENTINEL: 'RADAR', OMEGA_COLOSSUS: 'OMEGA', OMEGA_BOSS: 'BOSS' })[g.type] || ('G' + (idx + 1));
             ctx.fillStyle = '#fda4af';
             ctx.font = '700 13px "JetBrains Mono", monospace';
             ctx.fillText(tag, g.x, g.y - 26);
@@ -3995,113 +4349,9 @@
           ctx.fill();
         }
 
-        for (var gi2 = 0; gi2 < guards.length; gi2++) {
-          var g = guards[gi2];
-          var dP = Math.hypot(g.x - player.x, g.y - player.y);
-          var proxVis = dP < 58 ? (1 - dP / 58) * 0.85 : 0;
-          var chaseVis = g.state === 'CHASE' ? 0.94 : (g.state === 'INVESTIGATE' ? 0.75 : 0);
-          var flashVis = flashRevealTimer > 0 ? 0.95 : 0;
-          var blinkVis = g.blinkAlpha * 0.92;
-          var alpha = Math.max(g.revealedAlpha, proxVis, chaseVis, flashVis, blinkVis);
+        
+                     drawAllGuards();
 
-          if (alpha > 0.02) {
-            ctx.save();
-            ctx.globalAlpha = Math.min(1, alpha);
-
-            var col = g.stunTimer > 0
-              ? '#38bdf8'
-              : (g.type === 'SPOTLIGHT' ? '#a5f3fc' : (g.type === 'ECHO_HUNTER' ? '#e879f9' : '#f43f5e'));
-
-            if (g.blinkAlpha > 0.05 && g.stunTimer <= 0) {
-              ctx.save();
-              ctx.strokeStyle = col;
-              ctx.lineWidth = 2;
-              ctx.globalAlpha = g.blinkAlpha * 0.78;
-              ctx.beginPath();
-              ctx.arc(g.x, g.y, g.radius + 8 + (1 - g.blinkAlpha) * 14, 0, Math.PI * 2);
-              ctx.stroke();
-              ctx.restore();
-            }
-
-            if (g.stunTimer > 0) {
-              ctx.strokeStyle = '#38bdf8';
-              ctx.lineWidth = 2;
-              ctx.setLineDash([4, 4]);
-              ctx.beginPath();
-              ctx.arc(g.x, g.y, g.radius + 8, 0, Math.PI * 2);
-              ctx.stroke();
-              ctx.setLineDash([]);
-            } else if (g.state === 'CHASE') {
-              var chasePulse = Math.sin(performance.now() * 0.018) * 3.5;
-              var chaseAura = ctx.createRadialGradient(g.x, g.y, 4, g.x, g.y, g.radius + 26);
-              chaseAura.addColorStop(0, 'rgba(239, 68, 68, 0.45)');
-              chaseAura.addColorStop(1, 'rgba(239, 68, 68, 0)');
-              ctx.fillStyle = chaseAura;
-              ctx.beginPath();
-              ctx.arc(g.x, g.y, g.radius + 26, 0, Math.PI * 2);
-              ctx.fill();
-
-              ctx.strokeStyle = '#ef4444';
-              ctx.lineWidth = 2.4;
-              ctx.beginPath();
-              ctx.arc(g.x, g.y, g.radius + 8 + chasePulse, 0, Math.PI * 2);
-              ctx.stroke();
-            } else if (g.state === 'INVESTIGATE') {
-              ctx.strokeStyle = '#fbbf24';
-              ctx.lineWidth = 1.8;
-              ctx.beginPath();
-              ctx.arc(g.x, g.y, g.radius + 7 + Math.sin(performance.now() * 0.014) * 2.5, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-
-            ctx.fillStyle = col;
-            ctx.beginPath();
-            if (g.type === 'ECHO_HUNTER') {
-              ctx.moveTo(g.x, g.y - g.radius - 2);
-              ctx.lineTo(g.x + g.radius + 2, g.y);
-              ctx.lineTo(g.x, g.y + g.radius + 2);
-              ctx.lineTo(g.x - g.radius - 2, g.y);
-              ctx.closePath();
-            } else {
-              ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
-            }
-            ctx.fill();
-
-            ctx.fillStyle = '#03060c';
-            ctx.beginPath();
-            ctx.arc(g.x, g.y, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            if (g.stunTimer <= 0 && (g.state === 'CHASE' || g.state === 'INVESTIGATE')) {
-              var isChase = g.state === 'CHASE';
-              var bounce = isChase ? Math.abs(Math.sin(performance.now() * 0.016)) * 4 : 0;
-              var badgeY = g.y - g.radius - 20 - bounce;
-
-              ctx.save();
-              ctx.globalAlpha = 1;
-              ctx.shadowColor = isChase ? '#ef4444' : '#f59e0b';
-              ctx.shadowBlur = isChase ? 14 : 8;
-              ctx.fillStyle = isChase ? '#dc2626' : '#d97706';
-              ctx.beginPath();
-              ctx.arc(g.x, badgeY, isChase ? 11 : 9.5, 0, Math.PI * 2);
-              ctx.fill();
-
-              ctx.strokeStyle = isChase ? '#fecaca' : '#fef3c7';
-              ctx.lineWidth = 1.6;
-              ctx.stroke();
-
-              ctx.shadowBlur = 0;
-              ctx.fillStyle = '#ffffff';
-              ctx.font = '800 15px "JetBrains Mono", monospace';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText(isChase ? '!' : '?', g.x, badgeY + 0.5);
-              ctx.restore();
-            }
-
-            ctx.restore();
-          }
-        }
 
         // Player
         ctx.save();
