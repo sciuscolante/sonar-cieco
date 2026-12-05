@@ -3052,7 +3052,7 @@
         return Math.abs(d);
       }
 
-      function update(dt) {
+            function update(dt) {
         for (var i = 0; i < ambientParticles.length; i++) {
           var p = ambientParticles[i];
           p.x = (p.x + p.vx * dt + window.innerWidth) % window.innerWidth;
@@ -3078,7 +3078,9 @@
             } else if (step === 2) {
               stepEl.innerHTML = level.chests.length > 1 ? t('briefingStep2Many') : t('briefingStep2One');
             } else {
-              stepEl.innerHTML = t('briefingStep3', { n: guards.length });
+              stepEl.innerHTML = level.isBossLevel
+                ? t('briefingStep3Boss')
+                : t('briefingStep3', { n: guards.length });
             }
           }
 
@@ -3100,7 +3102,6 @@
             document.getElementById('ghostBuffLabel').textContent = t('ghostPill', { s: ghostTimer.toFixed(1) });
           } else {
             gPill.classList.add('hidden');
-            // Right when Ad-Rescue Ghost Step (4s) ends, guards immediately resume chasing the player
             if (rescueResumeChasePending) {
               rescueResumeChasePending = false;
               sfx.chase();
@@ -3139,9 +3140,479 @@
           my += joystick.dy;
         }
 
+        var speedMult = ghostTimer > 0 ? 1.26 : 1.0;
+        var mag = Math.hypot(mx, my);
+        if (mag > 0.05) {
+          var norm = mag > 1 ? 1 / mag : 1;
+          player.vx = mx * norm * player.speed * speedMult;
+          player.vy = my * norm * player.speed * speedMult;
+          player.facingAngle = Math.atan2(player.vy, player.vx);
+        } else {
+          player.vx = 0;
+          player.vy = 0;
+        }
 
+        player.x += player.vx * dt;
+        resolveWalls(player, player.radius);
+        player.y += player.vy * dt;
+        resolveWalls(player, player.radius);
+
+        // Glass floor tiles (also triggers Glass Hound sprint)
+        for (var gi = 0; gi < level.glassTiles.length; gi++) {
+          var gt = level.glassTiles[gi];
+          if (gt.cooldown > 0) gt.cooldown = Math.max(0, gt.cooldown - dt);
+          if (
+            mag > 0.1 &&
+            ghostTimer <= 0 &&
+            gt.cooldown <= 0 &&
+            player.x > gt.x && player.x < gt.x + gt.w &&
+            player.y > gt.y && player.y < gt.y + gt.h
+          ) {
+            gt.cooldown = 3.2;
+            sfx.glass();
+            showToast(t('tGlassStep'));
+            emitSonar(player.x, player.y, 330, '#fbbf24', 440, true, false, false);
+            for (var ghi = 0; ghi < guards.length; ghi++) {
+              var gh = guards[ghi];
+              if (gh.type === 'GLASS_HOUND' && gh.stunTimer <= 0) {
+                gh.glassSprintTimer = 4.0;
+                gh.state = 'CHASE';
+                gh.targetX = player.x;
+                gh.targetY = player.y;
+                gh.chaseTimer = 10.5;
+                gh.pathTimer = 0;
+                gh.revealedAlpha = 1.0;
+              }
+            }
+          }
+        }
+
+        // Phase 1: Chest Cracking with All-Guard Convergence & Gradual De-escalation
+        if (phase === 1) {
+          beaconTimer -= dt;
+          if (beaconTimer <= 0) {
+            beaconTimer = 3.1;
+            level.chests.forEach(function (c) {
+              if (!c.hacked) {
+                waves.push({ x: c.x, y: c.y, radius: 5, maxRadius: 82, speed: 95, color: '#fbbf24', alpha: 0.7 });
+              }
+            });
+          }
+
+          var activelyHackingChest = null;
+          for (var ci = 0; ci < level.chests.length; ci++) {
+            var c = level.chests[ci];
+            if (c.hacked) continue;
+            if (Math.hypot(player.x - c.x, player.y - c.y) < 44) {
+              activelyHackingChest = c;
+              c.progress += dt;
+              hackTickTimer -= dt;
+              if (hackTickTimer <= 0) {
+                hackTickTimer = 0.6;
+                sfx.hackTick(c.progress / 3.0);
+                var silent = ghostTimer > 0;
+                emitSonar(
+                  c.x,
+                  c.y,
+                  silent ? 140 : 270,
+                  silent ? '#c084fc' : '#fbbf24',
+                  0,
+                  false,
+                  false,
+                  false
+                );
+              }
+              if (c.progress >= 3.0) {
+                c.hacked = true;
+                sfx.victory();
+                showToast(level.chests.every(function (ch) { return ch.hacked; }) ? t('tChestDone') : t('tChestFirst'));
+              }
+            }
+          }
+
+          var isNowHacking = !!(activelyHackingChest && !activelyHackingChest.hacked);
+
+          if (isNowHacking && ghostTimer <= 0) {
+            if (!wasActivelyHacking) {
+              sfx.chase();
+            }
+            for (var hi = 0; hi < guards.length; hi++) {
+              var hg = guards[hi];
+              if (hg.stunTimer > 0) continue;
+              hg.chestAlert = true;
+              hg.state = 'CHASE';
+              hg.targetX = activelyHackingChest.x;
+              hg.targetY = activelyHackingChest.y;
+              hg.chaseTimer = 12.0;
+              if (!wasActivelyHacking) hg.pathTimer = 0;
+            }
+          } else if (wasActivelyHacking && !isNowHacking && !level.chests.every(function (c) { return c.hacked; })) {
+            for (var di = 0; di < guards.length; di++) {
+              var dg = guards[di];
+              if (dg.stunTimer > 0 || !dg.chestAlert) continue;
+              dg.chestAlert = false;
+              dg.chaseTimer = 0;
+              dg.state = 'INVESTIGATE';
+              dg.investigateTimer = 2.2 + (di % 4) * 1.3;
+              dg.pathTimer = 0;
+            }
+          }
+
+          wasActivelyHacking = isNowHacking;
+
+          if (level.chests.every(function (c) { return c.hacked; })) {
+            phase = 2;
+            wasActivelyHacking = false;
+            if (tutorialStep > 0) {
+              tutorialStep = 3;
+              updateTutorialBanner();
+            }
+            emitSonar(level.exitPos.x, level.exitPos.y, 260, '#10b981', 0, false, false, false);
+            if (ghostTimer <= 0) {
+              guards.forEach(function (g) {
+                if (g.stunTimer <= 0) {
+                  g.chestAlert = false;
+                  g.state = 'INVESTIGATE';
+                  g.targetX = player.x;
+                  g.targetY = player.y;
+                  g.investigateTimer = 5.5;
+                  g.pathTimer = 0;
+                }
+              });
+            }
+          }
+          updateHud();
+        } else if (phase === 2) {
+          beaconTimer -= dt;
+          if (beaconTimer <= 0) {
+            beaconTimer = 1.9;
+            waves.push({ x: level.exitPos.x, y: level.exitPos.y, radius: 6, maxRadius: 145, speed: 150, color: '#10b981', alpha: 0.85 });
+          }
+          if (Math.hypot(player.x - level.exitPos.x, player.y - level.exitPos.y) < 34) {
+            onVictory();
+            return;
+          }
+        }
+
+        // Decoy Projectiles
+        for (var pi = projectiles.length - 1; pi >= 0; pi--) {
+          var proj = projectiles[pi];
+          proj.life -= dt;
+          if (hitsWallPoint(proj.x + proj.vx * dt, proj.y, 3)) proj.vx *= -0.75;
+          if (hitsWallPoint(proj.x, proj.y + proj.vy * dt, 3)) proj.vy *= -0.75;
+          proj.x += proj.vx * dt;
+          proj.y += proj.vy * dt;
+          if (proj.life <= 0) {
+            sfx.sonar(0.45);
+            emitSonar(proj.x, proj.y, 310, '#22d3ee', 520, true, false, true);
+            projectiles.splice(pi, 1);
+          }
+        }
+
+        // Expanding Sonar Waves (including enemy Radar Scan hits, blockable by walls)
+        for (var wi = waves.length - 1; wi >= 0; wi--) {
+          var w = waves[wi];
+          w.radius += w.speed * dt;
+          w.alpha = Math.max(0, 1 - w.radius / w.maxRadius);
+
+          if (w.isRadarScan && !w.hasTaggedPlayer && ghostTimer <= 0) {
+            var dPlayer = Math.hypot(player.x - w.x, player.y - w.y);
+            if (Math.abs(dPlayer - w.radius) < 18 && hasClearLineOfSight(w.x, w.y, player.x, player.y, 0)) {
+              w.hasTaggedPlayer = true;
+              sfx.chase();
+              showToast(t('tRadarHit'));
+              for (var rti = 0; rti < guards.length; rti++) {
+                var rtg = guards[rti];
+                if (rtg.stunTimer > 0) continue;
+                if (rtg.id === w.ownerId || Math.hypot(rtg.x - w.x, rtg.y - w.y) <= 280) {
+                  rtg.state = 'CHASE';
+                  rtg.chestAlert = false;
+                  rtg.targetX = player.x;
+                  rtg.targetY = player.y;
+                  rtg.chaseTimer = 11.0;
+                  rtg.investigateTimer = 4.5;
+                  rtg.pathTimer = 0;
+                  rtg.revealedAlpha = 1.0;
+                }
+              }
+            }
+          }
+
+          for (var gii = 0; gii < guards.length; gii++) {
+            var gg = guards[gii];
+            if (Math.abs(Math.hypot(gg.x - w.x, gg.y - w.y) - w.radius) < 22) {
+              gg.revealedAlpha = 1.0;
+            }
+          }
+          if (w.radius >= w.maxRadius) waves.splice(wi, 1);
+        }
+
+        for (var mi = litMarks.length - 1; mi >= 0; mi--) {
+          var m = litMarks[mi];
+          if (m.delay > 0) m.delay -= dt;
+          else {
+            m.alpha -= dt * 0.42;
+            if (m.alpha <= 0) litMarks.splice(mi, 1);
+          }
+        }
+
+        // Guards AI (10 Unique Guard Types + Level 100 Final Boss)
+        for (var idx = 0; idx < guards.length; idx++) {
+          var g = guards[idx];
+          if (g.echoCooldown > 0) g.echoCooldown = Math.max(0, g.echoCooldown - dt);
+          if (g.rescueChaseLock > 0) g.rescueChaseLock = Math.max(0, g.rescueChaseLock - dt);
+          if (g.echoLockTimer > 0) g.echoLockTimer = Math.max(0, g.echoLockTimer - dt);
+          if (g.glassSprintTimer > 0) g.glassSprintTimer = Math.max(0, g.glassSprintTimer - dt);
+          if (g.dashCooldown > 0) g.dashCooldown = Math.max(0, g.dashCooldown - dt);
+
+          g.blinkTimer += dt;
+          if (g.blinkTimer >= g.blinkPeriod) {
+            g.blinkTimer -= g.blinkPeriod;
+          }
+          var blinkDur = g.type === 'SILENT_WRAITH' ? 0.5 : 0.95;
+          g.blinkAlpha = g.blinkTimer < blinkDur ? Math.sin((g.blinkTimer / blinkDur) * Math.PI) : 0;
+
+          var alwaysLitType = (g.type === 'SPOTLIGHT' || g.type === 'OMEGA_COLOSSUS' || g.type === 'OMEGA_BOSS');
+          if (!alwaysLitType) {
+            g.revealedAlpha = Math.max(0, g.revealedAlpha - dt * 0.45);
+          } else {
+            g.revealedAlpha = 0.9;
+          }
+
+          if (g.stunTimer > 0) {
+            g.stunTimer = Math.max(0, g.stunTimer - dt);
+            g.radarCharge = 0;
+            g.dashTimer = 0;
+            g.revealedAlpha = 1.0;
+            continue;
+          }
+
+          var distP = Math.hypot(player.x - g.x, player.y - g.y);
+
+          // Spotlight vision cones (Spotlight Drone, Omega Colossus, Double-Beam Final Boss)
+          if (alwaysLitType && ghostTimer <= 0) {
+            var coneDist = g.type === 'SPOTLIGHT' ? 200 : 175;
+            var coneHalf = g.type === 'OMEGA_BOSS' ? 0.22 : (g.type === 'OMEGA_COLOSSUS' ? 0.28 : 0.35);
+            if (distP < coneDist) {
+              var angToP = Math.atan2(player.y - g.y, player.x - g.x);
+              var inBeam = angleDiff(angToP, g.facingAngle) <= coneHalf;
+              if (!inBeam && g.type === 'OMEGA_BOSS') {
+                inBeam = angleDiff(angToP, g.facingAngle + Math.PI) <= coneHalf;
+              }
+              if (inBeam) {
+                var ray = castRay(g.x, g.y, Math.cos(angToP), Math.sin(angToP), distP);
+                if (!ray.hit) {
+                  if (g.state !== 'CHASE') sfx.chase();
+                  g.state = 'CHASE';
+                  g.chestAlert = false;
+                  g.targetX = player.x;
+                  g.targetY = player.y;
+                  g.chaseTimer = 11.5;
+                  g.investigateTimer = 4.5;
+                }
+              }
+            }
+          }
+
+          // Autonomous telegraphed Radar Pulses (Radar Sentinel, Omega Colossus, Final Boss)
+          if (g.type === 'RADAR_SENTINEL' || g.type === 'OMEGA_COLOSSUS' || g.type === 'OMEGA_BOSS') {
+            if (g.radarCharge > 0) {
+              g.radarCharge += dt;
+              g.revealedAlpha = 1.0;
+              if (g.radarCharge >= 1.35) {
+                g.radarCharge = 0;
+                g.radarCooldown = g.type === 'OMEGA_BOSS' ? 5.2 : (g.type === 'OMEGA_COLOSSUS' ? 6.2 : 5.4);
+                sfx.echoScream();
+                emitSonar(g.x, g.y, g.type === 'OMEGA_BOSS' ? 255 : 225, '#f43f5e', 0, false, true, false, g.id);
+              }
+            } else {
+              g.radarCooldown -= dt;
+              if (g.radarCooldown <= 0) {
+                g.radarCharge = 0.01;
+                sfx.briefingPing(0);
+              }
+            }
+          }
+
+          // Boss Finale Dash & Recovery Pause
+          if (g.type === 'OMEGA_BOSS') {
+            if (g.dashTimer > 0) {
+              g.dashTimer -= dt;
+              if (g.dashTimer <= 0) {
+                g.dashRecovery = 1.75;
+              }
+            } else if (g.dashRecovery > 0) {
+              g.dashRecovery = Math.max(0, g.dashRecovery - dt);
+            } else if (g.state === 'CHASE' && g.dashCooldown <= 0 && distP < 340 && g.radarCharge <= 0) {
+              g.dashTimer = 1.25;
+              g.dashCooldown = 5.4;
+              sfx.chase();
+            }
+          }
+
+          if (phase === 2 && mag > 0.25 && distP < 155 && ghostTimer <= 0) {
+            if (g.state !== 'CHASE') sfx.chase();
+            g.state = 'CHASE';
+            g.targetX = player.x;
+            g.targetY = player.y;
+            g.investigateTimer = 3.5;
+          }
+
+          if (g.state === 'CHASE' && ghostTimer > 0) {
+            g.state = 'PATROL';
+            g.chestAlert = false;
+            g.chaseTimer = 0;
+            g.echoLockTimer = 0;
+          }
+
+          var goalX = g.x;
+          var goalY = g.y;
+          var spd = g.baseSpeed * (phase === 2 ? 1.18 : 1.0);
+
+          if (g.state === 'PATROL') {
+            var wp = g.waypoints[g.wpIndex];
+            goalX = wp.x;
+            goalY = wp.y;
+            if (Math.hypot(goalX - g.x, goalY - g.y) < 12) {
+              g.wpIndex = (g.wpIndex + 1) % g.waypoints.length;
+              g.pathTimer = 0;
+            }
+          } else if (g.state === 'CHASE') {
+            if (g.echoLockTimer > 0 && ghostTimer <= 0) {
+              g.targetX = player.x;
+              g.targetY = player.y;
+            }
+            if (phase === 1 && !g.chestAlert) {
+              g.chaseTimer -= dt;
+              if (ghostTimer <= 0 && (distP <= 360 || g.rescueChaseLock > 0)) {
+                g.targetX = player.x;
+                g.targetY = player.y;
+              }
+              if (g.chaseTimer <= 0 || (distP > 360 && g.rescueChaseLock <= 0 && g.echoLockTimer <= 0)) {
+                g.state = 'PATROL';
+                g.chaseTimer = 0;
+                g.echoLockTimer = 0;
+                g.pathTimer = 0;
+                if (shakeOffToastCooldown <= 0) {
+                  shakeOffToastCooldown = 3.0;
+                  showToast(t('tGuardLost'));
+                }
+                var wpBack = g.waypoints[g.wpIndex];
+                goalX = wpBack.x;
+                goalY = wpBack.y;
+              } else {
+                goalX = g.targetX;
+                goalY = g.targetY;
+                spd *= (g.type === 'ECHO_HUNTER' || g.type === 'FAST_SENTINEL' ? 1.46 : 1.36);
+              }
+            } else {
+              if (phase === 2 && ghostTimer <= 0 && (distP < 260 || g.rescueChaseLock > 0 || g.echoLockTimer > 0)) {
+                g.targetX = player.x;
+                g.targetY = player.y;
+              }
+              goalX = g.targetX;
+              goalY = g.targetY;
+              spd *= (g.type === 'ECHO_HUNTER' || g.type === 'FAST_SENTINEL' ? 1.48 : 1.38);
+              if (phase === 2 && Math.hypot(goalX - g.x, goalY - g.y) < 16) {
+                g.investigateTimer -= dt;
+                if (g.investigateTimer <= 0) {
+                  g.state = 'PATROL';
+                  g.pathTimer = 0;
+                }
+              }
+            }
+          } else {
+            goalX = g.targetX;
+            goalY = g.targetY;
+            spd *= 1.18;
+            var distGoal = Math.hypot(goalX - g.x, goalY - g.y);
+            if (distGoal < 24) {
+              g.investigateTimer -= dt;
+            } else {
+              g.investigateTimer -= dt * 0.55;
+            }
+            if (g.investigateTimer <= 0) {
+              g.state = 'PATROL';
+              g.chestAlert = false;
+              g.pathTimer = 0;
+            }
+          }
+
+          // Modifiers & strict fairness speed cap (player is 188px/s)
+          if (g.glassSprintTimer > 0) spd *= 1.45;
+          if (g.dashTimer > 0) spd *= 1.34;
+          if (g.dashRecovery > 0) spd *= 0.48;
+          if (g.radarCharge > 0) spd *= 0.62;
+          spd = Math.min(156, spd);
+
+          g.pathTimer -= dt;
+          if (g.pathTimer <= 0 || Math.hypot(g.navX - g.x, g.navY - g.y) < 10) {
+            g.pathTimer = 0.22;
+            if (hasClearLineOfSight(g.x, g.y, goalX, goalY, g.collisionRadius + 2)) {
+              g.navX = goalX;
+              g.navY = goalY;
+            } else {
+              var nextPt = findNextGridWaypoint(g.x, g.y, goalX, goalY);
+              g.navX = nextPt.x;
+              g.navY = nextPt.y;
+            }
+          }
+
+          var moveD = Math.hypot(g.navX - g.x, g.navY - g.y);
+          if (moveD > 3) {
+            var ang = Math.atan2(g.navY - g.y, g.navX - g.x);
+            g.facingAngle = ang;
+            var stepX = Math.cos(ang) * spd * dt;
+            var stepY = Math.sin(ang) * spd * dt;
+
+            g.x += stepX;
+            resolveWalls(g, g.collisionRadius);
+            g.y += stepY;
+            resolveWalls(g, g.collisionRadius);
+
+            g.stuckTimer += dt;
+            if (g.stuckTimer >= 0.45) {
+              var movedDist = Math.hypot(g.x - g.lastCheckX, g.y - g.lastCheckY);
+              g.lastCheckX = g.x;
+              g.lastCheckY = g.y;
+              g.stuckTimer = 0;
+              if (movedDist < 5) {
+                if (g.state === 'PATROL') {
+                  g.wpIndex = (g.wpIndex + 1) % g.waypoints.length;
+                } else {
+                  g.state = 'PATROL';
+                  g.chestAlert = false;
+                }
+                g.pathTimer = 0;
+              }
+            }
+          } else if (alwaysLitType) {
+            g.facingAngle += dt * 1.05;
+          }
+
+          var finalDist = Math.hypot(player.x - g.x, player.y - g.y);
+          if (finalDist <= player.radius + g.radius - 2 && ghostTimer <= 0) {
+            var capMap = {
+              SPOTLIGHT: 'capSpotlight',
+              ECHO_HUNTER: 'capEcho',
+              GLASS_HOUND: 'capGlass',
+              SILENT_WRAITH: 'capWraith',
+              VAULT_WARDEN: 'capWarden',
+              JAMMER: 'capJammer',
+              RADAR_SENTINEL: 'capRadar',
+              OMEGA_COLOSSUS: 'capColossus',
+              OMEGA_BOSS: 'capBoss'
+            };
+            onCapture(t(capMap[g.type] || 'capGuard'));
+            return;
+          }
+        }
+
+        updateCamera(dt);
+      }
 
             
+
 
       function updateCamera(dt) {
         var vw = window.innerWidth;
