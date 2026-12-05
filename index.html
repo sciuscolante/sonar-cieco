@@ -566,7 +566,7 @@
           <span>0 / 16</span>
         </div>
         <div id="vicStatStealth" class="flex justify-between text-slate-400">
-          <span>3. Zero allerte prima dello scasso</span>
+          <span>3. Forziere aperto senza impulsi</span>
           <span>✓</span>
         </div>
       </div>
@@ -736,7 +736,7 @@
           vicLevel: 'LIVELLO {n}/100 COMPLETATO!',
           vicGoal: '1. Bottino recuperato & fuga',
           vicPulses: '2. Impulsi sonar (max 16)',
-          vicStealth: '3. Zero allerte prima dello scasso',
+          vicStealth: '3. Forziere aperto senza impulsi',
           vicNextFloor: 'SCENDI AL PIANO {n} →',
           vicNextLvl: 'LIVELLO {n} →',
           vicBack1: 'TORNA AL LIVELLO 1',
@@ -754,6 +754,7 @@
           tGlassStep: 'Vetro calpestato! Rumore rilevato!',
           tChestDone: 'Forziere aperto! Corri verso l\'Uscita verde!',
           tChestFirst: 'Primo forziere aperto! Trova il secondo!',
+          tGuardLost: 'Sentinella seminata!',
           tLevelLocked: 'Devi prima completare il Livello {n}!',
           tChapterLocked: 'Capitolo {id} bloccato! Completa i precedenti o sbloccalo a 0,99 €.',
           tChapterBought: 'Capitolo {id} sbloccato + Kit Sopravvivenza (+5 Gadget)!',
@@ -772,8 +773,8 @@
           howToBtnOk: 'HO CAPITO, INIZIA!',
           howToHtml:
             '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-cyan-300">1. Movimento & Sonar</strong><p class="text-slate-300 mt-1">Trascina il dito sullo schermo (o usa <b>WASD / Frecce</b>) per muoverti. <b>Tocca IMPULSO</b> per un sussurro silenzioso, oppure <b>tieni premuto</b> per un\'onda ampia che rivela più stanza ma attira le guardie vicine.</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Fasi del Colpo</strong><p class="text-slate-300 mt-1">Memorizza la mappa nel radar iniziale. Avvicinati al <b>Forziere dorato</b> e resta fermo 3 secondi per scassinarlo, poi corri verso l\'<b>Uscita verde</b> prima di farti prendere.</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-rose-300">3. Guardie e Segnali</strong><p class="text-slate-300 mt-1">Le guardie lampeggiano ogni 3–5 secondi. Il simbolo <b class="text-amber-400">?</b> significa che stanno investigando un rumore; il simbolo <b class="text-rose-400">!</b> rosso significa che ti stanno inseguendo!</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Fasi del Colpo</strong><p class="text-slate-300 mt-1">Memorizza la mappa nel radar iniziale. Avvicinati al <b>Forziere dorato</b> e resta fermo 3 secondi per scassinarlo (attirando le guardie!), poi corri verso l\'<b>Uscita verde</b>. Se apri il forziere senza emettere impulsi ottieni la 3ª stella!</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-rose-300">3. Guardie e Fuga</strong><p class="text-slate-300 mt-1">I suoni lontani insospettiscono le guardie (<b class="text-amber-400">?</b>), quelli molto vicini fanno partire l\'inseguimento (<b class="text-rose-400">!</b>). Prima dello scasso puoi seminarle allontanandoti o resistendo per 10–15 secondi senza fare altro rumore!</p></div>' +
             '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-purple-300">4. Gadget Tattici</strong><ul class="text-slate-300 mt-1 space-y-1"><li>📡 <b>Esca Sonora:</b> lancia un distrattore che attira lontano le sentinelle.</li><li>☀️ <b>Flash-Sonar:</b> illumina tutta la mappa per 3.8s e stordisce i nemici vicini.</li><li>⚡ <b>Campo EMP:</b> paralizza le guardie vicine per 4.8s.</li><li>👻 <b>Passo Fantasma:</b> silenzioso e invisibile per 5.5s.</li></ul></div>',
           lbTitle: '🏆 CLASSIFICA MONDIALE',
           lbSub: 'Punteggio = Livelli × 100 + Stelle × 25 + Infinito × 50',
@@ -888,7 +889,7 @@
           vicLevel: 'LEVEL {n}/100 CLEARED!',
           vicGoal: '1. Loot secured & escaped',
           vicPulses: '2. Sonar pulses (max 16)',
-          vicStealth: '3. Zero alerts before cracking',
+          vicStealth: '3. Vault cracked with zero pulses',
           vicNextFloor: 'DESCEND TO FLOOR {n} →',
           vicNextLvl: 'LEVEL {n} →',
           vicBack1: 'BACK TO LEVEL 1',
@@ -906,6 +907,7 @@
           tGlassStep: 'Glass floor stepped on! Noise alert!',
           tChestDone: 'Vault cracked! Run to the green Exit!',
           tChestFirst: 'First vault cracked! Find the second one!',
+          tGuardLost: 'Guard shaken off!',
           tLevelLocked: 'Complete Level {n} first to unlock this level!',
           tChapterLocked: 'Chapter {id} is locked! Beat previous levels or unlock for €0.99.',
           tChapterBought: 'Chapter {id} unlocked + Survival Kit (+5 Gadgets)!',
@@ -924,8 +926,8 @@
           howToBtnOk: 'GOT IT, LET\'S PLAY!',
           howToHtml:
             '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-cyan-300">1. Movement & Sonar</strong><p class="text-slate-300 mt-1">Drag anywhere on screen (or use <b>WASD / Arrows</b>) to move. <b>Tap PULSE</b> for a quiet whisper, or <b>Hold</b> for a wide echo that reveals more walls but alerts nearby guards.</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Heist Phases</strong><p class="text-slate-300 mt-1">Memorize the pre-heist radar. Stand next to the <b>golden Vault</b> for 3 seconds to crack it, then sprint to the <b>green Exit</b>.</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-rose-300">3. Guards & Signals</strong><p class="text-slate-300 mt-1">Guards blink every 3–5 seconds. An amber <b class="text-amber-400">?</b> means they are investigating a noise; a red <b class="text-rose-400">!</b> means they are chasing you!</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Heist Phases</strong><p class="text-slate-300 mt-1">Memorize the pre-heist radar. Stand next to the <b>golden Vault</b> for 3 seconds to crack it (which draws all guards!), then sprint to the <b>green Exit</b>. Crack the vault without emitting pulses to earn the 3rd star!</p></div>' +
+            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-rose-300">3. Guards & Escape</strong><p class="text-slate-300 mt-1">Distant noises make guards suspicious (<b class="text-amber-400">?</b>), while close noises trigger an immediate chase (<b class="text-rose-400">!</b>). Before cracking the vault, shake them off by putting distance between you or evading them for 10–15 seconds!</p></div>' +
             '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-purple-300">4. Tactical Gadgets</strong><ul class="text-slate-300 mt-1 space-y-1"><li>📡 <b>Sound Decoy:</b> throws a distractor that lures sentinels away.</li><li>☀️ <b>Flash-Sonar:</b> reveals the entire map for 3.8s and stuns nearby guards.</li><li>⚡ <b>EMP Field:</b> paralyzes nearby guards for 4.8s.</li><li>👻 <b>Ghost Step:</b> silent & invisible for 5.5s.</li></ul></div>',
           lbTitle: '🏆 GLOBAL LEADERBOARD',
           lbSub: 'Score = Levels × 100 + Stars × 25 + Endless × 50',
@@ -1202,7 +1204,6 @@
         if (!isChapterUnlocked(chId)) return false;
         var firstLvlOfCh = (chId - 1) * 10 + 1;
         if (lvl === firstLvlOfCh) return true;
-        // Level N inside a chapter unlocks ONLY if Level N-1 has been completed
         return (saveData.stars[lvl - 1] || 0) > 0;
       }
 
@@ -1372,7 +1373,6 @@
         };
       }
 
-      // 100% cross-browser deterministic Fisher-Yates shuffle
       function shuffleDeterministic(arr, rng) {
         for (var i = arr.length - 1; i > 0; i--) {
           var j = Math.floor(rng() * (i + 1));
@@ -1422,7 +1422,6 @@
         }
         carve(1, 1);
 
-        // Carve tactical loops so stealth bypass routes always exist
         var loopCount = Math.floor(cols * rows * 0.34);
         for (var l = 0; l < loopCount; l++) {
           var rx = 2 + Math.floor(rng() * (cols - 4));
@@ -1517,7 +1516,6 @@
           }
         }
 
-        // Ensure Start, Chests, and Exit each have at least 2 open exits so none are dead-end traps
         var keyPoints = [startCell, exitCell].concat(chestCells);
         keyPoints.forEach(function (kp) {
           var nbs = [
@@ -1536,7 +1534,6 @@
           }
         });
 
-        // Recompute walkable & distances after opening bypasses
         walkable = [];
         for (var y2 = 1; y2 < rows - 1; y2++) {
           for (var x2 = 1; x2 < cols - 1; x2++) {
@@ -1546,7 +1543,6 @@
         distStart = bfs(startCell, null);
         var distExit = bfs(exitCell, null);
 
-        // Helper: returns true ONLY if blocking `cell` leaves an alternate open path from start to ALL chests & exit
         var criticalTargets = chestCells.concat([exitCell]);
         function isSafeNonBlockingCell(cell) {
           var dTest = bfs(startCell, cell);
@@ -1606,7 +1602,6 @@
           }
         }
 
-        // Guard placement strictly avoids single-path chokepoints
         var baseGuardCount = Math.min(6, Math.max(1, Math.round((1 + Math.floor(subIdx / 3) + Math.floor(chapterId / 3)) * (subIdx === 1 ? 0.75 : 1))));
         var baseGuardPool = walkable.filter(function (c) {
           return distStart[c.y][c.x] >= 5 &&
@@ -1692,7 +1687,7 @@
         };
       }
 
-      // Grid BFS pathfinder for buttery smooth guard navigation around walls & corners
+      // Grid BFS pathfinder for fluid guard navigation around walls & corners
       function findNextGridWaypoint(sx, sy, tx, ty) {
         if (!level || !level.grid) return { x: tx, y: ty };
         var cs = level.cellSize;
@@ -1771,7 +1766,7 @@
       var briefingStep = 1;
       var lastBriefingPing = -1;
 
-      var tutorialStep = 0; // 0 = off, 1 = pulse, 2 = reach chest, 3 = escape
+      var tutorialStep = 0;
 
       var player = {
         x: 90,
@@ -1785,13 +1780,14 @@
 
       var phase = 1;
       var pulsesUsed = 0;
-      var alertedBeforeHack = false;
+      var pulsesBeforeHack = 0;
+      var wasActivelyHacking = false;
+      var shakeOffToastCooldown = 0;
       var hackTickTimer = 0;
       var beaconTimer = 0;
       var flashRevealTimer = 0;
       var ghostTimer = 0;
 
-      // baseDecoysLeft tracks free per-mission decoys; purchased decoys live in saveData.invDecoy
       var baseDecoysLeft = 2;
       var missionCharges = { decoy: 2, flash: 0, emp: 0, ghost: 0 };
 
@@ -1952,8 +1948,7 @@
           phaseBadge.className = 'bg-slate-900/95 border border-sky-400/60 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-tech font-bold text-sky-300 shadow-lg';
         } else if (phase === 1) {
           var rem = level.chests.filter(function (c) { return !c.hacked; }).length;
-          var hacking = level.chests.some(function (c) { return !c.hacked && c.progress > 0; });
-          if (hacking) {
+          if (wasActivelyHacking) {
             phaseBadge.textContent = t('phaseHacking');
             phaseBadge.className = 'alarm-pulse bg-rose-950/90 border border-rose-500 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-tech font-extrabold text-rose-300 shadow-lg';
           } else {
@@ -2029,7 +2024,9 @@
 
         phase = 1;
         pulsesUsed = 0;
-        alertedBeforeHack = false;
+        pulsesBeforeHack = 0;
+        wasActivelyHacking = false;
+        shakeOffToastCooldown = 0;
         hackTickTimer = 0;
         beaconTimer = 0.5;
         flashRevealTimer = 0;
@@ -2077,6 +2074,8 @@
             lastCheckX: g.waypoints[0].x,
             lastCheckY: g.waypoints[0].y,
             investigateTimer: 0,
+            chaseTimer: 0,
+            chestAlert: false,
             stunTimer: 0,
             echoCooldown: 0,
             revealedAlpha: g.type === 'SPOTLIGHT' ? 0.9 : 0,
@@ -2117,11 +2116,11 @@
         updateHud();
         updateTutorialBanner();
         sfx.sonar(0.15);
-        emitSonar(player.x, player.y, 190, getSonarColor(), 0, false, false);
+        emitSonar(player.x, player.y, 190, getSonarColor(), 0, false, false, false);
       }
 
       // -------------------------------------------------------
-      // 10. RAYCASTING, SONAR & GADGETS (WITH REAL DECOY LURE)
+      // 10. RAYCASTING, SONAR & GADGETS (WITH DISTANCE-BASED AI)
       // -------------------------------------------------------
       function isInsideMuteZone(px, py) {
         if (!level || !level.muteZones) return false;
@@ -2208,14 +2207,16 @@
         }
 
         if (alertEnemies && !isEnemyEcho && effNoise > 0) {
+          var closeChaseDist = 175;
           for (var gIdx = 0; gIdx < guards.length; gIdx++) {
             var g = guards[gIdx];
             if (g.stunTimer > 0) continue;
             var d = Math.hypot(g.x - x, g.y - y);
             if (d <= effNoise) {
               if (isDecoyLure) {
-                // Sound Decoy genuinely lures sentinels away toward the decoy point
                 sfx.investigate();
+                g.chestAlert = false;
+                g.chaseTimer = 0;
                 g.state = 'INVESTIGATE';
                 g.targetX = x;
                 g.targetY = y;
@@ -2225,34 +2226,39 @@
                 continue;
               }
 
-              if (phase === 1) alertedBeforeHack = true;
-
-              if (g.type === 'ECHO_HUNTER') {
+              // Close sound -> immediate CHASE (11-14s in Phase 1); distant sound -> INVESTIGATE (?)
+              var isVeryClose = d <= closeChaseDist;
+              if (isVeryClose) {
                 if (g.state !== 'CHASE') sfx.chase();
                 g.state = 'CHASE';
+                g.chestAlert = false;
                 g.targetX = x;
                 g.targetY = y;
-                g.investigateTimer = 5.0;
+                g.chaseTimer = 11.0 + (g.id % 4) * 1.1; // 11.0s to 14.3s escape window in Phase 1
+                g.investigateTimer = 4.5;
                 g.pathTimer = 0;
                 g.revealedAlpha = 1.0;
-                if (g.echoCooldown <= 0) {
+
+                if (g.type === 'ECHO_HUNTER' && g.echoCooldown <= 0) {
                   g.echoCooldown = 2.8;
                   sfx.echoScream();
                   emitSonar(g.x, g.y, 240, '#f43f5e', 0, false, true, false);
                 }
               } else {
-                var chaseNow = (d < 175 && phase === 2);
-                if (chaseNow) {
-                  if (g.state !== 'CHASE') sfx.chase();
-                  g.state = 'CHASE';
-                } else {
-                  if (g.state === 'PATROL') sfx.investigate();
-                  if (g.state !== 'CHASE') g.state = 'INVESTIGATE';
+                // Distant sound: guards grow suspicious (?) and move closer
+                if (g.state === 'PATROL') sfx.investigate();
+                if (g.state !== 'CHASE') {
+                  g.state = 'INVESTIGATE';
+                  g.targetX = x;
+                  g.targetY = y;
+                  g.investigateTimer = 4.8;
+                  g.pathTimer = 0;
                 }
-                g.targetX = x;
-                g.targetY = y;
-                g.investigateTimer = 4.2;
-                g.pathTimer = 0;
+                if (g.type === 'ECHO_HUNTER' && g.echoCooldown <= 0) {
+                  g.echoCooldown = 3.2;
+                  sfx.echoScream();
+                  emitSonar(g.x, g.y, 220, '#f43f5e', 0, false, true, false);
+                }
               }
             }
           }
@@ -2262,6 +2268,9 @@
       function firePlayerSonar(chargeRatio) {
         if (gameState !== 'PLAYING') return;
         pulsesUsed++;
+        if (phase === 1) {
+          pulsesBeforeHack++;
+        }
 
         if (tutorialStep === 1) {
           tutorialStep = 2;
@@ -2274,7 +2283,7 @@
 
         var isWhisper = chargeRatio < 0.22;
         var radius = isWhisper ? 165 : 200 + chargeRatio * 290;
-        var noise = ghostTimer > 0 ? 0 : (isWhisper ? 130 : 235 + chargeRatio * 340);
+        var noise = ghostTimer > 0 ? 0 : (isWhisper ? 155 : 260 + chargeRatio * 340);
         var col = chargeRatio > 0.68 ? '#f43f5e' : getSonarColor();
 
         sfx.sonar(chargeRatio);
@@ -2295,7 +2304,6 @@
 
         missionCharges[type]--;
         if (type === 'decoy') {
-          // Consume free mission decoys first so purchased decoys in invDecoy are never wasted
           if (baseDecoysLeft > 0) {
             baseDecoysLeft--;
           } else if (saveData.invDecoy > 0) {
@@ -2326,6 +2334,8 @@
             if (Math.hypot(g.x - player.x, g.y - player.y) < 340) {
               g.stunTimer = 2.5;
               g.state = 'PATROL';
+              g.chestAlert = false;
+              g.chaseTimer = 0;
             }
           });
           showToast(t('tFlashUsed'));
@@ -2337,6 +2347,8 @@
             if (Math.hypot(g.x - player.x, g.y - player.y) <= 420) {
               g.stunTimer = 4.8;
               g.state = 'PATROL';
+              g.chestAlert = false;
+              g.chaseTimer = 0;
               g.revealedAlpha = 1.0;
               stunned++;
             }
@@ -2426,6 +2438,7 @@
 
         if (gameState !== 'PLAYING') return;
 
+        if (shakeOffToastCooldown > 0) shakeOffToastCooldown = Math.max(0, shakeOffToastCooldown - dt);
         if (flashRevealTimer > 0) flashRevealTimer = Math.max(0, flashRevealTimer - dt);
         if (ghostTimer > 0) {
           ghostTimer = Math.max(0, ghostTimer - dt);
@@ -2490,7 +2503,7 @@
           }
         }
 
-        // Phase 1: Chest Cracking
+        // Phase 1: Chest Cracking with All-Guard Convergence & Gradual De-escalation on Detach
         if (phase === 1) {
           beaconTimer -= dt;
           if (beaconTimer <= 0) {
@@ -2502,23 +2515,26 @@
             });
           }
 
+          var activelyHackingChest = null;
           for (var ci = 0; ci < level.chests.length; ci++) {
             var c = level.chests[ci];
             if (c.hacked) continue;
             if (Math.hypot(player.x - c.x, player.y - c.y) < 44) {
+              activelyHackingChest = c;
               c.progress += dt;
               hackTickTimer -= dt;
               if (hackTickTimer <= 0) {
                 hackTickTimer = 0.6;
                 sfx.hackTick(c.progress / 3.0);
                 var silent = ghostTimer > 0;
+                // Visual pulse around chest (alerting is handled directly below so all guards converge)
                 emitSonar(
                   c.x,
                   c.y,
                   silent ? 140 : 270,
                   silent ? '#c084fc' : '#fbbf24',
-                  silent ? 0 : 480,
-                  !silent,
+                  0,
+                  false,
                   false,
                   false
                 );
@@ -2531,8 +2547,42 @@
             }
           }
 
+          var isNowHacking = !!(activelyHackingChest && !activelyHackingChest.hacked);
+
+          if (isNowHacking && ghostTimer <= 0) {
+            // All active guards activate and converge toward the chest being cracked
+            if (!wasActivelyHacking) {
+              sfx.chase();
+            }
+            for (var hi = 0; hi < guards.length; hi++) {
+              var hg = guards[hi];
+              if (hg.stunTimer > 0) continue;
+              hg.chestAlert = true;
+              hg.state = 'CHASE';
+              hg.targetX = activelyHackingChest.x;
+              hg.targetY = activelyHackingChest.y;
+              hg.chaseTimer = 12.0;
+              if (!wasActivelyHacking) hg.pathTimer = 0;
+            }
+          } else if (wasActivelyHacking && !isNowHacking && !level.chests.every(function (c) { return c.hacked; })) {
+            // Player detached before finishing: guards gradually de-escalate, linger briefly nearby, then peel off
+            for (var di = 0; di < guards.length; di++) {
+              var dg = guards[di];
+              if (dg.stunTimer > 0 || !dg.chestAlert) continue;
+              dg.chestAlert = false;
+              dg.chaseTimer = 0;
+              dg.state = 'INVESTIGATE';
+              // Staggered timer (2.2s to 6.1s) so guards gradually lose alert one by one
+              dg.investigateTimer = 2.2 + (di % 4) * 1.3;
+              dg.pathTimer = 0;
+            }
+          }
+
+          wasActivelyHacking = isNowHacking;
+
           if (level.chests.every(function (c) { return c.hacked; })) {
             phase = 2;
+            wasActivelyHacking = false;
             if (tutorialStep > 0) {
               tutorialStep = 3;
               updateTutorialBanner();
@@ -2541,6 +2591,7 @@
             if (ghostTimer <= 0) {
               guards.forEach(function (g) {
                 if (g.stunTimer <= 0) {
+                  g.chestAlert = false;
                   g.state = 'INVESTIGATE';
                   g.targetX = player.x;
                   g.targetY = player.y;
@@ -2601,7 +2652,7 @@
           }
         }
 
-        // Guards AI with Fluid Grid Pathfinding & Frictionless Sliding
+        // Guards AI with Fluid Grid Pathfinding, Phase 1 Escape & Frictionless Sliding
         for (var idx = 0; idx < guards.length; idx++) {
           var g = guards[idx];
           if (g.echoCooldown > 0) g.echoCooldown = Math.max(0, g.echoCooldown - dt);
@@ -2635,11 +2686,12 @@
               if (angleDiff(angToP, g.facingAngle) <= coneHalf) {
                 var ray = castRay(g.x, g.y, Math.cos(angToP), Math.sin(angToP), distP);
                 if (!ray.hit) {
-                  if (phase === 1) alertedBeforeHack = true;
                   if (g.state !== 'CHASE') sfx.chase();
                   g.state = 'CHASE';
+                  g.chestAlert = false;
                   g.targetX = player.x;
                   g.targetY = player.y;
+                  g.chaseTimer = 12.0;
                   g.investigateTimer = 4.5;
                 }
               }
@@ -2656,6 +2708,8 @@
 
           if (g.state === 'CHASE' && ghostTimer > 0) {
             g.state = 'PATROL';
+            g.chestAlert = false;
+            g.chaseTimer = 0;
           }
 
           var goalX = g.x;
@@ -2670,20 +2724,62 @@
               g.wpIndex = (g.wpIndex + 1) % g.waypoints.length;
               g.pathTimer = 0;
             }
-          } else {
-            if (g.state === 'CHASE' && ghostTimer <= 0 && distP < 260) {
-              g.targetX = player.x;
-              g.targetY = player.y;
+          } else if (g.state === 'CHASE') {
+            if (phase === 1 && !g.chestAlert) {
+              // Phase 1 chase: guard actively pursues, but player can shake it off by distance (>360px) or evading for 11-14s
+              g.chaseTimer -= dt;
+              if (ghostTimer <= 0 && distP <= 360) {
+                g.targetX = player.x;
+                g.targetY = player.y;
+              }
+              if (g.chaseTimer <= 0 || distP > 360) {
+                g.state = 'PATROL';
+                g.chaseTimer = 0;
+                g.pathTimer = 0;
+                if (shakeOffToastCooldown <= 0) {
+                  shakeOffToastCooldown = 3.0;
+                  showToast(t('tGuardLost'));
+                }
+                var wpBack = g.waypoints[g.wpIndex];
+                goalX = wpBack.x;
+                goalY = wpBack.y;
+              } else {
+                goalX = g.targetX;
+                goalY = g.targetY;
+                spd *= (g.type === 'ECHO_HUNTER' ? 1.56 : 1.42);
+              }
+            } else {
+              // Chest convergence or Phase 2 pursuit
+              if (phase === 2 && ghostTimer <= 0 && distP < 260) {
+                g.targetX = player.x;
+                g.targetY = player.y;
+              }
+              goalX = g.targetX;
+              goalY = g.targetY;
+              spd *= (g.type === 'ECHO_HUNTER' ? 1.58 : 1.44);
+              if (phase === 2 && Math.hypot(goalX - g.x, goalY - g.y) < 16) {
+                g.investigateTimer -= dt;
+                if (g.investigateTimer <= 0) {
+                  g.state = 'PATROL';
+                  g.pathTimer = 0;
+                }
+              }
             }
+          } else {
+            // INVESTIGATE (?): moves toward sound/chest, timer ticks gradually en route and faster once nearby
             goalX = g.targetX;
             goalY = g.targetY;
-            spd *= g.state === 'CHASE' ? (g.type === 'ECHO_HUNTER' ? 1.6 : 1.46) : 1.25;
-            if (Math.hypot(goalX - g.x, goalY - g.y) < 16) {
+            spd *= 1.22;
+            var distGoal = Math.hypot(goalX - g.x, goalY - g.y);
+            if (distGoal < 24) {
               g.investigateTimer -= dt;
-              if (g.investigateTimer <= 0) {
-                g.state = 'PATROL';
-                g.pathTimer = 0;
-              }
+            } else {
+              g.investigateTimer -= dt * 0.55;
+            }
+            if (g.investigateTimer <= 0) {
+              g.state = 'PATROL';
+              g.chestAlert = false;
+              g.pathTimer = 0;
             }
           }
 
@@ -2708,13 +2804,11 @@
             var stepX = Math.cos(ang) * spd * dt;
             var stepY = Math.sin(ang) * spd * dt;
 
-            // Independent X and Y axis sliding prevents wall-corner snagging
             g.x += stepX;
             resolveWalls(g, g.collisionRadius);
             g.y += stepY;
             resolveWalls(g, g.collisionRadius);
 
-            // Auto-unstuck safety check
             g.stuckTimer += dt;
             if (g.stuckTimer >= 0.45) {
               var movedDist = Math.hypot(g.x - g.lastCheckX, g.y - g.lastCheckY);
@@ -2726,6 +2820,7 @@
                   g.wpIndex = (g.wpIndex + 1) % g.waypoints.length;
                 } else {
                   g.state = 'PATROL';
+                  g.chestAlert = false;
                 }
                 g.pathTimer = 0;
               }
@@ -3296,6 +3391,7 @@
         gameState = 'GAMEOVER';
         isChargingSonar = false;
         joystick.active = false;
+        wasActivelyHacking = false;
         document.getElementById('sonarFillBar').style.height = '0%';
         document.getElementById('tutorialBanner').classList.add('hidden');
         sfx.capture();
@@ -3316,6 +3412,7 @@
         gameState = 'VICTORY';
         isChargingSonar = false;
         joystick.active = false;
+        wasActivelyHacking = false;
         document.getElementById('sonarFillBar').style.height = '0%';
         document.getElementById('tutorialBanner').classList.add('hidden');
         sfx.victory();
@@ -3352,7 +3449,7 @@
         }
 
         var star2 = pulsesUsed <= 16;
-        var star3 = !alertedBeforeHack;
+        var star3 = (pulsesBeforeHack === 0);
         var starsEarned = 1 + (star2 ? 1 : 0) + (star3 ? 1 : 0);
         saveData.stars[level.levelNum] = Math.max(saveData.stars[level.levelNum] || 0, starsEarned);
         saveProgress();
@@ -3707,7 +3804,6 @@
         showToast(muted ? t('tAudioOff') : t('tAudioOn'));
       });
 
-      // Store Purchases connected to Google Play Billing
       document.getElementById('btnBuyProPass').addEventListener('click', function () {
         if (saveData.isPro) return;
         triggerPurchase('sonar_vip_399', function () {
@@ -3776,7 +3872,6 @@
         openStore();
       });
 
-      // Rewarded Ad Rescue (Real AdMob on Android, smooth fallback on Web)
       document.getElementById('btnAdRescue').addEventListener('click', function (e) {
         var btn = e.currentTarget;
         btn.disabled = true;
@@ -3790,6 +3885,8 @@
           guards.forEach(function (g) {
             g.stunTimer = 4.0;
             g.state = 'PATROL';
+            g.chestAlert = false;
+            g.chaseTimer = 0;
             g.revealedAlpha = 1.0;
           });
           ghostTimer = 2.5;
@@ -3829,13 +3926,11 @@
         });
       });
 
-      // Tactical Gadget buttons
       document.getElementById('btnGadgetDecoy').addEventListener('click', function () { sfx.unlock(); useGadget('decoy'); });
       document.getElementById('btnGadgetFlash').addEventListener('click', function () { sfx.unlock(); useGadget('flash'); });
       document.getElementById('btnGadgetEmp').addEventListener('click', function () { sfx.unlock(); useGadget('emp'); });
       document.getElementById('btnGadgetGhost').addEventListener('click', function () { sfx.unlock(); useGadget('ghost'); });
 
-      // Sonar Pulse button
       var btnSonar = document.getElementById('btnSonarPulse');
       btnSonar.addEventListener('pointerdown', function (e) {
         e.preventDefault();
@@ -3862,7 +3957,6 @@
       btnSonar.addEventListener('pointercancel', releaseSonar);
       btnSonar.addEventListener('pointerleave', releaseSonar);
 
-      // Keyboard controls
       window.addEventListener('keydown', function (e) {
         keys[e.code] = true;
         if (gameState !== 'PLAYING') return;
@@ -3889,7 +3983,6 @@
         }
       });
 
-      // Canvas Touch Joystick & Tap-to-skip Briefing
       if (canvas) {
         canvas.addEventListener('touchstart', function (e) {
           if (gameState === 'BRIEFING') {
@@ -4004,7 +4097,6 @@
         try {
           await AdMob.initialize({ initializeForTesting: false });
 
-          // Rewarded Video Listeners
           AdMob.addListener('onRewardedVideoAdReward', () => {
             if (typeof window.concediPremioSpot === 'function') {
               const cb = window.concediPremioSpot;
@@ -4019,7 +4111,6 @@
             }).catch(() => {});
           });
 
-          // Interstitial Listeners
           AdMob.addListener('onInterstitialAdDismissed', () => {
             admobInterstitialPronto = false;
             if (typeof callbackDopoInterstitial === 'function') {
@@ -4106,7 +4197,6 @@
           return;
         }
       }
-      // Fallback automatico solo in anteprima web (non su Android Play Store)
       if (!window.Capacitor && typeof callbackSblocco === 'function') {
         callbackSblocco(productId);
       }
