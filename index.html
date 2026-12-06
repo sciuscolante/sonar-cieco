@@ -2691,7 +2691,7 @@
               guards = level.guards.map(function (g, idx) {
           var wp1 = g.waypoints[1 % g.waypoints.length];
           var isAlwaysLit = (g.type === 'SPOTLIGHT' || g.type === 'OMEGA_COLOSSUS' || g.type === 'OMEGA_BOSS');
-          var gRad = g.type === 'OMEGA_BOSS' ? 17 : ((g.type === 'OMEGA_COLOSSUS' || g.type === 'VAULT_WARDEN') ? 15 : 13);
+          var gRad = g.type === 'OMEGA_BOSS' ? 24 : ((g.type === 'OMEGA_COLOSSUS' || g.type === 'VAULT_WARDEN') ? 15 : 13);
           return {
             id: idx,
             type: g.type,
@@ -3501,8 +3501,9 @@
 
           // Spotlight vision cones (Spotlight Drone, Omega Colossus, Double-Beam Final Boss)
           if (alwaysLitType && ghostTimer <= 0) {
-            var coneDist = g.type === 'SPOTLIGHT' ? 200 : 175;
-            var coneHalf = g.type === 'OMEGA_BOSS' ? 0.22 : (g.type === 'OMEGA_COLOSSUS' ? 0.28 : 0.35);
+                        var coneDist = g.type === 'OMEGA_BOSS' ? 260 : (g.type === 'SPOTLIGHT' ? 200 : 175);
+            var coneHalf = g.type === 'OMEGA_BOSS' ? 0.34 : (g.type === 'OMEGA_COLOSSUS' ? 0.28 : 0.35);
+
             if (distP < coneDist) {
               var angToP = Math.atan2(player.y - g.y, player.x - g.x);
               var inBeam = angleDiff(angToP, g.facingAngle) <= coneHalf;
@@ -3531,9 +3532,9 @@
               g.revealedAlpha = 1.0;
               if (g.radarCharge >= 1.35) {
                 g.radarCharge = 0;
-                g.radarCooldown = g.type === 'OMEGA_BOSS' ? 5.2 : (g.type === 'OMEGA_COLOSSUS' ? 6.2 : 5.4);
+                g.radarCooldown = g.type === 'OMEGA_BOSS' ? 3.2 : (g.type === 'OMEGA_COLOSSUS' ? 6.2 : 5.4);
                 sfx.echoScream();
-                emitSonar(g.x, g.y, g.type === 'OMEGA_BOSS' ? 255 : 225, '#f43f5e', 0, false, true, false, g.id);
+                emitSonar(g.x, g.y, g.type === 'OMEGA_BOSS' ? 360 : 225, '#f43f5e', 0, false, true, false, g.id);
               }
             } else {
               g.radarCooldown -= dt;
@@ -3549,13 +3550,13 @@
             if (g.dashTimer > 0) {
               g.dashTimer -= dt;
               if (g.dashTimer <= 0) {
-                g.dashRecovery = 1.75;
+                g.dashRecovery = 0.9;
               }
             } else if (g.dashRecovery > 0) {
               g.dashRecovery = Math.max(0, g.dashRecovery - dt);
             } else if (g.state === 'CHASE' && g.dashCooldown <= 0 && distP < 340 && g.radarCharge <= 0) {
-              g.dashTimer = 1.25;
-              g.dashCooldown = 5.4;
+              g.dashTimer = 1.8;
+              g.dashCooldown = 3.2;
               sfx.chase();
             }
           }
@@ -3656,8 +3657,7 @@
           if (g.dashTimer > 0) spd *= 1.34;
           if (g.dashRecovery > 0) spd *= 0.48;
           if (g.radarCharge > 0) spd *= 0.62;
-          spd = Math.min(176, spd);
-
+          spd = Math.min(g.type === 'OMEGA_BOSS' ? (g.dashTimer > 0 ? 196 : 182) :176, spd);
           g.pathTimer -= dt;
           if (g.pathTimer <= 0 || Math.hypot(g.navX - g.x, g.navY - g.y) < 10) {
             g.pathTimer = 0.22;
@@ -3821,10 +3821,10 @@
             if (g.type === 'SPOTLIGHT') {
               drawSpotlightCone(g, g.facingAngle, 200, 0.35, '56, 189, 248');
             } else if (g.type === 'OMEGA_COLOSSUS') {
-              drawSpotlightCone(g, g.facingAngle, 175, 0.28, '251, 146, 60');
+              drawSpotlightCone(g, g.facingAngle, 260, 0.28, '251, 146, 60');
             } else if (g.type === 'OMEGA_BOSS') {
-              drawSpotlightCone(g, g.facingAngle, 175, 0.22, '244, 63, 94');
-              drawSpotlightCone(g, g.facingAngle + Math.PI, 175, 0.22, '244, 63, 94');
+              drawSpotlightCone(g, g.facingAngle, 260, 0.34, '244, 63, 94');
+              drawSpotlightCone(g, g.facingAngle + Math.PI, 175, 0.34, '244, 63, 94');
             }
           }
 
