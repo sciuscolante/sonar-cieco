@@ -2688,15 +2688,17 @@
         document.getElementById('tutorialBanner').classList.add('hidden');
 
         
-      }guards = level.guards.map(function (g, idx) {
+              guards = level.guards.map(function (g, idx) {
           var wp1 = g.waypoints[1 % g.waypoints.length];
+          var isAlwaysLit = (g.type === 'SPOTLIGHT' || g.type === 'OMEGA_COLOSSUS' || g.type === 'OMEGA_BOSS');
+          var gRad = g.type === 'OMEGA_BOSS' ? 17 : ((g.type === 'OMEGA_COLOSSUS' || g.type === 'VAULT_WARDEN') ? 15 : 13);
           return {
             id: idx,
             type: g.type,
             x: g.waypoints[0].x,
             y: g.waypoints[0].y,
-            radius: 13,
-            collisionRadius: 9.5,
+            radius: gRad,
+            collisionRadius: g.type === 'OMEGA_BOSS' ? 12 : 9.5,
             waypoints: g.waypoints,
             wpIndex: 1 % g.waypoints.length,
             baseSpeed: g.speed,
@@ -2716,8 +2718,15 @@
             chestAlert: false,
             stunTimer: 0,
             echoCooldown: 0,
-            revealedAlpha: g.type === 'SPOTLIGHT' ? 0.9 : 0,
-            blinkPeriod: 3.2 + ((idx * 0.53 + lvlNum * 0.29) % 1.6),
+            echoLockTimer: 0,
+            glassSprintTimer: 0,
+            radarCharge: 0,
+            radarCooldown: 3.0 + (idx % 3) * 1.4,
+            dashTimer: 0,
+            dashCooldown: 4.0,
+            dashRecovery: 0,
+            revealedAlpha: isAlwaysLit ? 0.9 : 0,
+            blinkPeriod: g.type === 'SILENT_WRAITH' ? (6.8 + ((idx * 0.7) % 1.8)) : (3.2 + ((idx * 0.53 + lvlNum * 0.29) % 1.6)),
             blinkTimer: 1.0 + ((idx * 1.15) % 2.3),
             blinkAlpha: 0
           };
@@ -2730,7 +2739,9 @@
           counts[label] = (counts[label] || 0) + 1;
         });
         var breakdown = Object.keys(counts).map(function (k) { return counts[k] + ' ' + k; }).join(' • ');
-        document.getElementById('briefingThreatText').textContent = t('briefingThreats', { n: guards.length, list: breakdown });
+        document.getElementById('briefingThreatText').textContent = level.isBossLevel
+          ? t('briefingThreatBoss')
+          : t('briefingThreats', { n: guards.length, list: breakdown });
 
         if (withBriefing) {
           gameState = 'BRIEFING';
@@ -2744,8 +2755,12 @@
         } else {
           enterPlayingPhase();
         }
-                updateHud();
-        maybeShowChapterIntro();
+        updateHud();
+        if (withBriefing) {
+          maybeShowChapterIntro();
+        }
+      }
+
 
       var shownChapterIntros = {};
       var resumeStateAfterIntro = 'BRIEFING';
