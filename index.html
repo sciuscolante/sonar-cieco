@@ -729,7 +729,9 @@
       <div id="finaleRewardsBox" class="bg-emerald-950/50 border border-emerald-400/40 rounded-2xl p-3 mb-4 text-left text-xs text-emerald-200 space-y-1">
         <div class="font-mono-tech font-extrabold text-emerald-300 text-[10px] uppercase">PREMI SBLOCCATI</div>
         <div>👑 Corona <b>Campione</b> in Classifica Mondiale</div>
-        <div>✨ Skin Sonar esclusiva <b>Luce Omega</b> (nel Negozio)</div>
+        <div>∞ Modalità <b>Colpo Infinito</b> sbloccata gratis!</div>
+        <div>✨ Skin Sonar esclusiva <b>Luce Omega</b> (già equipaggiata!)</div>
+
         <div id="finaleBonusGadgetsLine">🎁 Bonus una tantum: <b>+3 Esca, +3 Flash, +3 EMP, +3 Fantasma</b></div>
       </div>
 
@@ -4584,6 +4586,7 @@
           var firstClear = !saveData.bossDefeated;
           if (firstClear) {
             saveData.bossDefeated = true;
+            saveData.selectedSkin = 'omega';
             saveData.invDecoy += 3;
             saveData.invFlash += 3;
             saveData.invEmp += 3;
@@ -4904,7 +4907,8 @@
 
       document.getElementById('btnStartEndless').addEventListener('click', function () {
         sfx.unlock();
-        if (!saveData.isPro) {
+         if (!saveData.isPro && !saveData.bossDefeated) {
+
           showToast(t('tEndlessNeedPro'));
           showOverlay('levelsOverlay', false);
           openStore();
@@ -5058,22 +5062,18 @@
           }
         });
       });
-            document.getElementById('btnFinaleLeaderboard').addEventListener('click', function () {
+                  document.getElementById('btnFinaleLeaderboard').addEventListener('click', function () {
         sfx.unlock();
+        showOverlay('finaleOverlay', false);
         openLeaderboard();
       });
 
       document.getElementById('btnFinaleEndless').addEventListener('click', function () {
         sfx.unlock();
-        if (!saveData.isPro) {
-          showToast(t('tEndlessNeedPro'));
-          showOverlay('finaleOverlay', false);
-          openStore();
-          return;
-        }
         hideAllOverlays();
         startMission(1, true, 1, true);
       });
+
 
       document.getElementById('btnFinaleMenu').addEventListener('click', function () {
         sfx.unlock();
