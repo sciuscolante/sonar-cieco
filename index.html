@@ -3375,18 +3375,21 @@
               updateTutorialBanner();
             }
             emitSonar(level.exitPos.x, level.exitPos.y, 260, '#10b981', 0, false, false, false);
-            if (ghostTimer <= 0) {
+                        if (ghostTimer <= 0) {
+              sfx.chase();
               guards.forEach(function (g) {
                 if (g.stunTimer <= 0) {
                   g.chestAlert = false;
-                  g.state = 'INVESTIGATE';
+                  g.state = 'CHASE';
                   g.targetX = player.x;
                   g.targetY = player.y;
-                  g.investigateTimer = 5.5;
+                  g.investigateTimer = 10.0;
                   g.pathTimer = 0;
+                  g.revealedAlpha = 1.0;
                 }
               });
             }
+
           }
           updateHud();
         } else if (phase === 2) {
@@ -3613,7 +3616,8 @@
                 spd *= (g.type === 'ECHO_HUNTER' || g.type === 'FAST_SENTINEL' ? 1.46 : 1.36);
               }
             } else {
-              if (phase === 2 && ghostTimer <= 0 && (distP < 260 || g.rescueChaseLock > 0 || g.echoLockTimer > 0)) {
+               if (phase === 2 && ghostTimer <= 0) {
+
                 g.targetX = player.x;
                 g.targetY = player.y;
               }
