@@ -2203,7 +2203,8 @@
           }
         }
 
-        var baseGuardCount = Math.min(6, Math.max(1, Math.round((1 + Math.floor(subIdx / 3) + Math.floor(chapterId / 3)) * (subIdx === 1 ? 0.75 : 1))));
+                var isBossLevel = !isEndless && levelNum === 100;
+        var baseGuardCount = isBossLevel ? 1 : Math.min(6, Math.max(1, Math.round((1 + Math.floor(subIdx / 3) + Math.floor(chapterId / 3)) * (subIdx === 1 ? 0.75 : 1))));
         var baseGuardPool = walkable.filter(function (c) {
           return distStart[c.y][c.x] >= 5 &&
             distExit[c.y][c.x] >= 4 &&
@@ -2213,6 +2214,7 @@
         var guardCandidates = safeGuardCandidates.length > 0 ? safeGuardCandidates : baseGuardPool;
 
         var guardsList = [];
+        var wpSteps = isBossLevel ? 10 : 6;
         for (var g = 0; g < baseGuardCount; g++) {
           if (guardCandidates.length === 0) break;
           var pick = Math.floor(((g + 0.5) / baseGuardCount) * guardCandidates.length);
@@ -2220,7 +2222,7 @@
 
           var wpCells = [origin];
           var curr = origin;
-          for (var s = 0; s < 6; s++) {
+          for (var s = 0; s < wpSteps; s++) {
             var adj = [[0, -1], [1, 0], [0, 1], [-1, 0]]
               .map(function (d) { return { x: curr.x + d[0], y: curr.y + d[1] }; })
               .filter(function (n) {
@@ -2247,24 +2249,45 @@
           }
 
           var gType = 'SENTINEL';
-          if (chapterId === 2) gType = g % 2 === 0 ? 'SPOTLIGHT' : 'SENTINEL';
-          else if (chapterId === 3) gType = g % 2 === 0 ? 'ECHO_HUNTER' : 'SENTINEL';
-          else if (chapterId === 5) gType = 'FAST_SENTINEL';
-          else if (chapterId === 7) gType = g % 2 === 0 ? 'SPOTLIGHT' : 'SENTINEL';
-          else if (chapterId === 8) gType = g % 2 === 0 ? 'ECHO_HUNTER' : 'SPOTLIGHT';
-          else if (chapterId === 9) gType = g % 2 === 0 ? 'ECHO_HUNTER' : 'FAST_SENTINEL';
-          else if (chapterId === 10) gType = ['ECHO_HUNTER', 'SPOTLIGHT', 'FAST_SENTINEL'][g % 3];
+          if (isBossLevel) {
+            gType = 'OMEGA_BOSS';
+          } else if (chapterId === 2) {
+            gType = g % 2 === 0 ? 'SPOTLIGHT' : 'SENTINEL';
+          } else if (chapterId === 3) {
+            gType = g % 2 === 0 ? 'ECHO_HUNTER' : 'SENTINEL';
+          } else if (chapterId === 4) {
+            gType = g % 2 === 0 ? 'GLASS_HOUND' : (g % 3 === 1 ? 'SPOTLIGHT' : 'SENTINEL');
+          } else if (chapterId === 5) {
+            gType = g % 2 === 0 ? 'SILENT_WRAITH' : (g % 3 === 1 ? 'ECHO_HUNTER' : 'SENTINEL');
+          } else if (chapterId === 6) {
+            gType = g % 2 === 0 ? 'VAULT_WARDEN' : (g % 3 === 1 ? 'SPOTLIGHT' : 'GLASS_HOUND');
+          } else if (chapterId === 7) {
+            gType = g % 2 === 0 ? 'FAST_SENTINEL' : (g % 3 === 1 ? 'SPOTLIGHT' : 'SENTINEL');
+          } else if (chapterId === 8) {
+            gType = g % 2 === 0 ? 'JAMMER' : (g % 3 === 1 ? 'SPOTLIGHT' : 'SILENT_WRAITH');
+          } else if (chapterId === 9) {
+            gType = g % 2 === 0 ? 'RADAR_SENTINEL' : (g % 3 === 1 ? 'ECHO_HUNTER' : 'FAST_SENTINEL');
+          } else if (chapterId === 10) {
+            gType = ['OMEGA_COLOSSUS', 'ECHO_HUNTER', 'JAMMER', 'RADAR_SENTINEL', 'SPOTLIGHT'][g % 5];
+          }
 
-          var speedBase = (gType === 'FAST_SENTINEL' ? 96 : 74) * waveFactor;
+          var speedBase = (gType === 'FAST_SENTINEL' ? 94 : (gType === 'OMEGA_BOSS' ? 86 : 74)) * (isBossLevel ? 1.0 : waveFactor);
+          var finalSpeed = speedBase;
+          if (gType === 'SPOTLIGHT') finalSpeed = speedBase * 0.76;
+          else if (gType === 'VAULT_WARDEN') finalSpeed = speedBase * 0.92;
+          else if (gType === 'OMEGA_COLOSSUS') finalSpeed = speedBase * 0.85;
+          else if (gType === 'JAMMER' || gType === 'RADAR_SENTINEL') finalSpeed = speedBase * 0.88;
+
           guardsList.push({
             type: gType,
             waypoints: wpCells.map(toWorld),
-            speed: gType === 'SPOTLIGHT' ? speedBase * 0.74 : speedBase
+            speed: finalSpeed
           });
         }
 
         return {
           levelNum: levelNum,
+          isBossLevel: isBossLevel,
           isEndless: isEndless,
           endlessFloor: endlessFloor,
           chapterId: chapterId,
@@ -2287,6 +2310,7 @@
           guards: guardsList
         };
       }
+
 
       // Grid BFS pathfinder for fluid guard navigation around walls & corners
       function findNextGridWaypoint(sx, sy, tx, ty) {
