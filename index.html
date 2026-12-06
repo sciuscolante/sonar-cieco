@@ -186,6 +186,10 @@
       <div id="hudPhaseBadge" class="bg-slate-900/95 border border-amber-500/40 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-tech font-bold text-amber-300 shadow-lg backdrop-blur-md">
         1. INFILTRAZIONE
       </div>
+            <div id="hudTimerBadge" class="hidden bg-slate-900/95 border border-cyan-500/40 rounded-xl px-2.5 py-1.5 text-[11px] sm:text-xs font-mono-tech font-bold text-cyan-300 shadow-lg backdrop-blur-md">
+        ⏱ 0.0s
+      </div>
+
     </div>
 
     <!-- Right: Leaderboard, Store & Sound -->
@@ -590,6 +594,11 @@
           <span>3. Forziere aperto senza impulsi</span>
           <span>✓</span>
         </div>
+                <div id="vicStatTime" class="flex justify-between text-cyan-300 border-t border-slate-800 pt-1.5 mt-1.5">
+          <span>⏱ Speedrun</span>
+          <span>0.0s</span>
+        </div>
+
       </div>
 
       <button type="button" id="btnNextMission" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg active:scale-95">
@@ -1801,6 +1810,7 @@
         maxUnlockedLevel: 1,
         unlockedChapters: [1],
         stars: {},
+        bestTimes: {},
         endlessBest: 1,
         selectedSkin: 'chapter',
         invDecoy: 0,
@@ -1830,6 +1840,8 @@
         if (typeof saveData.invDecoy !== 'number') saveData.invDecoy = 0;
         if (typeof saveData.totalGames !== 'number') saveData.totalGames = 0;
         if (typeof saveData.gamesSinceAd !== 'number') saveData.gamesSinceAd = 0;
+        if (!saveData.bestTimes || typeof saveData.bestTimes !== 'object') saveData.bestTimes = {};
+
       }
 
       function saveProgress() {
@@ -1911,8 +1923,15 @@
             totalStars += s;
           }
         }
+                var speedBonus = 0;
+        if (saveData.bestTimes) {
+          Object.keys(saveData.bestTimes).forEach(function (k) {
+            if (saveData.bestTimes[k] > 0 && saveData.bestTimes[k] <= 30) speedBonus += 15;
+          });
+        }
+
         var endlessBonus = Math.max(0, (saveData.endlessBest || 1) - 1);
-        var score = (levelsCompleted * 100) + (totalStars * 25) + (endlessBonus * 50);
+        var score = (levelsCompleted * 100) + (totalStars * 25) + (endlessBonus * 50) + speedBonus;
         return {
           levels: levelsCompleted,
           stars: totalStars,
@@ -2500,6 +2519,8 @@
       var ghostTimer = 0;
       var dangerIntensity = 0;
       var heartbeatTimer = 0;
+      var levelTimer = 0;
+
 
 
       var baseDecoysLeft = 2;
@@ -2753,6 +2774,10 @@
         ghostTimer = 0;
         dangerIntensity = 0;
         heartbeatTimer = 0;
+        levelTimer = 0;
+        var tBadge = document.getElementById('hudTimerBadge');
+        if (tBadge) { tBadge.classList.add('hidden'); tBadge.textContent = '⏱ 0.0s'; }
+
 
 
         var proBonus = saveData.isPro ? 1 : 0;
@@ -2914,6 +2939,9 @@
 
       function enterPlayingPhase() {
         gameState = 'PLAYING';
+                var tBadge = document.getElementById('hudTimerBadge');
+        if (tBadge) tBadge.classList.remove('hidden');
+
         lastFrameTime = performance.now();
         showOverlay('briefingOverlay', false);
         updateHud();
@@ -3287,6 +3315,10 @@
         }
 
         if (gameState !== 'PLAYING') return;
+        levelTimer += dt;
+        var tBadge = document.getElementById('hudTimerBadge');
+        if (tBadge) tBadge.textContent = '⏱ ' + levelTimer.toFixed(1) + 's';
+
 
         if (shakeOffToastCooldown > 0) shakeOffToastCooldown = Math.max(0, shakeOffToastCooldown - dt);
         if (flashRevealTimer > 0) flashRevealTimer = Math.max(0, flashRevealTimer - dt);
@@ -4622,6 +4654,11 @@
         var star3 = (pulsesBeforeHack === 0);
         var starsEarned = 1 + (star2 ? 1 : 0) + (star3 ? 1 : 0);
         saveData.stars[level.levelNum] = Math.max(saveData.stars[level.levelNum] || 0, starsEarned);
+        var runTime = Math.round(levelTimer * 10) / 10;
+        var prevBest = saveData.bestTimes[level.levelNum];
+        var isNewRec = !prevBest || runTime < prevBest;
+        if (isNewRec) saveData.bestTimes[level.levelNum] = runTime;
+
         saveProgress();
         syncScoreToFirebase();
 
@@ -4638,6 +4675,13 @@
         var c3 = document.getElementById('vicStatStealth');
         c3.className = 'flex justify-between ' + (star3 ? 'text-emerald-400' : 'text-slate-400');
         c3.innerHTML = '<span>' + t('vicStealth') + '</span><span>' + (star3 ? '✓' : '✗') + '</span>';
+                var cTime = document.getElementById('vicStatTime');
+        if (cTime) {
+          var recTag = isNewRec ? ' 🔥 RECORD!' : (' (Rec: ' + saveData.bestTimes[level.levelNum].toFixed(1) + 's)');
+          var bonusTag = runTime <= 30 ? ' +15 PT' : '';
+          cTime.innerHTML = '<span>⏱ Speedrun</span><span>' + runTime.toFixed(1) + 's' + recTag + bonusTag + '</span>';
+        }
+
 
                 if (level.levelNum === 100) {
           var firstClear = !saveData.bossDefeated;
