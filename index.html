@@ -4228,34 +4228,7 @@
           }
         }
 
-        for (var sgi = 0; sgi < guards.length; sgi++) {
-          var sg = guards[sgi];
-          if (sg.type === 'SPOTLIGHT' && sg.stunTimer <= 0) {
-            var coneDist = 200;
-            var coneHalf = 0.35;
-            var rays = 20;
-            var poly = [{ x: sg.x, y: sg.y }];
-            for (var r = 0; r <= rays; r++) {
-              var ang = sg.facingAngle - coneHalf + (r / rays) * (coneHalf * 2);
-              var hit = castRay(sg.x, sg.y, Math.cos(ang), Math.sin(ang), coneDist);
-              poly.push({ x: hit.x, y: hit.y });
-              if (hit.hit && Math.random() < 0.24) {
-                litMarks.push({ x: hit.x, y: hit.y, color: '#a5f3fc', alpha: 0.72, delay: 0 });
-              }
-            }
-            ctx.save();
-            var cGrad = ctx.createRadialGradient(sg.x, sg.y, 6, sg.x, sg.y, coneDist);
-            cGrad.addColorStop(0, sg.state === 'CHASE' ? 'rgba(244, 63, 94, 0.38)' : 'rgba(165, 243, 252, 0.25)');
-            cGrad.addColorStop(1, 'rgba(165, 243, 252, 0)');
-            ctx.fillStyle = cGrad;
-            ctx.beginPath();
-            ctx.moveTo(poly[0].x, poly[0].y);
-            for (var k = 1; k < poly.length; k++) ctx.lineTo(poly[k].x, poly[k].y);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-          }
-        }
+
 
         var auraGrad = ctx.createRadialGradient(player.x, player.y, 2, player.x, player.y, 44);
         auraGrad.addColorStop(0, ghostTimer > 0 ? 'rgba(192, 132, 252, 0.24)' : 'rgba(0, 243, 255, 0.13)');
