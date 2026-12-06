@@ -1746,9 +1746,23 @@
             self.playTone(f, 'triangle', 0.32, 0.13, f * 1.02, i * 0.08);
           });
         }
+                heartbeat(intensity) {
+          var vol = 0.08 + intensity * 0.14;
+          this.playTone(62, 'sine', 0.11, vol, 40, 0);
+          this.playTone(54, 'sine', 0.14, vol * 0.85, 34, 0.14);
+        }
+
       }
 
       var sfx = new SoundFX();
+            function vibrate(pattern) {
+        try {
+          if (navigator && typeof navigator.vibrate === 'function') {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+      }
+
 
       // -------------------------------------------------------
       // 4. CHAPTERS, SKINS & PERSISTENT STORAGE
@@ -2484,6 +2498,9 @@
       var beaconTimer = 0;
       var flashRevealTimer = 0;
       var ghostTimer = 0;
+      var dangerIntensity = 0;
+      var heartbeatTimer = 0;
+
 
       var baseDecoysLeft = 2;
       var missionCharges = { decoy: 2, flash: 0, emp: 0, ghost: 0 };
@@ -2734,6 +2751,9 @@
         beaconTimer = 0.5;
         flashRevealTimer = 0;
         ghostTimer = 0;
+        dangerIntensity = 0;
+        heartbeatTimer = 0;
+
 
         var proBonus = saveData.isPro ? 1 : 0;
         baseDecoysLeft = 2 + proBonus;
@@ -3097,6 +3117,8 @@
         var col = chargeRatio > 0.68 ? '#f43f5e' : getSonarColor();
 
         sfx.sonar(chargeRatio);
+        vibrate(chargeRatio > 0.5 ? 35 : 14);
+
         emitSonar(player.x, player.y, radius, col, noise, true, false, false);
       }
 
@@ -3786,6 +3808,27 @@
             onCapture(t(capMap[g.type] || 'capGuard'));
             return;
           }
+        }
+        var closestChaseDist = 9999;
+        for (var dIdx = 0; dIdx < guards.length; dIdx++) {
+          var dg = guards[dIdx];
+          if (dg.stunTimer <= 0 && dg.state === 'CHASE') {
+            var dToP = Math.hypot(player.x - dg.x, player.y - dg.y);
+            if (dToP < closestChaseDist) closestChaseDist = dToP;
+          }
+        }
+        var targetDanger = (ghostTimer <= 0 && closestChaseDist < 240)
+          ? Math.min(1, Math.max(0.22, 1 - (closestChaseDist - 40) / 200))
+          : 0;
+        dangerIntensity += (targetDanger - dangerIntensity) * Math.min(1, dt * 6);
+        if (dangerIntensity > 0.15) {
+          heartbeatTimer -= dt;
+          if (heartbeatTimer <= 0) {
+            sfx.heartbeat(dangerIntensity);
+            heartbeatTimer = Math.max(0.38, 1.05 - dangerIntensity * 0.65);
+          }
+        } else {
+          heartbeatTimer = 0;
         }
 
         updateCamera(dt);
@@ -4493,6 +4536,16 @@
           ctx.fill();
           ctx.restore();
         }
+                if (gameState === 'PLAYING' && dangerIntensity > 0.05) {
+          var pulseV = 0.72 + Math.sin(performance.now() * 0.012) * 0.28;
+          var edgeAlpha = Math.min(0.55, dangerIntensity * 0.45 * pulseV);
+          var vig = ctx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.28, vw / 2, vh / 2, Math.max(vw, vh) * 0.72);
+          vig.addColorStop(0, 'rgba(225, 29, 72, 0)');
+          vig.addColorStop(1, 'rgba(225, 29, 72, ' + edgeAlpha.toFixed(3) + ')');
+          ctx.fillStyle = vig;
+          ctx.fillRect(0, 0, vw, vh);
+        }
+
       }
 
       // -------------------------------------------------------
@@ -4507,6 +4560,8 @@
         document.getElementById('sonarFillBar').style.height = '0%';
         document.getElementById('tutorialBanner').classList.add('hidden');
         sfx.capture();
+        vibrate([80, 40, 120]);
+
 
         saveData.totalGames++;
         saveData.gamesSinceAd++;
@@ -4529,6 +4584,8 @@
         document.getElementById('sonarFillBar').style.height = '0%';
         document.getElementById('tutorialBanner').classList.add('hidden');
         sfx.victory();
+        vibrate([30, 40, 50]);
+
 
         saveData.totalGames++;
         saveData.gamesSinceAd++;
