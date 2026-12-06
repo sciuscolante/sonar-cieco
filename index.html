@@ -2687,7 +2687,8 @@
         document.getElementById('ghostBuffPill').classList.add('hidden');
         document.getElementById('tutorialBanner').classList.add('hidden');
 
-        guards = level.guards.map(function (g, idx) {
+        
+      }guards = level.guards.map(function (g, idx) {
           var wp1 = g.waypoints[1 % g.waypoints.length];
           return {
             id: idx,
@@ -2745,7 +2746,6 @@
         }
                 updateHud();
         maybeShowChapterIntro();
-      }
 
       var shownChapterIntros = {};
       var resumeStateAfterIntro = 'BRIEFING';
