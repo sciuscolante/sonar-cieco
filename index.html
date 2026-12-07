@@ -392,6 +392,10 @@
           ★ NEGOZIO & PRO
         </button>
       </div>
+            <button type="button" id="btnMainProfile" class="w-full mt-2 py-2.5 px-4 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-cyan-500/40 text-cyan-200 font-mono-tech text-xs font-extrabold active:scale-95">
+        🏅 PROFILO AGENTE & MEDAGLIE (0/8)
+      </button>
+
     </div>
   </div>
 
@@ -834,6 +838,56 @@
       </div>
     </div>
   </div>
+    <!-- ========================================================= -->
+  <!-- OVERLAY 10: AGENT PROFILE & 8 MEDALS                      -->
+  <!-- ========================================================= -->
+  <div id="profileOverlay" class="overlay-screen">
+    <div class="w-full max-w-lg max-h-[92dvh] flex flex-col bg-slate-900 border-2 border-cyan-400/60 rounded-3xl p-4 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-xl font-extrabold text-cyan-300">🏅 PROFILO AGENTE</h2>
+          <p id="profAgentName" class="text-xs font-mono-tech font-bold text-amber-300">🕵️ Agente</p>
+        </div>
+        <button type="button" id="btnCloseProfile" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+      </div>
+
+      <!-- 6 Statistiche -->
+      <div class="grid grid-cols-3 gap-2 mb-4 font-mono-tech text-center">
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
+          <div class="text-[9px] text-slate-400">PUNTEGGIO</div>
+          <div id="profScoreVal" class="text-xs sm:text-sm font-extrabold text-amber-300 mt-0.5">0 PT</div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
+          <div class="text-[9px] text-slate-400">STELLE</div>
+          <div id="profStarsVal" class="text-xs sm:text-sm font-extrabold text-amber-400 mt-0.5">0 / 300 ★</div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
+          <div class="text-[9px] text-slate-400">LIVELLI</div>
+          <div id="profLevelsVal" class="text-xs sm:text-sm font-extrabold text-cyan-300 mt-0.5">0 / 100</div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
+          <div class="text-[9px] text-slate-400">INFINITO</div>
+          <div id="profEndlessVal" class="text-xs sm:text-sm font-extrabold text-purple-300 mt-0.5">Piano 1</div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
+          <div class="text-[9px] text-slate-400">SERIE</div>
+          <div id="profStreakVal" class="text-xs sm:text-sm font-extrabold text-rose-300 mt-0.5">🔥 0g</div>
+        </div>
+        <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-2.5">
+          <div class="text-[9px] text-slate-400">GIORNALIERI</div>
+          <div id="profDailyWinsVal" class="text-xs sm:text-sm font-extrabold text-emerald-300 mt-0.5">0 vinti</div>
+        </div>
+      </div>
+
+      <!-- Griglia 8 Medaglie -->
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-[11px] font-mono-tech font-extrabold text-slate-300 uppercase">MEDAGLIE (+100 PT CIASCUNA)</span>
+        <span id="profMedalsCount" class="text-xs font-mono-tech font-extrabold text-emerald-300">0 / 8</span>
+      </div>
+      <div id="profMedalsGrid" class="grid grid-cols-2 gap-2 overflow-y-auto flex-1 pr-0.5"></div>
+    </div>
+  </div>
+
 
   <!-- ========================================================= -->
   <!-- COMPLETE GAME ENGINE & 100-LEVEL PROCEDURAL ARCHITECTURE  -->
@@ -1735,6 +1789,8 @@
         showOverlay('chapterIntroOverlay', false);
         showOverlay('finaleOverlay', false);
         showOverlay('dailyLoadoutOverlay', false);
+        showOverlay('profileOverlay', false);
+
 
 
         document.getElementById('gameOverBox').classList.add('hidden');
@@ -1905,7 +1961,9 @@
         lastDailyDate: '',
         dailyWins: 0,
         dailyBestTime: 0,
-        dailyStreak: 0
+        dailyStreak: 0,
+        medals: {}
+
 
 
 
@@ -1925,6 +1983,8 @@
         if (typeof saveData.totalGames !== 'number') saveData.totalGames = 0;
         if (typeof saveData.gamesSinceAd !== 'number') saveData.gamesSinceAd = 0;
         if (!saveData.bestTimes || typeof saveData.bestTimes !== 'object') saveData.bestTimes = {};
+                if (!saveData.medals || typeof saveData.medals !== 'object') saveData.medals = {};
+
 
       }
 
@@ -1997,6 +2057,100 @@
       // -------------------------------------------------------
       // 5. FIREBASE GLOBAL LEADERBOARD (TOP 50 + EXACT USER RANK)
       // -------------------------------------------------------
+            var MEDALS_LIST = [
+        { id: 'ombra', icon: '👻', name: 'Ombra Pura', desc: 'Vinci senza farti inseguire prima dello scasso' },
+        { id: 'lampo', icon: '⚡', name: 'Lampo', desc: 'Completa una missione in meno di 20s' },
+        { id: 'eco', icon: '📡', name: 'Eco Minimo', desc: 'Vinci usando 3 o meno impulsi sonar' },
+        { id: 'stelle50', icon: '⭐', name: 'Cacciatore di Stelle', desc: 'Raggiungi 50 stelle totali' },
+        { id: 'stelle150', icon: '💎', name: 'Maestro del Buio', desc: 'Raggiungi 150 stelle totali' },
+        { id: 'streak7', icon: '🔥', name: 'Instancabile', desc: 'Raggiungi 7 giorni di serie giornaliera' },
+        { id: 'infinito5', icon: '∞', name: 'Senza Fine', desc: 'Raggiungi il Piano 5 nel Colpo Infinito' },
+        { id: 'omega', icon: '👑', name: 'Leggenda Omega', desc: 'Sconfiggi il Boss Finale al Livello 100' }
+      ];
+
+      function getUnlockedMedalsCount() {
+        if (!saveData.medals) return 0;
+        var count = 0;
+        for (var i = 0; i < MEDALS_LIST.length; i++) {
+          if (saveData.medals[MEDALS_LIST[i].id]) count++;
+        }
+        return count;
+      }
+
+      function updateProfileButtonUI() {
+        var btn = document.getElementById('btnMainProfile');
+        if (!btn) return;
+        btn.textContent = '🏅 PROFILO AGENTE & MEDAGLIE (' + getUnlockedMedalsCount() + '/' + MEDALS_LIST.length + ')';
+      }
+
+      function checkAndUnlockMedals() {
+        if (!saveData.medals) saveData.medals = {};
+        var stats = computePlayerStats();
+        var newlyUnlocked = [];
+
+        function unlock(id) {
+          if (!saveData.medals[id]) {
+            saveData.medals[id] = true;
+            var m = MEDALS_LIST.find(function (x) { return x.id === id; });
+            if (m) newlyUnlocked.push(m.name);
+          }
+        }
+
+        if (!chasedBeforeHack) unlock('ombra');
+        if (levelTimer > 0 && levelTimer < 20) unlock('lampo');
+        if (pulsesUsed <= 3) unlock('eco');
+        if (stats.stars >= 50) unlock('stelle50');
+        if (stats.stars >= 150) unlock('stelle150');
+        if ((saveData.dailyStreak || 0) >= 7) unlock('streak7');
+        if ((saveData.endlessBest || 1) >= 5) unlock('infinito5');
+        if (saveData.bossDefeated) unlock('omega');
+
+        if (newlyUnlocked.length > 0) {
+          saveProgress();
+          syncScoreToFirebase();
+          updateProfileButtonUI();
+          showToast('🏅 Medaglia: ' + newlyUnlocked[0] + ' (+100 PT)!');
+        }
+      }
+
+      function openProfile() {
+        var stats = computePlayerStats();
+        var unlockedCount = getUnlockedMedalsCount();
+        document.getElementById('profAgentName').textContent = (saveData.bossDefeated ? '👑 ' : '🕵️ ') + getDisplayAgentName();
+        document.getElementById('profScoreVal').textContent = stats.score + ' PT';
+        document.getElementById('profStarsVal').textContent = stats.stars + ' / 300 ★';
+        document.getElementById('profLevelsVal').textContent = stats.levels + ' / 100';
+        document.getElementById('profEndlessVal').textContent = t('floorWord') + ' ' + stats.endless;
+        document.getElementById('profStreakVal').textContent = '🔥 ' + getCurrentActiveStreak() + 'g';
+        document.getElementById('profDailyWinsVal').textContent = (saveData.dailyWins || 0) + ' vinti';
+        document.getElementById('profMedalsCount').textContent = unlockedCount + ' / ' + MEDALS_LIST.length;
+
+        var grid = document.getElementById('profMedalsGrid');
+        grid.innerHTML = '';
+        MEDALS_LIST.forEach(function (m) {
+          var got = !!(saveData.medals && saveData.medals[m.id]);
+          var card = document.createElement('div');
+          card.className = 'p-2.5 rounded-2xl border text-left ' + (
+            got
+              ? 'bg-emerald-950/40 border-emerald-400/60'
+              : 'bg-slate-950/70 border-slate-800 opacity-65'
+          );
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-1 mb-1">' +
+              '<span class="text-lg leading-none">' + m.icon + '</span>' +
+              '<span class="font-mono-tech text-[9px] font-extrabold px-1.5 py-0.5 rounded ' +
+                (got ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-400') + '">' +
+                (got ? '✓ +100 PT' : 'BLOCCATA') +
+              '</span>' +
+            '</div>' +
+            '<div class="text-xs font-extrabold ' + (got ? 'text-white' : 'text-slate-300') + '">' + m.name + '</div>' +
+            '<div class="text-[10px] text-slate-400 leading-snug mt-0.5">' + m.desc + '</div>';
+          grid.appendChild(card);
+        });
+
+        showOverlay('profileOverlay', true);
+      }
+
       function computePlayerStats() {
         var levelsCompleted = 0;
         var totalStars = 0;
@@ -2007,7 +2161,7 @@
             totalStars += s;
           }
         }
-                var speedBonus = 0;
+        var speedBonus = 0;
         if (saveData.bestTimes) {
           Object.keys(saveData.bestTimes).forEach(function (k) {
             if (saveData.bestTimes[k] > 0 && saveData.bestTimes[k] <= 30) speedBonus += 15;
@@ -2015,7 +2169,8 @@
         }
 
         var endlessBonus = Math.max(0, (saveData.endlessBest || 1) - 1);
-                var score = (levelsCompleted * 100) + (totalStars * 25) + (endlessBonus * 50) + speedBonus + ((saveData.dailyWins || 0) * 50);
+        var medalsBonus = getUnlockedMedalsCount() * 100;
+        var score = (levelsCompleted * 100) + (totalStars * 25) + (endlessBonus * 50) + speedBonus + ((saveData.dailyWins || 0) * 50) + medalsBonus;
 
         return {
           levels: levelsCompleted,
@@ -2797,6 +2952,8 @@
       var pulsesUsed = 0;
       var pulsesBeforeHack = 0;
       var wasActivelyHacking = false;
+      var chasedBeforeHack = false;
+
       var rescueResumeChasePending = false;
       var shakeOffToastCooldown = 0;
       var hackTickTimer = 0;
@@ -2915,7 +3072,9 @@
         document.getElementById('lblMyRankTag').textContent = t('lbMyRankTag');
 
         updateStartChapterBox();
-                updateDailyButtonUI();
+        updateDailyButtonUI();
+        updateProfileButtonUI();
+
 
         updateHud();
         updateTutorialBanner();
@@ -3058,6 +3217,8 @@
         pulsesUsed = 0;
         pulsesBeforeHack = 0;
         wasActivelyHacking = false;
+                chasedBeforeHack = false;
+
         rescueResumeChasePending = false;
         shakeOffToastCooldown = 0;
         hackTickTimer = 0;
@@ -4160,6 +4321,9 @@
           } else if (alwaysLitType) {
             g.facingAngle += dt * 1.05;
           }
+          if (phase === 1 && !wasActivelyHacking && g.state === 'CHASE' && !g.chestAlert && !level.chests.some(function (c) { return c.hacked; })) {
+            chasedBeforeHack = true;
+          }
 
           var finalDist = Math.hypot(player.x - g.x, player.y - g.y);
           if (finalDist <= player.radius + g.radius - 2 && ghostTimer <= 0) {
@@ -5030,6 +5194,8 @@
           saveProgress();
           syncScoreToFirebase();
           updateDailyButtonUI();
+          
+          checkAndUnlockMedals();
 
           document.getElementById('victoryHeading').textContent = 'COLPO DEL GIORNO COMPLETATO!';
           document.getElementById('vicStatPulses').innerHTML = '<span>2. Impulsi sonar</span><span>' + pulsesUsed + '</span>';
@@ -5049,6 +5215,8 @@
           }
           saveProgress();
           syncScoreToFirebase();
+                 checkAndUnlockMedals();
+
 
           document.getElementById('victoryHeading').textContent = t('vicFloor', { n: level.endlessFloor });
           document.getElementById('vicStatPulses').innerHTML = '<span>' + t('vicPulses') + '</span><span>' + pulsesUsed + '</span>';
@@ -5073,6 +5241,8 @@
 
         saveProgress();
         syncScoreToFirebase();
+             checkAndUnlockMedals();
+
 
         document.getElementById('victoryHeading').textContent = t('vicLevel', { n: level.levelNum });
         var starEls = document.getElementById('victoryStarsRow').children;
@@ -5099,6 +5269,8 @@
           var firstClear = !saveData.bossDefeated;
           if (firstClear) {
             saveData.bossDefeated = true;
+                     checkAndUnlockMedals();
+
             saveData.selectedSkin = 'omega';
             saveData.invDecoy += 3;
             saveData.invFlash += 3;
@@ -5390,6 +5562,8 @@
         hideAllOverlays();
         updateStartChapterBox();
         updateDailyButtonUI();
+                updateProfileButtonUI();
+
         showOverlay('startOverlay', true);
       }
 
@@ -5505,6 +5679,15 @@
       document.getElementById('btnPickDailyFlash').addEventListener('click', function () { startDailyWithGadget('flash'); });
       document.getElementById('btnPickDailyEmp').addEventListener('click', function () { startDailyWithGadget('emp'); });
       document.getElementById('btnPickDailyGhost').addEventListener('click', function () { startDailyWithGadget('ghost'); });
+      document.getElementById('btnMainProfile').addEventListener('click', function () {
+        sfx.unlock();
+        openProfile();
+      });
+
+      document.getElementById('btnCloseProfile').addEventListener('click', function () {
+        showOverlay('profileOverlay', false);
+      });
+
 
       document.getElementById('btnMainLevels').addEventListener('click', function () {
         sfx.unlock();
