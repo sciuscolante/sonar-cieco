@@ -177,6 +177,10 @@
   <div id="topHud" class="fixed top-0 left-0 right-0 z-20 flex items-center justify-between gap-2 p-2.5 sm:p-3.5 pointer-events-none bg-gradient-to-b from-slate-950/95 via-slate-950/60 to-transparent">
     <!-- Left: Chapter & Level Selector + Mission Phase -->
     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 pointer-events-auto">
+            <button type="button" id="btnHudHome" class="flex items-center justify-center bg-slate-900/95 hover:bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-200 shadow-lg backdrop-blur-md active:scale-95" title="Menu Principale">
+        🏠
+      </button>
+
       <button type="button" id="btnHudLevels" class="flex items-center justify-center gap-1.5 bg-slate-900/95 hover:bg-slate-800 border border-cyan-500/40 rounded-xl px-2.5 py-1.5 text-xs sm:text-sm font-bold text-cyan-300 shadow-lg backdrop-blur-md active:scale-95">
         <span id="hudChapterTag" class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono-tech text-[10px] sm:text-xs">CAP 1</span>
         <span id="hudLevelTag" class="font-mono-tech">LIV 1/100</span>
@@ -401,7 +405,11 @@
           <h2 id="levelsModalTitle" class="text-lg sm:text-2xl font-extrabold text-white">SELEZIONA MISSIONE</h2>
           <p id="levelsModalSub" class="text-[11px] sm:text-xs font-mono-tech text-slate-400">Supera ogni livello per sbloccare il successivo</p>
         </div>
-        <button type="button" id="btnCloseLevels" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+                 <div class="flex items-center gap-1.5">
+          <button type="button" id="btnLevelsHome" class="px-2.5 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-cyan-300 font-mono-tech text-xs font-extrabold active:scale-95">🏠 MENU</button>
+          <button type="button" id="btnCloseLevels" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+        </div>
+
       </div>
 
       <!-- Endless Mode Bar -->
@@ -569,6 +577,10 @@
       <button type="button" id="btnFailOpenStore" class="w-full mt-2.5 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold active:scale-95">
         ★ POTENZIA ARSENALE O SALTA CAPITOLO
       </button>
+            <button type="button" id="btnFailHome" class="w-full mt-2.5 py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono-tech text-xs font-bold active:scale-95">
+        🏠 MENU PRINCIPALE
+      </button>
+
     </div>
 
     <!-- VICTORY -->
@@ -611,6 +623,10 @@
       <button type="button" id="btnVictoryLeaderboard" class="w-full mt-2.5 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold active:scale-95">
         🏆 VEDI POSIZIONE IN CLASSIFICA
       </button>
+            <button type="button" id="btnVictoryHome" class="w-full mt-2 py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200 font-mono-tech text-xs font-bold active:scale-95">
+        🏠 MENU PRINCIPALE
+      </button>
+
     </div>
   </div>
 
@@ -5175,6 +5191,33 @@
       document.getElementById('btnCloseLeaderboard').addEventListener('click', function () {
         showOverlay('leaderboardOverlay', false);
       });
+      function returnToMainMenu() {
+        sfx.unlock();
+        gameState = 'START';
+        isChargingSonar = false;
+        sonarCharge = 0;
+        joystick.active = false;
+        wasActivelyHacking = false;
+        rescueResumeChasePending = false;
+        var fillBar = document.getElementById('sonarFillBar');
+        if (fillBar) fillBar.style.height = '0%';
+        var tutBanner = document.getElementById('tutorialBanner');
+        if (tutBanner) tutBanner.classList.add('hidden');
+        var gPill = document.getElementById('ghostBuffPill');
+        if (gPill) gPill.classList.add('hidden');
+        var tBadge = document.getElementById('hudTimerBadge');
+        if (tBadge) tBadge.classList.add('hidden');
+        showOverlay('briefingOverlay', false);
+        hideAllOverlays();
+        updateStartChapterBox();
+        updateDailyButtonUI();
+        showOverlay('startOverlay', true);
+      }
+
+      document.getElementById('btnHudHome').addEventListener('click', returnToMainMenu);
+      document.getElementById('btnVictoryHome').addEventListener('click', returnToMainMenu);
+      document.getElementById('btnFailHome').addEventListener('click', returnToMainMenu);
+      document.getElementById('btnLevelsHome').addEventListener('click', returnToMainMenu);
 
       document.getElementById('btnSaveAgentName').addEventListener('click', function () {
         var val = (document.getElementById('inputAgentName').value || '').trim().slice(0, 16);
