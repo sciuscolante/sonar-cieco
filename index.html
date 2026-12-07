@@ -2752,6 +2752,26 @@
       var projectiles = [];
       var guards = [];
       var ambientParticles = [];
+            var fxParticles = [];
+      var ghostTrail = [];
+
+      function spawnBurst(x, y, color, count, speed) {
+        for (var i = 0; i < count; i++) {
+          var ang = Math.random() * Math.PI * 2;
+          var spd = (0.35 + Math.random() * 0.65) * speed;
+          var life = 0.3 + Math.random() * 0.35;
+          fxParticles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: color,
+            r: 1.5 + Math.random() * 2.2,
+            life: life,
+            maxLife: life
+          });
+        }
+      }
 
       var camera = { x: 0, y: 0, zoom: 1 };
       var lastFrameTime = performance.now();
@@ -3071,6 +3091,9 @@
         tutorialStep = (!isEndlessMode && lvlNum === 1 && !saveData.tutorialDone) ? 1 : 0;
 
         litMarks = [];
+        fxParticles = [];
+        ghostTrail = [];
+
         waves = [];
         projectiles = [];
         isChargingSonar = false;
@@ -3572,6 +3595,24 @@
           p.x = (p.x + p.vx * dt + window.innerWidth) % window.innerWidth;
           p.y = (p.y + p.vy * dt + window.innerHeight) % window.innerHeight;
         }
+        for (var fpi = fxParticles.length - 1; fpi >= 0; fpi--) {
+          var fp = fxParticles[fpi];
+          fp.x += fp.vx * dt;
+          fp.y += fp.vy * dt;
+          fp.vx *= 0.94;
+          fp.vy *= 0.94;
+          fp.life -= dt;
+          if (fp.life <= 0) fxParticles.splice(fpi, 1);
+        }
+
+        for (var gti3 = ghostTrail.length - 1; gti3 >= 0; gti3--) {
+          ghostTrail[gti3].alpha -= dt * 2.6;
+          if (ghostTrail[gti3].alpha <= 0) ghostTrail.splice(gti3, 1);
+        }
+        if (gameState === 'PLAYING' && ghostTimer > 0 && Math.hypot(player.vx, player.vy) > 10) {
+          ghostTrail.push({ x: player.x, y: player.y, alpha: 1.0 });
+          if (ghostTrail.length > 22) ghostTrail.shift();
+        }
 
         if (!level) return;
 
@@ -3742,6 +3783,8 @@
               }
               if (c.progress >= 3.0) {
                 c.hacked = true;
+                spawnBurst(c.x, c.y, '#fbbf24', 24, 145);
+
                 sfx.victory();
                 showToast(level.chests.every(function (ch) { return ch.hacked; }) ? t('tChestDone') : t('tChestFirst'));
               }
@@ -3905,6 +3948,10 @@
             g.radarCharge = 0;
             g.dashTimer = 0;
             g.revealedAlpha = 1.0;
+                        if (Math.random() < dt * 14) {
+              spawnBurst(g.x + (Math.random() - 0.5) * 18, g.y + (Math.random() - 0.5) * 18, '#38bdf8', 2, 55);
+            }
+
             continue;
           }
 
@@ -4806,6 +4853,29 @@
         
                      drawAllGuards();
 
+        // Scia Passo Fantasma
+        for (var gti2 = 0; gti2 < ghostTrail.length; gti2++) {
+          var tr = ghostTrail[gti2];
+          ctx.save();
+          ctx.globalAlpha = tr.alpha * 0.45;
+          ctx.fillStyle = '#c084fc';
+          ctx.beginPath();
+          ctx.arc(tr.x, tr.y, player.radius * (0.45 + tr.alpha * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Particelle (Scintille Forziere & Scariche EMP)
+        for (var fxi = 0; fxi < fxParticles.length; fxi++) {
+          var fp = fxParticles[fxi];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, fp.life / fp.maxLife);
+          ctx.fillStyle = fp.color;
+          ctx.beginPath();
+          ctx.arc(fp.x, fp.y, fp.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
 
         // Player
         ctx.save();
