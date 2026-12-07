@@ -619,6 +619,10 @@
       <button type="button" id="btnNextMission" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg active:scale-95">
         LIVELLO SUCCESSIVO →
       </button>
+            <button type="button" id="btnShareDaily" class="hidden w-full mt-2.5 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-500/20 to-emerald-500/20 hover:from-cyan-500/30 hover:to-emerald-500/30 border border-cyan-400/60 text-cyan-200 font-mono-tech text-xs font-extrabold active:scale-95">
+        📤 CONDIVIDI RISULTATO
+      </button>
+
 
       <button type="button" id="btnVictoryLeaderboard" class="w-full mt-2.5 py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold active:scale-95">
         🏆 VEDI POSIZIONE IN CLASSIFICA
@@ -1900,7 +1904,9 @@
         bossDefeated: false,
         lastDailyDate: '',
         dailyWins: 0,
-        dailyBestTime: 0
+        dailyBestTime: 0,
+        dailyStreak: 0
+
 
 
       };
@@ -2068,14 +2074,35 @@
         }).catch(function () {});
       }
 
+            function getYesterdayDailyKey() {
+        var d = new Date();
+        d.setDate(d.getDate() - 1);
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+
+      function getCurrentActiveStreak() {
+        var todayKey = getTodayDailyInfo().key;
+        var yestKey = getYesterdayDailyKey();
+        if (saveData.lastDailyDate === todayKey || saveData.lastDailyDate === yestKey) {
+          return saveData.dailyStreak || 0;
+        }
+        return 0;
+      }
+
       function updateDailyButtonUI() {
         var btn = document.getElementById('btnMainDaily');
         if (!btn) return;
         var done = saveData.lastDailyDate === getTodayDailyInfo().key;
+        var streak = getCurrentActiveStreak();
+        var streakTag = streak > 0 ? ' • 🔥 ' + streak + 'g' : '';
         btn.innerHTML = done
-          ? '📅 COLPO DEL GIORNO • ✓ ' + (saveData.dailyBestTime ? saveData.dailyBestTime.toFixed(1) + 's' : 'FATTO')
-          : '📅 COLPO DEL GIORNO • +1 GADGET GRATIS';
+          ? '📅 COLPO DEL GIORNO • ✓ ' + (saveData.dailyBestTime ? saveData.dailyBestTime.toFixed(1) + 's' : 'FATTO') + streakTag
+          : '📅 COLPO DEL GIORNO • +1 GADGET GRATIS' + streakTag;
       }
+
 
             var activeLeaderboardTab = 'global';
 
@@ -4890,16 +4917,24 @@
           tutorialStep = 0;
         }
 
-        document.getElementById('gameOverBox').classList.add('hidden');
+                document.getElementById('gameOverBox').classList.add('hidden');
         document.getElementById('victoryBox').classList.remove('hidden');
+        var btnShare = document.getElementById('btnShareDaily');
+        if (btnShare) btnShare.classList.toggle('hidden', !level.isDaily);
+
         if (level.isDaily) {
           var today = getTodayDailyInfo();
+          var yestKey = getYesterdayDailyKey();
           var dTime = Math.round(levelTimer * 10) / 10;
           var firstToday = saveData.lastDailyDate !== today.key;
           var isBestToday = firstToday || !saveData.dailyBestTime || dTime < saveData.dailyBestTime;
           var rewardTxt = '';
 
+          lastDailyRunTime = dTime;
+          lastDailyRunPulses = pulsesUsed;
+
           if (firstToday) {
+            saveData.dailyStreak = (saveData.lastDailyDate === yestKey) ? ((saveData.dailyStreak || 0) + 1) : 1;
             saveData.lastDailyDate = today.key;
             saveData.dailyWins = (saveData.dailyWins || 0) + 1;
             var gPool = ['flash', 'emp', 'ghost'];
@@ -4907,6 +4942,16 @@
             if (picked === 'flash') { saveData.invFlash++; rewardTxt = '+1 FLASH & +50 PT'; }
             else if (picked === 'emp') { saveData.invEmp++; rewardTxt = '+1 EMP & +50 PT'; }
             else { saveData.invGhost++; rewardTxt = '+1 FANTASMA & +50 PT'; }
+
+            if (saveData.dailyStreak % 7 === 0) {
+              saveData.invFlash++;
+              saveData.invEmp++;
+              saveData.invGhost++;
+              rewardTxt += ' • 🔥 7g: +1 TUTTI!';
+            } else if (saveData.dailyStreak % 3 === 0) {
+              saveData.invGhost++;
+              rewardTxt += ' • 🔥 ' + saveData.dailyStreak + 'g: +1 EXTRA!';
+            }
           }
           if (isBestToday) {
             saveData.dailyBestTime = dTime;
@@ -4918,13 +4963,14 @@
 
           document.getElementById('victoryHeading').textContent = 'COLPO DEL GIORNO COMPLETATO!';
           document.getElementById('vicStatPulses').innerHTML = '<span>2. Impulsi sonar</span><span>' + pulsesUsed + '</span>';
-          document.getElementById('vicStatStealth').innerHTML = '<span>3. Premio Giornaliero</span><span class="text-amber-300">' + (firstToday ? rewardTxt : 'GIÀ RISCOSSO ✓') + '</span>';
+          document.getElementById('vicStatStealth').innerHTML = '<span>3. Premio • 🔥 ' + (saveData.dailyStreak || 1) + 'g</span><span class="text-amber-300">' + (firstToday ? rewardTxt : 'GIÀ RISCOSSO ✓') + '</span>';
           var cTimeD = document.getElementById('vicStatTime');
           if (cTimeD) cTimeD.innerHTML = '<span>⏱ Tempo di Oggi</span><span>' + dTime.toFixed(1) + 's' + (isBestToday ? ' 🔥 RECORD!' : '') + '</span>';
-          document.getElementById('btnNextMission').textContent = 'RIGIOCA PER BATTERE IL TEMPO';
+          document.getElementById('btnNextMission').textContent = 'RIGIOCA (CAMBIA GADGET)';
           showOverlay('endOverlay', true);
           return;
         }
+
 
         if (level.isEndless) {
           var nextFloor = level.endlessFloor + 1;
@@ -5281,6 +5327,37 @@
       document.getElementById('btnVictoryHome').addEventListener('click', returnToMainMenu);
       document.getElementById('btnFailHome').addEventListener('click', returnToMainMenu);
       document.getElementById('btnLevelsHome').addEventListener('click', returnToMainMenu);
+            var lastDailyRunTime = 0;
+      var lastDailyRunPulses = 0;
+
+      document.getElementById('btnShareDaily').addEventListener('click', function () {
+        sfx.unlock();
+        var today = getTodayDailyInfo();
+        var gadgetLabels = { flash: '☀️ Flash-Sonar', emp: '⚡ Campo EMP', ghost: '👻 Passo Fantasma' };
+        var gLabel = gadgetLabels[selectedDailyGadget] || '📡 Base';
+        var streak = getCurrentActiveStreak();
+        var gameUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+          ? '\n' + window.location.origin + window.location.pathname
+          : '';
+        var shareText =
+          '📅 SONAR CIECO • Colpo del ' + today.key + '\n' +
+          '⏱ ' + lastDailyRunTime.toFixed(1) + 's | 📡 ' + lastDailyRunPulses + ' impulsi | ' + gLabel + '\n' +
+          '🔥 Serie: ' + streak + (streak === 1 ? ' giorno' : ' giorni') + '\n' +
+          'Riesci a battere il mio tempo?' + gameUrl;
+
+        if (navigator.share) {
+          navigator.share({ title: 'SONAR CIECO • Colpo del Giorno', text: shareText }).catch(function () {});
+        } else if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(shareText).then(function () {
+            showToast('Risultato copiato! Incollalo dove vuoi 📋');
+          }).catch(function () {
+            showToast('Impossibile copiare il risultato.');
+          });
+        } else {
+          showToast('Condivisione non supportata su questo browser.');
+        }
+      });
+
 
       document.getElementById('btnSaveAgentName').addEventListener('click', function () {
         var val = (document.getElementById('inputAgentName').value || '').trim().slice(0, 16);
@@ -5468,11 +5545,15 @@
         });
       });
 
+      
       document.getElementById('btnRetryMission').addEventListener('click', function () {
         maybeRunInterstitialThen(function () {
           hideAllOverlays();
-          startMission(currentLevelNum, isEndlessMode, endlessFloor, true, isDailyMode);
-
+          if (isDailyMode) {
+            openDailyLoadout();
+          } else {
+            startMission(currentLevelNum, isEndlessMode, endlessFloor, true, false);
+          }
         });
       });
 
@@ -5529,9 +5610,10 @@
         maybeRunInterstitialThen(function () {
           hideAllOverlays();
           
-                    if (isDailyMode) {
-            startMission(1, false, 1, true, true);
+                              if (isDailyMode) {
+            openDailyLoadout();
           } else if (isEndlessMode) {
+
   startMission(1, true, endlessFloor + 1, true);
           } else {
             var next = currentLevelNum < 100 ? currentLevelNum + 1 : 1;
