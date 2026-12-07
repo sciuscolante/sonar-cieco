@@ -786,6 +786,50 @@
       <p class="text-[10px] font-mono-tech text-slate-500 mt-3">Fai uno screenshot del tuo record!</p>
     </div>
   </div>
+  <!-- ========================================================= -->
+  <!-- OVERLAY 9: DAILY HEIST LOADOUT (FAIR PLAY CHOICE)         -->
+  <!-- ========================================================= -->
+  <div id="dailyLoadoutOverlay" class="overlay-screen">
+    <div class="w-full max-w-md bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-5 sm:p-6 shadow-2xl text-center">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-tech text-[10px] font-extrabold">
+          📅 COLPO DEL GIORNO • PARITÀ TOTALE
+        </span>
+        <button type="button" id="btnCloseDailyLoadout" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+      </div>
+
+      <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-1">SCEGLI IL TUO GADGET</h2>
+      <p class="text-xs text-slate-300 mb-4">
+        Tutti partono con <b class="text-cyan-300">2 Esche base</b> + <b class="text-amber-300">1 Gadget a scelta</b> e stesso radar (3.5s).
+      </p>
+
+      <div class="space-y-2.5 text-left">
+        <button type="button" id="btnPickDailyFlash" class="w-full p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-amber-400/60 flex items-center gap-3 active:scale-95">
+          <span class="text-2xl">☀️</span>
+          <div>
+            <div class="text-sm font-extrabold text-amber-300">FLASH-SONAR (×1)</div>
+            <div class="text-[11px] text-slate-400">Illumina tutta la mappa per 3.8s e stordisce le guardie vicine.</div>
+          </div>
+        </button>
+
+        <button type="button" id="btnPickDailyEmp" class="w-full p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-sky-400/60 flex items-center gap-3 active:scale-95">
+          <span class="text-2xl">⚡</span>
+          <div>
+            <div class="text-sm font-extrabold text-sky-300">CAMPO EMP (×1)</div>
+            <div class="text-[11px] text-slate-400">Paralizza tutte le guardie vicine per 4.8s.</div>
+          </div>
+        </button>
+
+        <button type="button" id="btnPickDailyGhost" class="w-full p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-purple-400/60 flex items-center gap-3 active:scale-95">
+          <span class="text-2xl">👻</span>
+          <div>
+            <div class="text-sm font-extrabold text-purple-300">PASSO FANTASMA (×1)</div>
+            <div class="text-[11px] text-slate-400">Invisibile, silenzioso e più veloce per 5.5s.</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- ========================================================= -->
   <!-- COMPLETE GAME ENGINE & 100-LEVEL PROCEDURAL ARCHITECTURE  -->
@@ -1686,6 +1730,8 @@
         showOverlay('leaderboardOverlay', false);
         showOverlay('chapterIntroOverlay', false);
         showOverlay('finaleOverlay', false);
+        showOverlay('dailyLoadoutOverlay', false);
+
 
         document.getElementById('gameOverBox').classList.add('hidden');
         document.getElementById('victoryBox').classList.add('hidden');
@@ -2979,12 +3025,21 @@
 
 
 
-        var proBonus = saveData.isPro ? 1 : 0;
-        baseDecoysLeft = 2 + proBonus;
-        missionCharges.decoy = baseDecoysLeft + saveData.invDecoy;
-        missionCharges.flash = saveData.invFlash + proBonus;
-        missionCharges.emp = saveData.invEmp + proBonus;
-        missionCharges.ghost = saveData.invGhost + proBonus;
+                if (isDailyMode) {
+          baseDecoysLeft = 2;
+          missionCharges.decoy = 2;
+          missionCharges.flash = selectedDailyGadget === 'flash' ? 1 : 0;
+          missionCharges.emp = selectedDailyGadget === 'emp' ? 1 : 0;
+          missionCharges.ghost = selectedDailyGadget === 'ghost' ? 1 : 0;
+        } else {
+          var proBonus = saveData.isPro ? 1 : 0;
+          baseDecoysLeft = 2 + proBonus;
+          missionCharges.decoy = baseDecoysLeft + saveData.invDecoy;
+          missionCharges.flash = saveData.invFlash + proBonus;
+          missionCharges.emp = saveData.invEmp + proBonus;
+          missionCharges.ghost = saveData.invGhost + proBonus;
+        }
+
 
         tutorialStep = (!isEndlessMode && lvlNum === 1 && !saveData.tutorialDone) ? 1 : 0;
 
@@ -3057,7 +3112,8 @@
         if (withBriefing) {
           gameState = 'BRIEFING';
           briefingElapsed = 0;
-          briefingDuration = saveData.isPro ? 5.0 : 3.5;
+          briefingDuration = (saveData.isPro && !isDailyMode) ? 5.0 : 3.5;
+
           briefingStep = 1;
           lastBriefingPing = -1;
           document.getElementById('briefingBar').style.width = '0%';
@@ -3356,25 +3412,32 @@
           return;
         }
 
-        if (missionCharges[type] <= 0) {
+                if (missionCharges[type] <= 0) {
+          if (isDailyMode) {
+            showToast('Cariche esaurite nel Colpo del Giorno!');
+            return;
+          }
           showToast(t('tNoCharges'));
           openStore();
           return;
         }
 
         missionCharges[type]--;
-        if (type === 'decoy') {
-          if (baseDecoysLeft > 0) {
-            baseDecoysLeft--;
-          } else if (saveData.invDecoy > 0) {
-            saveData.invDecoy--;
+        if (!isDailyMode) {
+          if (type === 'decoy') {
+            if (baseDecoysLeft > 0) {
+              baseDecoysLeft--;
+            } else if (saveData.invDecoy > 0) {
+              saveData.invDecoy--;
+            }
           }
+          if (type === 'flash' && saveData.invFlash > 0) saveData.invFlash--;
+          if (type === 'emp' && saveData.invEmp > 0) saveData.invEmp--;
+          if (type === 'ghost' && saveData.invGhost > 0) saveData.invGhost--;
+          saveProgress();
         }
-        if (type === 'flash' && saveData.invFlash > 0) saveData.invFlash--;
-        if (type === 'emp' && saveData.invEmp > 0) saveData.invEmp--;
-        if (type === 'ghost' && saveData.invGhost > 0) saveData.invGhost--;
-        saveProgress();
         updateHud();
+
 
         if (type === 'decoy') {
           sfx.decoy();
@@ -5267,11 +5330,34 @@
         hideAllOverlays();
         startMission(targetLvl, false, 1, true);
       });
-      document.getElementById('btnMainDaily').addEventListener('click', function () {
+      
+      var selectedDailyGadget = 'flash';
+
+      function openDailyLoadout() {
+        hideAllOverlays();
+        showOverlay('dailyLoadoutOverlay', true);
+      }
+
+      function startDailyWithGadget(gadgetType) {
         sfx.unlock();
+        selectedDailyGadget = gadgetType;
         hideAllOverlays();
         startMission(1, false, 1, true, true);
+      }
+
+      document.getElementById('btnMainDaily').addEventListener('click', function () {
+        sfx.unlock();
+        openDailyLoadout();
       });
+
+      document.getElementById('btnCloseDailyLoadout').addEventListener('click', function () {
+        showOverlay('dailyLoadoutOverlay', false);
+        showOverlay('startOverlay', true);
+      });
+
+      document.getElementById('btnPickDailyFlash').addEventListener('click', function () { startDailyWithGadget('flash'); });
+      document.getElementById('btnPickDailyEmp').addEventListener('click', function () { startDailyWithGadget('emp'); });
+      document.getElementById('btnPickDailyGhost').addEventListener('click', function () { startDailyWithGadget('ghost'); });
 
       document.getElementById('btnMainLevels').addEventListener('click', function () {
         sfx.unlock();
