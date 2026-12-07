@@ -376,6 +376,9 @@
       <button type="button" id="btnMainPlay" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 hover:from-cyan-300 hover:to-sky-400 text-slate-950 font-extrabold text-base tracking-wide shadow-lg shadow-cyan-500/25 active:scale-95">
         GIOCA ORA
       </button>
+      <button type="button" id="btnMainDaily" class="w-full mt-2 py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500/20 to-rose-500/20 hover:from-amber-500/30 hover:to-rose-500/30 border border-amber-400/60 text-amber-300 font-mono-tech text-xs sm:text-sm font-extrabold shadow active:scale-95">
+        📅 COLPO DEL GIORNO • +1 GADGET GRATIS
+      </button>
 
       <div class="grid grid-cols-2 gap-2.5 w-full mt-2.5">
         <button type="button" id="btnMainLevels" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono-tech text-xs font-bold active:scale-95">
@@ -1823,7 +1826,11 @@
         playerName: '',
         totalGames: 0,
         gamesSinceAd: 0,
-        bossDefeated: false
+        bossDefeated: false,
+        lastDailyDate: '',
+        dailyWins: 0,
+        dailyBestTime: 0
+
 
       };
 
@@ -1931,7 +1938,8 @@
         }
 
         var endlessBonus = Math.max(0, (saveData.endlessBest || 1) - 1);
-        var score = (levelsCompleted * 100) + (totalStars * 25) + (endlessBonus * 50) + speedBonus;
+                var score = (levelsCompleted * 100) + (totalStars * 25) + (endlessBonus * 50) + speedBonus + ((saveData.dailyWins || 0) * 50);
+
         return {
           levels: levelsCompleted,
           stars: totalStars,
@@ -1965,6 +1973,37 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         }).catch(function () {});
+      }
+      function getTodayDailyInfo() {
+        var d = new Date();
+        var y = d.getFullYear();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return { key: y + '-' + m + '-' + day, seed: Number(y + m + day) };
+      }
+
+      function syncDailyTimeToFirebase(dateKey, runTime, pulses) {
+        var payload = {
+          name: getDisplayAgentName(),
+          time: runTime,
+          pulses: pulses,
+          boss: !!saveData.bossDefeated,
+          updatedAt: Date.now()
+        };
+        return fetch(FIREBASE_DB_URL + '/daily_leaderboard/' + dateKey + '/' + encodeURIComponent(saveData.playerId) + '.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(function () {});
+      }
+
+      function updateDailyButtonUI() {
+        var btn = document.getElementById('btnMainDaily');
+        if (!btn) return;
+        var done = saveData.lastDailyDate === getTodayDailyInfo().key;
+        btn.innerHTML = done
+          ? '📅 COLPO DEL GIORNO • ✓ ' + (saveData.dailyBestTime ? saveData.dailyBestTime.toFixed(1) + 's' : 'FATTO')
+          : '📅 COLPO DEL GIORNO • +1 GADGET GRATIS';
       }
 
       function openLeaderboard() {
@@ -2088,14 +2127,16 @@
         return arr;
       }
 
-      function buildLevel(levelNum, isEndless, endlessFloor) {
-        var effectiveLvl = isEndless ? Math.min(100, 10 + endlessFloor * 7) : levelNum;
-        var chapterId = isEndless ? (((endlessFloor - 1) % 10) + 1) : Math.ceil(levelNum / 10);
+            function buildLevel(levelNum, isEndless, endlessFloor, dailySeed) {
+        var isDaily = !!dailySeed;
+        var effectiveLvl = isDaily ? (20 + (dailySeed % 55)) : (isEndless ? Math.min(100, 10 + endlessFloor * 7) : levelNum);
+        var chapterId = isDaily ? ((dailySeed % 9) + 1) : (isEndless ? (((endlessFloor - 1) % 10) + 1) : Math.ceil(levelNum / 10));
         var chapter = getChapterInfo(chapterId);
-        var subIdx = ((levelNum - 1) % 10) + 1;
+        var subIdx = isDaily ? ((dailySeed % 10) + 1) : (((levelNum - 1) % 10) + 1);
 
         var waveFactor = subIdx <= 2 ? 0.72 : (subIdx >= 8 ? 1.24 : 0.92 + (subIdx - 3) * 0.05);
-        var rng = createRng(isEndless ? (900000 + endlessFloor * 1337) : (levelNum * 7919 + 42));
+        var rng = createRng(isDaily ? dailySeed : (isEndless ? (900000 + endlessFloor * 1337) : (levelNum * 7919 + 42)));
+
 
         var hasTwoChests = (chapterId === 6 || chapterId === 9 || chapterId === 10 || (isEndless && endlessFloor % 3 === 0));
         var cols = 15 + Math.floor((effectiveLvl - 1) / 14) * 2;
@@ -2393,6 +2434,8 @@
           levelNum: levelNum,
           isBossLevel: isBossLevel,
           isEndless: isEndless,
+          isDaily: isDaily,
+
           endlessFloor: endlessFloor,
           chapterId: chapterId,
           chapter: chapter,
@@ -2476,6 +2519,8 @@
       var modalSelectedChapter = 1;
       var currentLevelNum = 1;
       var isEndlessMode = false;
+      var isDailyMode = false;
+
       var endlessFloor = 1;
 
       var gameState = 'START';
@@ -2629,6 +2674,8 @@
         document.getElementById('lblMyRankTag').textContent = t('lbMyRankTag');
 
         updateStartChapterBox();
+                updateDailyButtonUI();
+
         updateHud();
         updateTutorialBanner();
       }
@@ -2736,13 +2783,17 @@
         return segs;
       }
 
-      function startMission(lvlNum, endless, floor, withBriefing) {
+        function startMission(lvlNum, endless, floor, withBriefing, isDaily) {
+
         currentLevelNum = lvlNum;
         isEndlessMode = !!endless;
         endlessFloor = floor || 1;
+        isDailyMode = !!isDaily;
+
         lastFrameTime = performance.now();
 
-        level = buildLevel(lvlNum, isEndlessMode, endlessFloor);
+        evel = buildLevel(lvlNum, isEndlessMode, endlessFloor, isDailyMode ? getTodayDailyInfo().seed : 0);
+
         wallSegments = buildSegments(level.walls);
 
         ambientParticles = [];
@@ -2878,7 +2929,8 @@
       var resumeStateAfterIntro = 'BRIEFING';
 
       function maybeShowChapterIntro() {
-        if (!level || level.isEndless) return;
+                if (!level || level.isEndless || level.isDaily) return;
+
         var isChapterStart = (level.levelNum === 100) || (level.levelNum % 10 === 1);
         if (!isChapterStart) return;
 
@@ -4629,6 +4681,39 @@
 
         document.getElementById('gameOverBox').classList.add('hidden');
         document.getElementById('victoryBox').classList.remove('hidden');
+        if (level.isDaily) {
+          var today = getTodayDailyInfo();
+          var dTime = Math.round(levelTimer * 10) / 10;
+          var firstToday = saveData.lastDailyDate !== today.key;
+          var isBestToday = firstToday || !saveData.dailyBestTime || dTime < saveData.dailyBestTime;
+          var rewardTxt = '';
+
+          if (firstToday) {
+            saveData.lastDailyDate = today.key;
+            saveData.dailyWins = (saveData.dailyWins || 0) + 1;
+            var gPool = ['flash', 'emp', 'ghost'];
+            var picked = gPool[Math.floor(Math.random() * gPool.length)];
+            if (picked === 'flash') { saveData.invFlash++; rewardTxt = '+1 FLASH & +50 PT'; }
+            else if (picked === 'emp') { saveData.invEmp++; rewardTxt = '+1 EMP & +50 PT'; }
+            else { saveData.invGhost++; rewardTxt = '+1 FANTASMA & +50 PT'; }
+          }
+          if (isBestToday) {
+            saveData.dailyBestTime = dTime;
+            syncDailyTimeToFirebase(today.key, dTime, pulsesUsed);
+          }
+          saveProgress();
+          syncScoreToFirebase();
+          updateDailyButtonUI();
+
+          document.getElementById('victoryHeading').textContent = 'COLPO DEL GIORNO COMPLETATO!';
+          document.getElementById('vicStatPulses').innerHTML = '<span>2. Impulsi sonar</span><span>' + pulsesUsed + '</span>';
+          document.getElementById('vicStatStealth').innerHTML = '<span>3. Premio Giornaliero</span><span class="text-amber-300">' + (firstToday ? rewardTxt : 'GIÀ RISCOSSO ✓') + '</span>';
+          var cTimeD = document.getElementById('vicStatTime');
+          if (cTimeD) cTimeD.innerHTML = '<span>⏱ Tempo di Oggi</span><span>' + dTime.toFixed(1) + 's' + (isBestToday ? ' 🔥 RECORD!' : '') + '</span>';
+          document.getElementById('btnNextMission').textContent = 'RIGIOCA PER BATTERE IL TEMPO';
+          showOverlay('endOverlay', true);
+          return;
+        }
 
         if (level.isEndless) {
           var nextFloor = level.endlessFloor + 1;
@@ -4988,6 +5073,11 @@
         hideAllOverlays();
         startMission(targetLvl, false, 1, true);
       });
+      document.getElementById('btnMainDaily').addEventListener('click', function () {
+        sfx.unlock();
+        hideAllOverlays();
+        startMission(1, false, 1, true, true);
+      });
 
       document.getElementById('btnMainLevels').addEventListener('click', function () {
         sfx.unlock();
@@ -5101,7 +5191,8 @@
       document.getElementById('btnRetryMission').addEventListener('click', function () {
         maybeRunInterstitialThen(function () {
           hideAllOverlays();
-          startMission(currentLevelNum, isEndlessMode, endlessFloor, true);
+          startMission(currentLevelNum, isEndlessMode, endlessFloor, true, isDailyMode);
+
         });
       });
 
@@ -5157,8 +5248,11 @@
       document.getElementById('btnNextMission').addEventListener('click', function () {
         maybeRunInterstitialThen(function () {
           hideAllOverlays();
-          if (isEndlessMode) {
-            startMission(1, true, endlessFloor + 1, true);
+          
+                    if (isDailyMode) {
+            startMission(1, false, 1, true, true);
+          } else if (isEndlessMode) {
+  startMission(1, true, endlessFloor + 1, true);
           } else {
             var next = currentLevelNum < 100 ? currentLevelNum + 1 : 1;
             startMission(next, false, 1, true);
