@@ -644,6 +644,15 @@
         </div>
         <button type="button" id="btnCloseLeaderboard" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
       </div>
+      <!-- Leaderboard Mode Tabs -->
+      <div class="grid grid-cols-2 gap-2 mb-3">
+        <button type="button" id="btnLbTabGlobal" class="py-2 px-3 rounded-xl font-mono-tech text-xs font-extrabold border bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow active:scale-95">
+          🏆 MONDIALE
+        </button>
+        <button type="button" id="btnLbTabDaily" class="py-2 px-3 rounded-xl font-mono-tech text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 active:scale-95">
+          📅 COLPO DEL GIORNO
+        </button>
+      </div>
 
       <!-- Agent Name Input -->
       <div class="flex items-center gap-2 mb-3 bg-slate-950/90 border border-slate-800 rounded-2xl p-2">
@@ -2006,20 +2015,141 @@
           : '📅 COLPO DEL GIORNO • +1 GADGET GRATIS';
       }
 
-      function openLeaderboard() {
+            var activeLeaderboardTab = 'global';
+
+      function updateLeaderboardTabsUI() {
+        var tabG = document.getElementById('btnLbTabGlobal');
+        var tabD = document.getElementById('btnLbTabDaily');
+        if (!tabG || !tabD) return;
+        if (activeLeaderboardTab === 'daily') {
+          tabG.className = 'py-2 px-3 rounded-xl font-mono-tech text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 active:scale-95';
+          tabD.className = 'py-2 px-3 rounded-xl font-mono-tech text-xs font-extrabold border bg-amber-500/20 border-amber-400 text-amber-300 shadow active:scale-95';
+        } else {
+          tabG.className = 'py-2 px-3 rounded-xl font-mono-tech text-xs font-extrabold border bg-cyan-500/20 border-cyan-400 text-cyan-200 shadow active:scale-95';
+          tabD.className = 'py-2 px-3 rounded-xl font-mono-tech text-xs font-extrabold border bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 active:scale-95';
+        }
+      }
+
+      function openLeaderboard(tab) {
+        if (tab === 'daily' || tab === 'global') {
+          activeLeaderboardTab = tab;
+        }
+        updateLeaderboardTabsUI();
+
         var input = document.getElementById('inputAgentName');
         input.value = saveData.playerName || '';
         input.placeholder = t('lbPlaceholder');
+
+        var listEl = document.getElementById('lbListContainer');
+        listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-slate-400 py-8">' + t('lbLoading') + '</div>';
+        showOverlay('leaderboardOverlay', true);
+
+        if (activeLeaderboardTab === 'daily') {
+          var today = getTodayDailyInfo();
+          var playedToday = saveData.lastDailyDate === today.key && saveData.dailyBestTime > 0;
+
+          document.getElementById('lbModalTitle').textContent = '📅 COLPO DEL GIORNO';
+          document.getElementById('lbModalSub').textContent = 'Sfida del ' + today.key + ' • Vince chi completa il colpo nel minor tempo';
+          document.getElementById('lblMyRankTag').textContent = 'IL TUO TEMPO DI OGGI (' + today.key + ')';
+          document.getElementById('myRankNumber').textContent = '#—';
+          document.getElementById('myRankTotal').textContent = '';
+          document.getElementById('myRankScore').textContent = playedToday ? saveData.dailyBestTime.toFixed(1) + 's' : 'NON GIOCATO';
+          document.getElementById('myRankDetails').textContent = 'Colpi vinti: ' + (saveData.dailyWins || 0);
+
+          fetch(FIREBASE_DB_URL + '/daily_leaderboard/' + today.key + '.json')
+            .then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .then(function (data) {
+              var entries = [];
+              if (data && typeof data === 'object') {
+                Object.keys(data).forEach(function (id) {
+                  var item = data[id];
+                  if (item && typeof item.time === 'number' && item.time > 0) {
+                    entries.push({
+                      id: id,
+                      name: String(item.name || 'Agent').slice(0, 18),
+                      time: item.time,
+                      pulses: typeof item.pulses === 'number' ? item.pulses : 0,
+                      boss: !!item.boss,
+                      updatedAt: item.updatedAt || 0
+                    });
+                  }
+                });
+              }
+
+              entries.sort(function (a, b) {
+                if (a.time !== b.time) return a.time - b.time;
+                if (a.pulses !== b.pulses) return a.pulses - b.pulses;
+                return a.updatedAt - b.updatedAt;
+              });
+
+              var totalToday = entries.length;
+              var myIdx = -1;
+              for (var i = 0; i < entries.length; i++) {
+                if (entries[i].id === saveData.playerId) {
+                  myIdx = i;
+                  break;
+                }
+              }
+
+              if (myIdx !== -1) {
+                document.getElementById('myRankNumber').textContent = '#' + (myIdx + 1);
+                document.getElementById('myRankTotal').textContent = t('lbOfAgents', { n: totalToday });
+                document.getElementById('myRankScore').textContent = entries[myIdx].time.toFixed(1) + 's';
+                document.getElementById('myRankDetails').textContent = entries[myIdx].pulses + ' impulsi sonar';
+              } else {
+                document.getElementById('myRankNumber').textContent = '#—';
+                document.getElementById('myRankTotal').textContent = totalToday > 0 ? t('lbOfAgents', { n: totalToday }) : '';
+              }
+
+              if (entries.length === 0) {
+                listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-slate-400 py-8">Nessun agente ha ancora completato il Colpo del Giorno di oggi. Gioca ora per essere il #1!</div>';
+                return;
+              }
+
+              var top50 = entries.slice(0, 50);
+              var html = '';
+              for (var j = 0; j < top50.length; j++) {
+                var e = top50[j];
+                var rank = j + 1;
+                var isMe = e.id === saveData.playerId;
+                var medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : '#' + rank));
+                var safeName = e.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                if (e.boss) safeName = '👑 ' + safeName;
+
+                html +=
+                  '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ' +
+                  (isMe ? 'bg-amber-500/20 border-amber-400' : 'bg-slate-950/80 border-slate-800') + '">' +
+                    '<div class="flex items-center gap-2.5 min-w-0">' +
+                      '<span class="w-8 text-center font-mono-tech text-xs font-extrabold ' + (rank <= 3 ? 'text-amber-300' : 'text-slate-400') + '">' + medal + '</span>' +
+                      '<div class="truncate">' +
+                        '<span class="text-xs sm:text-sm font-bold ' + (isMe ? 'text-amber-200' : 'text-white') + '">' + safeName + '</span>' +
+                        (isMe ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech text-[9px] font-extrabold">' + t('lbYouBadge') + '</span>' : '') +
+                        '<div class="text-[10px] font-mono-tech text-slate-400">' + e.pulses + ' impulsi sonar</div>' +
+                      '</div>' +
+                    '</div>' +
+                    '<div class="shrink-0 font-mono-tech text-xs sm:text-sm font-extrabold text-cyan-300">' + e.time.toFixed(1) + 's</div>' +
+                  '</div>';
+              }
+              listEl.innerHTML = html;
+            })
+            .catch(function () {
+              listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-rose-300 py-8">' + t('lbOffline') + '</div>';
+            });
+          return;
+        }
+
+        document.getElementById('lbModalTitle').textContent = t('lbTitle');
+        document.getElementById('lbModalSub').textContent = t('lbSub');
+        document.getElementById('lblMyRankTag').textContent = t('lbMyRankTag');
 
         var myStats = computePlayerStats();
         document.getElementById('myRankScore').textContent = myStats.score + ' PT';
         document.getElementById('myRankDetails').textContent = myStats.levels + ' LIV • ' + myStats.stars + ' ★';
         document.getElementById('myRankNumber').textContent = '#—';
         document.getElementById('myRankTotal').textContent = '';
-
-        var listEl = document.getElementById('lbListContainer');
-        listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-slate-400 py-8">' + t('lbLoading') + '</div>';
-        showOverlay('leaderboardOverlay', true);
 
         syncScoreToFirebase().then(function () {
           return fetch(FIREBASE_DB_URL + '/leaderboard.json');
@@ -2039,7 +2169,6 @@
                   levels: item.levels || 0,
                   stars: item.stars || 0,
                   boss: !!item.boss
-
                 });
               }
             });
@@ -2081,7 +2210,7 @@
             var isMe = e.id === saveData.playerId;
             var medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : '#' + rank));
             var safeName = e.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                        if (e.boss) safeName = '👑 ' + safeName;
+            if (e.boss) safeName = '👑 ' + safeName;
 
             html +=
               '<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ' +
@@ -2102,6 +2231,9 @@
           listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-rose-300 py-8">' + t('lbOffline') + '</div>';
         });
       }
+
+
+
 
       // -------------------------------------------------------
       // 6. DETERMINISTIC MAZE, CHOKEPOINT GUARD CHECK & GRID PATHING
@@ -5025,9 +5157,19 @@
         openLeaderboard();
       });
 
-      document.getElementById('btnVictoryLeaderboard').addEventListener('click', function () {
+            document.getElementById('btnVictoryLeaderboard').addEventListener('click', function () {
         sfx.unlock();
-        openLeaderboard();
+        openLeaderboard(isDailyMode ? 'daily' : 'global');
+      });
+
+      document.getElementById('btnLbTabGlobal').addEventListener('click', function () {
+        sfx.unlock();
+        openLeaderboard('global');
+      });
+
+      document.getElementById('btnLbTabDaily').addEventListener('click', function () {
+        sfx.unlock();
+        openLeaderboard('daily');
       });
 
       document.getElementById('btnCloseLeaderboard').addEventListener('click', function () {
@@ -5039,9 +5181,18 @@
         if (!val) return;
         saveData.playerName = val;
         saveProgress();
+        var todayInfo = getTodayDailyInfo();
+        if (saveData.lastDailyDate === todayInfo.key && saveData.dailyBestTime > 0) {
+          fetch(FIREBASE_DB_URL + '/daily_leaderboard/' + todayInfo.key + '/' + encodeURIComponent(saveData.playerId) + '.json', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: getDisplayAgentName() })
+          }).catch(function () {});
+        }
         showToast(t('tNameSaved'));
-        openLeaderboard();
+        openLeaderboard(activeLeaderboardTab);
       });
+
 
       document.getElementById('btnSkipTutorial').addEventListener('click', function () {
         saveData.tutorialDone = true;
