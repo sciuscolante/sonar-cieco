@@ -1845,6 +1845,9 @@
         showOverlay('finaleOverlay', false);
         showOverlay('dailyLoadoutOverlay', false);
         showOverlay('profileOverlay', false);
+                showOverlay('endlessHubOverlay', false);
+        showOverlay('endlessCardsOverlay', false);
+
 
 
 
@@ -2566,10 +2569,10 @@
         var subIdx = isDaily ? ((dailySeed % 10) + 1) : (((levelNum - 1) % 10) + 1);
 
         var waveFactor = subIdx <= 2 ? 0.72 : (subIdx >= 8 ? 1.24 : 0.92 + (subIdx - 3) * 0.05);
-        var rng = createRng(isDaily ? dailySeed : (isEndless ? (900000 + endlessFloor * 1337) : (levelNum * 7919 + 42)));
+                if (isEndless) endlessModifier = pickEndlessModifier(endlessFloor);
+        var rng = createRng(isDaily ? dailySeed : (isEndless ? (endlessRunSeed + endlessFloor * 1337) : (levelNum * 7919 + 42)));
+        var hasTwoChests = (chapterId === 6 || chapterId === 9 || chapterId === 10 || (isEndless && endlessModifier === 'DOUBLE_CHEST'));
 
-
-        var hasTwoChests = (chapterId === 6 || chapterId === 9 || chapterId === 10 || (isEndless && endlessFloor % 3 === 0));
         var cols = 15 + Math.floor((effectiveLvl - 1) / 14) * 2;
         var rows = 11 + Math.floor((effectiveLvl - 1) / 18) * 2;
         if (hasTwoChests) {
@@ -2779,7 +2782,8 @@
           }
         }
 
-                var isBossLevel = !isEndless && levelNum === 100;
+                        var isBossLevel = (!isEndless && levelNum === 100) || (isEndless && endlessFloor % 10 === 0);
+
         var baseGuardCount = isBossLevel ? 1 : Math.min(6, Math.max(1, Math.round((1 + Math.floor(subIdx / 3) + Math.floor(chapterId / 3)) * (subIdx === 1 ? 0.75 : 1))));
         var baseGuardPool = walkable.filter(function (c) {
           return distStart[c.y][c.x] >= 5 &&
@@ -3301,6 +3305,12 @@
           missionCharges.flash = saveData.invFlash + proBonus;
           missionCharges.emp = saveData.invEmp + proBonus;
           missionCharges.ghost = saveData.invGhost + proBonus;
+                            if (isEndlessMode) {
+            missionCharges.decoy += endlessPerks.bonusDecoy;
+            missionCharges.flash += endlessPerks.bonusFlash;
+            missionCharges.emp += endlessPerks.bonusEmp;
+          }
+
         }
 
 
@@ -3670,6 +3680,10 @@
         vibrate(chargeRatio > 0.5 ? 35 : 14);
 
         emitSonar(player.x, player.y, radius, col, noise, true, false, false);
+                if (isEndlessMode && endlessPerks.startGhost > 0) {
+          ghostTimer = Math.max(ghostTimer, endlessPerks.startGhost * 2.5);
+        }
+
       }
 
       function useGadget(type) {
@@ -3915,7 +3929,8 @@
           my += joystick.dy;
         }
 
-        var speedMult = ghostTimer > 0 ? 1.26 : 1.0;
+                var speedMult = (ghostTimer > 0 ? 1.26 : 1.0) * (isEndlessMode ? (1 + endlessPerks.moveSpeed * 0.1) : 1.0);
+
         var mag = Math.hypot(mx, my);
         if (mag > 0.05) {
           var norm = mag > 1 ? 1 / mag : 1;
@@ -3980,7 +3995,8 @@
             if (c.hacked) continue;
             if (Math.hypot(player.x - c.x, player.y - c.y) < 44) {
               activelyHackingChest = c;
-              c.progress += dt;
+                            c.progress += dt * (isEndlessMode ? (1 + endlessPerks.hackSpeed * 0.25) : 1.0);
+
               hackTickTimer -= dt;
               if (hackTickTimer <= 0) {
                 hackTickTimer = 0.6;
@@ -4150,7 +4166,8 @@
             g.blinkTimer -= g.blinkPeriod;
           }
           var blinkDur = g.type === 'SILENT_WRAITH' ? 0.5 : 0.95;
-          g.blinkAlpha = g.blinkTimer < blinkDur ? Math.sin((g.blinkTimer / blinkDur) * Math.PI) : 0;
+                    g.blinkAlpha = (isEndlessMode && endlessModifier === 'BLACKOUT') ? 0 : (g.blinkTimer < blinkDur ? Math.sin((g.blinkTimer / blinkDur) * Math.PI) : 0);
+
 
           var alwaysLitType = (g.type === 'SPOTLIGHT' || g.type === 'OMEGA_COLOSSUS' || g.type === 'OMEGA_BOSS');
           if (!alwaysLitType) {
@@ -5270,16 +5287,10 @@
           }
           saveProgress();
           syncScoreToFirebase();
-                 checkAndUnlockMedals();
-
-
-          document.getElementById('victoryHeading').textContent = t('vicFloor', { n: level.endlessFloor });
-          document.getElementById('vicStatPulses').innerHTML = '<span>' + t('vicPulses') + '</span><span>' + pulsesUsed + '</span>';
-          document.getElementById('vicStatStealth').innerHTML = '<span>' + t('endlessRecPrefix') + '</span><span>' + t('floorWord') + ' ' + saveData.endlessBest + '</span>';
-          document.getElementById('btnNextMission').textContent = t('vicNextFloor', { n: nextFloor });
-          showOverlay('endOverlay', true);
+          checkAndUnlockMedals();
+          openEndlessCardDraft(level.endlessFloor);
           return;
-        }
+        } 
 
         if (level.levelNum >= saveData.maxUnlockedLevel && level.levelNum < 100) {
           saveData.maxUnlockedLevel = level.levelNum + 1;
@@ -5773,7 +5784,8 @@
           return;
         }
         hideAllOverlays();
-        startMission(1, true, 1, true);
+                openEndlessHub();
+
       });
 
       document.getElementById('btnHudStore').addEventListener('click', function () {
@@ -5860,7 +5872,12 @@
           if (isDailyMode) {
             openDailyLoadout();
           } else {
-            startMission(currentLevelNum, isEndlessMode, endlessFloor, true, false);
+                        if (isEndlessMode) {
+              resetEndlessRun(getEndlessCheckpointForFloor(endlessFloor));
+            } else {
+              startMission(currentLevelNum, false, 1, true, false);
+            }
+
           }
         });
       });
@@ -6076,187 +6093,11 @@
           }
         });
       }
-      // -------------------------------------------------------
-      // 15B. COLPO INFINITO ROGUELITE (CHECKPOINT, CARTE, IMPREVISTI)
-      // -------------------------------------------------------
-      var endlessRunSeed = Math.floor(Math.random() * 900000) + 100000;
-      var endlessSelectedCheckpoint = 1;
-      var endlessModifier = 'NONE';
-      var endlessPerks = { hackSpeed: 0, moveSpeed: 0, startGhost: 0, bonusDecoy: 0, bonusFlash: 0, bonusEmp: 0 };
 
-      var ENDLESS_MODIFIERS = {
-        NONE: { label: 'Standard', desc: '' },
-        DOUBLE_CHEST: { label: '⚠️ DOPPIO FORZIERE', desc: '2 forzieri da scassinare in questo piano!' },
-        HIGH_ALERT: { label: '⚠️ ALLERTA MASSIMA', desc: 'Guardie +14% più veloci in questo piano!' },
-        BLACKOUT: { label: '⚠️ BLACKOUT', desc: 'Le guardie non lampeggiano nel buio!' }
-      };
 
-      var ENDLESS_CARDS = [
-        {
-          id: 'hack',
-          icon: '🔓',
-          title: 'Scasso Lampo',
-          desc: 'Scassini i forzieri il 25% più velocemente per tutta la run.',
-          color: 'border-amber-400/60 text-amber-300',
-          apply: function () { endlessPerks.hackSpeed++; }
-        },
-        {
-          id: 'speed',
-          icon: '👟',
-          title: 'Suole Rapide',
-          desc: 'Velocità di movimento +10% per tutta la run.',
-          color: 'border-cyan-400/60 text-cyan-300',
-          apply: function () { endlessPerks.moveSpeed++; }
-        },
-        {
-          id: 'ghostStart',
-          icon: '👻',
-          title: 'Partenza Fantasma',
-          desc: 'Inizi ogni piano con +2.5s di Passo Fantasma gratuito.',
-          color: 'border-purple-400/60 text-purple-300',
-          apply: function () { endlessPerks.startGhost++; }
-        },
-        {
-          id: 'flashKit',
-          icon: '☀️',
-          title: 'Rifornimento Flash',
-          desc: '+1 carica extra di Flash-Sonar per questa run.',
-          color: 'border-amber-400/60 text-amber-300',
-          apply: function () { endlessPerks.bonusFlash++; }
-        },
-        {
-          id: 'empKit',
-          icon: '⚡',
-          title: 'Rifornimento EMP',
-          desc: '+1 carica extra di Campo EMP per questa run.',
-          color: 'border-sky-400/60 text-sky-300',
-          apply: function () { endlessPerks.bonusEmp++; }
-        },
-        {
-          id: 'decoyKit',
-          icon: '📡',
-          title: 'Rifornimento Esche',
-          desc: '+2 Esche Sonore extra per questa run.',
-          color: 'border-emerald-400/60 text-emerald-300',
-          apply: function () { endlessPerks.bonusDecoy += 2; }
-        }
-      ];
 
-      function getEndlessCheckpointForFloor(fl) {
-        if (fl < 10) return 1;
-        return Math.floor(fl / 10) * 10;
-      }
 
-      function getUnlockedEndlessCheckpoints() {
-        var list = [1];
-        var best = saveData.endlessBest || 1;
-        for (var cp = 10; cp <= best; cp += 10) {
-          list.push(cp);
-        }
-        return list;
-      }
 
-      function resetEndlessRun(startFloor) {
-        endlessRunSeed = Math.floor(Math.random() * 900000) + 100000;
-        endlessModifier = 'NONE';
-        endlessPerks = { hackSpeed: 0, moveSpeed: 0, startGhost: 0, bonusDecoy: 0, bonusFlash: 0, bonusEmp: 0 };
-        hideAllOverlays();
-        startMission(1, true, startFloor || 1, true, false);
-      }
-
-      function pickEndlessModifier(fl) {
-        if (fl < 3 || fl % 10 === 0) return 'NONE';
-        var pool = ['NONE', 'DOUBLE_CHEST', 'HIGH_ALERT', 'BLACKOUT'];
-        return pool[Math.floor(Math.random() * pool.length)];
-      }
-
-      function openEndlessHub() {
-        var best = saveData.endlessBest || 1;
-        var cps = getUnlockedEndlessCheckpoints();
-        if (cps.indexOf(endlessSelectedCheckpoint) === -1) {
-          endlessSelectedCheckpoint = cps[cps.length - 1];
-        }
-        document.getElementById('endlessHubBestLabel').textContent = 'Record: Piano ' + best;
-
-        var grid = document.getElementById('endlessCheckpointsGrid');
-        grid.innerHTML = '';
-        cps.forEach(function (cp) {
-          var active = cp === endlessSelectedCheckpoint;
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'px-3 py-2 rounded-xl font-mono-tech text-xs font-extrabold border active:scale-95 ' + (
-            active
-              ? 'bg-purple-500/30 border-purple-400 text-white shadow'
-              : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
-          );
-          btn.textContent = cp === 1 ? 'Piano 1' : ('🏁 Piano ' + cp);
-          btn.addEventListener('click', function () {
-            endlessSelectedCheckpoint = cp;
-            openEndlessHub();
-          });
-          grid.appendChild(btn);
-        });
-
-        document.getElementById('btnLaunchEndlessRun').textContent =
-          '∞ INIZIA SCALATA DAL PIANO ' + endlessSelectedCheckpoint + ' →';
-        showOverlay('endlessHubOverlay', true);
-      }
-
-      function openEndlessCardDraft(clearedFloor) {
-        var nextFloor = clearedFloor + 1;
-        var isBossCleared = (clearedFloor % 10 === 0);
-        document.getElementById('endlessCardBadge').textContent = isBossCleared
-          ? ('👑 BOSS PIANO ' + clearedFloor + ' SCONFITTO • CHECKPOINT SBLOCCATO!')
-          : ('PIANO ' + clearedFloor + ' SUPERATO • +50 PT');
-        document.getElementById('endlessCardSub').textContent =
-          'Valido per tutta la run attuale • Prossimo: Piano ' + nextFloor + (nextFloor % 10 === 0 ? ' (👑 BOSS!)' : '');
-
-        var copy = ENDLESS_CARDS.slice();
-        for (var i = copy.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var tmp = copy[i]; copy[i] = copy[j]; copy[j] = tmp;
-        }
-        var picks = copy.slice(0, 3);
-
-        var grid = document.getElementById('endlessCardsGrid');
-        grid.innerHTML = '';
-        picks.forEach(function (card) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'w-full p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border ' + card.color + ' flex items-center gap-3 active:scale-95';
-          b.innerHTML =
-            '<span class="text-2xl shrink-0">' + card.icon + '</span>' +
-            '<div>' +
-              '<div class="text-sm font-extrabold">' + card.title + '</div>' +
-              '<div class="text-[11px] text-slate-400 mt-0.5">' + card.desc + '</div>' +
-            '</div>';
-          b.addEventListener('click', function () {
-            sfx.victory();
-            card.apply();
-            showOverlay('endlessCardsOverlay', false);
-            startMission(1, true, nextFloor, true, false);
-          });
-          grid.appendChild(b);
-        });
-
-        var activeList = [];
-        if (endlessPerks.hackSpeed > 0) activeList.push('🔓 Scasso ×' + endlessPerks.hackSpeed);
-        if (endlessPerks.moveSpeed > 0) activeList.push('👟 Velocità +' + (endlessPerks.moveSpeed * 10) + '%');
-        if (endlessPerks.startGhost > 0) activeList.push('👻 Fantasma ' + (endlessPerks.startGhost * 2.5).toFixed(1) + 's');
-        document.getElementById('endlessActivePerksBar').textContent =
-          'Potenziamenti attivi: ' + (activeList.length > 0 ? activeList.join(' • ') : 'nessuno');
-
-        showOverlay('endlessCardsOverlay', true);
-      }
-
-      document.getElementById('btnCloseEndlessHub').addEventListener('click', function () {
-        showOverlay('endlessHubOverlay', false);
-      });
-
-      document.getElementById('btnLaunchEndlessRun').addEventListener('click', function () {
-        sfx.unlock();
-        resetEndlessRun(endlessSelectedCheckpoint);
-      });
       // -------------------------------------------------------
       // 15B. COLPO INFINITO ROGUELITE (CHECKPOINT, CARTE, IMPREVISTI)
       // -------------------------------------------------------
