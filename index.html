@@ -3891,7 +3891,8 @@
             document.getElementById('ghostBuffLabel').textContent = t('ghostPill', { s: ghostTimer.toFixed(1) });
           } else {
             gPill.classList.add('hidden');
-            if (rescueResumeChasePending) {
+                        if (rescueResumeChasePending || phase === 2) {
+
               rescueResumeChasePending = false;
               sfx.chase();
               for (var rci = 0; rci < guards.length; rci++) {
@@ -6231,6 +6232,8 @@
       }
 
       function openEndlessCardDraft(clearedFloor) {
+                endlessPerks.startGhost = 0;
+
         var nextFloor = clearedFloor + 1;
         var isBossCleared = (clearedFloor % 10 === 0);
         document.getElementById('endlessCardBadge').textContent = isBossCleared
