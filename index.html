@@ -3480,9 +3480,7 @@
         updateTutorialBanner();
         sfx.sonar(0.15);
         emitSonar(player.x, player.y, 190, getSonarColor(), 0, false, false, false);
-                if (isEndlessMode && endlessPerks.startGhost > 0) {
-          ghostTimer = Math.max(ghostTimer, endlessPerks.startGhost * 2.5);
-        }
+                
 
       }
 
@@ -5962,7 +5960,8 @@
       document.getElementById('btnFinaleEndless').addEventListener('click', function () {
         sfx.unlock();
         hideAllOverlays();
-        startMission(1, true, 1, true);
+                resetEndlessRun(1);
+
       });
 
 
