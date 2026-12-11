@@ -4018,6 +4018,9 @@
               if (c.progress >= 3.0) {
                 c.hacked = true;
                 spawnBurst(c.x, c.y, '#fbbf24', 24, 145);
+                if (isEndlessMode && endlessPerks.startGhost > 0) {
+                  ghostTimer = Math.max(ghostTimer, endlessPerks.startGhost * 2.5);
+                }
 
                 sfx.victory();
                 showToast(level.chests.every(function (ch) { return ch.hacked; }) ? t('tChestDone') : t('tChestFirst'));
@@ -5769,7 +5772,9 @@
 
       document.getElementById('btnHudLevels').addEventListener('click', function () {
         sfx.unlock();
-        openLevels(level ? level.chapterId : 1);
+                if (isEndlessMode) openEndlessHub();
+        else openLevels(level ? level.chapterId : 1);
+
       });
 
       document.getElementById('btnCloseLevels').addEventListener('click', function () {
@@ -6135,8 +6140,8 @@
         {
           id: 'ghostStart',
           icon: '👻',
-          title: 'Partenza Fantasma',
-          desc: 'Inizi ogni piano con +2.5s di Passo Fantasma gratuito.',
+          title: 'Fuga Fantasma',
+          desc: 'Quando apri un forziere attivi +2.5s di Passo Fantasma automatico.',
           color: 'border-purple-400/60 text-purple-300',
           apply: function () { endlessPerks.startGhost++; }
         },
