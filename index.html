@@ -5327,9 +5327,8 @@
         var gadgetLabels = { flash: '☀️ Flash-Sonar', emp: '⚡ Campo EMP', ghost: '👻 Passo Fantasma' };
         var gLabel = gadgetLabels[selectedDailyGadget] || '📡 Base';
         var streak = getCurrentActiveStreak();
-        var gameUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
-          ? '\n' + window.location.origin + window.location.pathname
-          : '';
+        var gameUrl = '\nhttps://play.google.com/store/apps/details?id=io.github.sciuscolante.sonarcieco';
+
         var shareText =
           '📅 SONAR CIECO • Colpo del ' + today.key + '\n' +
           '⏱ ' + lastDailyRunTime.toFixed(1) + 's | 📡 ' + lastDailyRunPulses + ' impulsi | ' + gLabel + '\n' +
