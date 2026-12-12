@@ -2853,7 +2853,8 @@
 
           var speedBase = (gType === 'FAST_SENTINEL' ? 94 : (gType === 'OMEGA_BOSS' ? 86 : 74)) * (isBossLevel ? 1.0 : waveFactor);
           var finalSpeed = speedBase;
-          if (gType === 'SPOTLIGHT') finalSpeed = speedBase * 0.76;
+                    if (gType === 'SPOTLIGHT') finalSpeed = speedBase * 0.92;
+
           else if (gType === 'VAULT_WARDEN') finalSpeed = speedBase * 0.92;
           else if (gType === 'OMEGA_COLOSSUS') finalSpeed = speedBase * 0.85;
           else if (gType === 'JAMMER' || gType === 'RADAR_SENTINEL') finalSpeed = speedBase * 0.88;
@@ -6125,7 +6126,7 @@
           id: 'hack',
           icon: '🔓',
           title: 'Scasso Lampo',
-          desc: 'Scassini i forzieri il 25% più velocemente per tutta la run.',
+          desc: 'Scassini i forzieri il 25% più velocemente per il prossimo piano.',
           color: 'border-amber-400/60 text-amber-300',
           apply: function () { endlessPerks.hackSpeed++; }
         },
@@ -6133,7 +6134,7 @@
           id: 'speed',
           icon: '👟',
           title: 'Suole Rapide',
-          desc: 'Velocità di movimento +10% per tutta la run.',
+          desc: 'Velocità di movimento +10% per il prossimo piano.',
           color: 'border-cyan-400/60 text-cyan-300',
           apply: function () { endlessPerks.moveSpeed++; }
         },
@@ -6149,7 +6150,7 @@
           id: 'flashKit',
           icon: '☀️',
           title: 'Rifornimento Flash',
-          desc: '+1 carica extra di Flash-Sonar per questa run.',
+          desc: '+1 carica extra di Flash-Sonar per il prossimo piano.',
           color: 'border-amber-400/60 text-amber-300',
           apply: function () { endlessPerks.bonusFlash++; }
         },
@@ -6157,7 +6158,7 @@
           id: 'empKit',
           icon: '⚡',
           title: 'Rifornimento EMP',
-          desc: '+1 carica extra di Campo EMP per questa run.',
+          desc: '+1 carica extra di Campo EMP per il prossimo piano.',
           color: 'border-sky-400/60 text-sky-300',
           apply: function () { endlessPerks.bonusEmp++; }
         },
@@ -6165,7 +6166,7 @@
           id: 'decoyKit',
           icon: '📡',
           title: 'Rifornimento Esche',
-          desc: '+2 Esche Sonore extra per questa run.',
+          desc: '+2 Esche Sonore extra per il prossimo piano.',
           color: 'border-emerald-400/60 text-emerald-300',
           apply: function () { endlessPerks.bonusDecoy += 2; }
         }
@@ -6232,15 +6233,16 @@
       }
 
       function openEndlessCardDraft(clearedFloor) {
-                endlessPerks.startGhost = 0;
+                        endlessPerks = { hackSpeed: 0, moveSpeed: 0, startGhost: 0, bonusDecoy: 0, bonusFlash: 0, bonusEmp: 0 };
+
 
         var nextFloor = clearedFloor + 1;
         var isBossCleared = (clearedFloor % 10 === 0);
         document.getElementById('endlessCardBadge').textContent = isBossCleared
           ? ('👑 BOSS PIANO ' + clearedFloor + ' SCONFITTO • CHECKPOINT SBLOCCATO!')
           : ('PIANO ' + clearedFloor + ' SUPERATO • +50 PT');
-        document.getElementById('endlessCardSub').textContent =
-          'Valido per tutta la run attuale • Prossimo: Piano ' + nextFloor + (nextFloor % 10 === 0 ? ' (👑 BOSS!)' : '');
+                document.getElementById('endlessCardSub').textContent =
+          'Valido solo per il prossimo piano • Prossimo: Piano ' + nextFloor + (nextFloor % 10 === 0 ? ' (👑 BOSS!)' : '');
 
         var copy = ENDLESS_CARDS.slice();
         for (var i = copy.length - 1; i > 0; i--) {
