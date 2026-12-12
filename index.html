@@ -954,341 +954,11 @@
 
       var FIREBASE_DB_URL = 'https://sonar-cieco-default-rtdb.europe-west1.firebasedatabase.app';
 
-      // -------------------------------------------------------
-      // 1. TRANSLATION DICTIONARY (IT / EN)
-      // -------------------------------------------------------
-      var I18N = {
-        it: {
-          howToBtn: 'COME SI GIOCA',
-          rankBtn: 'CLASSIFICA',
-          badgeTop: '100 LIVELLI • 10 CAPITOLI • COLPO INFINITO',
-          titleHtml: 'SONAR <span class="text-cyan-400">CIECO</span>',
-          subtitle: 'COLPO AL BUIO — INFILTRAZIONE ACUSTICA',
-          chapterLabel: 'CAPITOLO {id} • LIVELLI {range}',
-          rule1: '<strong class="text-sky-300">Mappa Pre-Colpo:</strong> Memorizza uscita, forzieri e guardie prima del buio.',
-          rule2: '<strong class="text-rose-300">Segnali Guardie:</strong> Lampeggiano ogni 3-5s; mostrano <strong class="text-rose-400">!</strong> rosso se ti inseguono.',
-          rule3: '<strong class="text-amber-300">Obiettivo:</strong> Scassina il forziere (3s) e scappa verso l\'uscita verde.',
-          playNow: 'GIOCA ORA',
-          levelsBtn: '100 LIVELLI',
-          storeBtn: '★ NEGOZIO & PRO',
-          hudStore: 'NEGOZIO / PRO',
-          hudStorePro: '★ PRO ATTIVO',
-          hudCap: 'CAP ',
-          hudLvl: 'LIV ',
-          hudEndless: 'INFINITO',
-          hudFloor: 'PIANO ',
-          phaseBriefing: 'RADAR PRE-COLPO',
-          phaseHacking: 'SCASSO IN CORSO...',
-          phaseFindChest: '1. TROVA IL FORZIERE',
-          phaseFindChests: '1. TROVA {n} FORZIERI',
-          phaseEscape: '2. CORRI ALL\'USCITA!',
-          briefingTitle: 'RADAR TATTICO PRE-COLPO',
-          briefingStart: 'INIZIA SUBITO →',
-          briefingStep1: '1/3 POSIZIONE <span class="text-emerald-400">USCITA DI FUGA</span>',
-          briefingStep2One: '2/3 BERSAGLIO: <span class="text-amber-400">FORZIERE DA SCASSINARE</span>',
-          briefingStep2Many: '2/3 BERSAGLIO: <span class="text-amber-400">2 FORZIERI DA SCASSINARE</span>',
-          briefingStep3: '3/3 POSIZIONE DELLE <span class="text-rose-400">{n} GUARDIE (!)</span>',
-          briefingThreats: 'MINACCE: {n} GUARDIE [{list}]',
-          gDecoy: 'ESCA<br>SONORA',
-          gFlash: 'FLASH<br>SONAR',
-          gEmp: 'CAMPO<br>EMP',
-          gGhost: 'PASSO<br>FANTASMA',
-          sonarBtn: 'IMPULSO',
-          sonarHint: 'Tocca: Sussurro | Tieni: Eco',
-          ghostPill: '👻 PASSO FANTASMA: {s}s',
-          skipTut: 'SALTA',
-          tut1: 'Tocca il tasto IMPULSO in basso a destra per vedere i muri al buio!',
-          tut2: 'Trascina sullo schermo (o usa WASD) e raggiungi il Forziere dorato!',
-          tut3: 'Forziere aperto! Evita le guardie e corri verso l\'Uscita verde!',
-          levelsTitle: 'SELEZIONA MISSIONE',
-          levelsSub: 'Supera ogni livello in ordine per sbloccare il successivo',
-          endlessTitle: '∞ COLPO INFINITO',
-          endlessRecPrefix: 'Record:',
-          endlessPlay: 'GIOCA INFINITO',
-          floorWord: 'Piano',
-          chUnlocked: 'CAPITOLO SBLOCCATO ✓',
-          chUnlockBtn: 'Sblocca Capitolo {id} (0,99 €) + 5 Gadget',
-          storeTitle: 'NEGOZIO TATTICO',
-          storeSub: 'Potenzia il tuo arsenale e scala la classifica mondiale',
-          invDecoy: 'ESCHE+',
-          invGhost: 'FANTASMA',
-          invPlan: 'PIANO',
-          storeGuideTitle: 'COSA FA OGNI GADGET',
-          storeDescDecoy: '<strong class="text-cyan-300">Esca Sonora:</strong> Attira lontano le sentinelle verso il punto d\'impatto.',
-          storeDescFlash: '<strong class="text-amber-300">Flash-Sonar:</strong> Illumina tutta la mappa per 3.8s e stordisce le guardie vicine.',
-          storeDescEmp: '<strong class="text-sky-300">Campo EMP:</strong> Paralizza le sentinelle vicine per 4.8s.',
-          storeDescGhost: '<strong class="text-purple-300">Passo Fantasma:</strong> Ti rende silenzioso, invisibile e più veloce per 5.5s.',
-          bestOffer: 'MIGLIOR OFFERTA',
-          proTitle: 'Pass Completo PRO "Sblocca Tutto"',
-          proList: '<li>✓ Sblocca subito <b>tutti i 10 Capitoli</b> + <b>Colpo Infinito</b></li><li>✓ <b>+1 carica ricaricabile gratis</b> a ogni missione di Esca, Flash, EMP e Fantasma</li><li>✓ <b>Briefing Esteso</b> + <b>Skin Sonar</b> + <b>Zero Pubblicità</b></li>',
-          skinsTitle: 'SKIN ONDE SONAR (ESCLUSIVA PRO):',
-          chSkipOffer: 'Sblocco Capitolo {id} (Liv. {range})',
-          allChUnlocked: 'Tutti i 10 Capitoli Sbloccati!',
-          chSkipDesc: 'Sblocca subito il capitolo successivo + <b>Kit Sopravvivenza</b> (+2 Esche, +1 EMP, +1 Flash, +1 Fantasma).',
-          arsenalTitle: 'Pacchetto Arsenale Tattico',
-          arsenalDesc: 'Scorta immediata di <b>20 Gadget</b> (+5 Esche, +5 EMP, +5 Flash, +5 Fantasma).',
-          noAdsTitle: 'Rimozione Pubblicità (No Ads)',
-          noAdsDesc: 'Elimina gli annunci automatici tra una partita e l\'altra.',
-          activeCheck: 'ATTIVO ✓',
-          completeCheck: 'COMPLETO ✓',
-          skinUse: 'USA',
-          skinInUse: 'IN USO',
-          gameOverTitle: 'SCOPERTO!',
-          adRescueBtn: '🎬 GUARDA SPOT (GRATIS) → EMP + FANTASMA 4s',
-          adLoading: 'Caricamento spot in corso...',
-          retryBtn: 'RIPROVA LIVELLO',
-          failStoreBtn: '★ POTENZIA ARSENALE O SALTA CAPITOLO',
-          vicBadge: 'MISSIONE COMPLETATA',
-          vicFloor: 'PIANO {n} SUPERATO!',
-          vicLevel: 'LIVELLO {n}/100 COMPLETATO!',
-          vicGoal: '1. Bottino recuperato & fuga',
-          vicPulses: '2. Impulsi sonar (max 16)',
-          vicStealth: '3. Forziere aperto senza impulsi',
-          vicNextFloor: 'SCENDI AL PIANO {n} →',
-          vicNextLvl: 'LIVELLO {n} →',
-          vicBack1: 'TORNA AL LIVELLO 1',
-          vicRankBtn: '🏆 VEDI POSIZIONE IN CLASSIFICA',
-          capSpotlight: 'Un Drone Faro ti ha inquadrato e catturato!',
-          capEcho: 'Un Eco-Cacciatore ti ha raggiunto durante il colpo!',
-          capGuard: 'Una guardia ti ha toccato e catturato!',
-          tMuteZone: 'Zona Anecoica: suono assorbito!',
-          tPressStart: 'Premi INIZIA SUBITO per giocare!',
-          tNoCharges: 'Cariche esaurite! Apri il Negozio per ricaricare.',
-          tDecoyThrown: 'Esca Sonora lanciata! Le guardie vicine vengono attirate.',
-          tFlashUsed: 'Granata Flash-Sonar: mappa illuminata per 3.8s!',
-          tEmpUsed: 'Campo EMP: {n} guardie paralizzate per 4.8s!',
-          tGhostUsed: 'Passo Fantasma attivo: invisibile per 5.5s!',
-          tGlassStep: 'Vetro calpestato! Rumore rilevato!',
-          tChestDone: 'Forziere aperto! Corri verso l\'Uscita verde!',
-          tChestFirst: 'Primo forziere aperto! Trova il secondo!',
-          tGuardLost: 'Sentinella seminata!',
-          tLevelLocked: 'Devi prima completare il Livello {n}!',
-          tChapterLocked: 'Capitolo {id} bloccato! Completa i precedenti o sbloccalo a 0,99 €.',
-          tChapterBought: 'Capitolo {id} sbloccato + Kit Sopravvivenza (+5 Gadget)!',
-          tProBought: '★ PASS PRO ATTIVATO! Tutti i capitoli e Colpo Infinito sbloccati!',
-          tArsenalBought: 'Arsenale aggiunto: +5 Esche, +5 Flash, +5 EMP, +5 Fantasma!',
-          tNoAdsBought: 'Pubblicità automatica rimossa con successo!',
-          tSkinNeedPro: 'Passa a PRO (3,99 €) per sbloccare tutte le Skin Sonar!',
-          tSkinSet: 'Skin Sonar impostata: {name}',
-          tEndlessNeedPro: 'La Modalità Colpo Infinito è inclusa nel Pass PRO (3,99 €)!',
-          tAudioOn: 'Audio attivato',
-          tAudioOff: 'Audio disattivato',
-          tEmpRescue: 'EMP + PASSO FANTASMA (4s)! Scappa prima che riprendano la caccia!',
-          tRescueChaseResume: 'Passo Fantasma finito: le guardie riprendono l\'inseguimento!',
-          tNameSaved: 'Nome Agente salvato e sincronizzato!',
-          tLangSwitched: 'Lingua impostata: Italiano',
-          howToTitle: 'COME SI GIOCA',
-          howToBtnOk: 'HO CAPITO, INIZIA!',
-          howToHtml:
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-cyan-300">1. Movimento & Sonar</strong><p class="text-slate-300 mt-1">Trascina il dito sullo schermo (o usa <b>WASD / Frecce</b>) per muoverti. <b>Tocca IMPULSO</b> per un sussurro silenzioso, oppure <b>tieni premuto</b> per un\'onda ampia che rivela più stanza ma attira le guardie vicine.</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Fasi del Colpo</strong><p class="text-slate-300 mt-1">Memorizza la mappa nel radar iniziale. Avvicinati al <b>Forziere dorato</b> e resta fermo 3 secondi per scassinarlo (attirando le guardie!), poi corri verso l\'<b>Uscita verde</b>. Se apri il forziere senza emettere impulsi ottieni la 3ª stella!</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-rose-300">3. Guardie e Fuga</strong><p class="text-slate-300 mt-1">I suoni lontani insospettiscono le guardie (<b class="text-amber-400">?</b>), quelli molto vicini fanno partire l\'inseguimento (<b class="text-rose-400">!</b>). Prima dello scasso puoi seminarle allontanandoti o resistendo per 10–15 secondi senza fare altro rumore!</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-purple-300">4. Gadget Tattici</strong><ul class="text-slate-300 mt-1 space-y-1"><li>📡 <b>Esca Sonora:</b> lancia un distrattore che attira lontano le sentinelle.</li><li>☀️ <b>Flash-Sonar:</b> illumina tutta la mappa per 3.8s e stordisce i nemici vicini.</li><li>⚡ <b>Campo EMP:</b> paralizza le guardie vicine per 4.8s.</li><li>👻 <b>Passo Fantasma:</b> silenzioso e invisibile per 5.5s.</li></ul></div>',
-          lbTitle: '🏆 CLASSIFICA MONDIALE',
-          lbSub: 'Punteggio = Livelli × 100 + Stelle × 25 + Infinito × 50',
-          lbPlaceholder: 'Inserisci Nome Agente...',
-          lbSave: 'SALVA',
-          lbMyRankTag: 'LA TUA POSIZIONE MONDIALE',
-          lbOfAgents: 'su {n} agenti',
-          lbLoading: 'Caricamento classifica mondiale...',
-          lbOffline: 'Classifica non raggiungibile (controlla la connessione).',
-          lbEmpty: 'Nessun agente ancora in classifica. Completa il Livello 1 per essere il #1!',
-          lbYouBadge: 'TU',
-          mapYou: 'TU',
-          mapExit: '1. USCITA',
-          mapChest: '2. FORZIERE',
-          guardNames: {
-            SPOTLIGHT: 'Droni Faro',
-            ECHO_HUNTER: 'Eco-Cacciatori',
-            FAST_SENTINEL: 'Sentinelle Rapide',
-            SENTINEL: 'Sentinelle Cieche'
-          },
-          chapters: [
-            { name: 'Caveau Sotterraneo', desc: 'Sentinelle Cieche: cacciano solo a orecchio.' },
-            { name: 'Laboratorio Criogenico', desc: 'Droni Faro: proiettano coni di luce visibili nel buio.' },
-            { name: 'Reattore Quantistico', desc: 'Eco-Cacciatori: rispondono ai tuoi ping con un urlo sonar.' },
-            { name: 'Ala Museale', desc: 'Pavimenti in Vetro: calpestarli fa rumore ma illumina la sala.' },
-            { name: 'Camera Anecoica', desc: 'Zone Mute Fonoassorbenti: assorbono il tuo sonar.' },
-            { name: 'Bunker Nucleare', desc: 'Doppio Forziere: scassina 2 casseforti prima di fuggire.' },
-            { name: 'Settore Ombra (Elite I)', desc: 'Sentinelle, Droni Faro e Pavimenti in Vetro.' },
-            { name: 'Abisso Criogenico (Elite II)', desc: 'Droni Faro, Eco-Cacciatori e Zone Mute.' },
-            { name: 'Cittadella Quantica (Elite III)', desc: 'Eco-Cacciatori, Vetro, Zone Mute e 2 Forzieri.' },
-            { name: 'Caveau Omega (Finale)', desc: 'La sfida finale con tutte le minacce insieme.' }
-          ],
-          skins: { chapter: 'Adattiva', gold: 'Oro Reale', neon: 'Verde Neon', crimson: 'Cremisi' }
-        },
-        en: {
-          howToBtn: 'HOW TO PLAY',
-          rankBtn: 'RANKING',
-          badgeTop: '100 LEVELS • 10 CHAPTERS • ENDLESS HEIST',
-          titleHtml: 'BLIND <span class="text-cyan-400">SONAR</span>',
-          subtitle: 'DARK HEIST — ACOUSTIC INFILTRATION',
-          chapterLabel: 'CHAPTER {id} • LEVELS {range}',
-          rule1: '<strong class="text-sky-300">Pre-Heist Map:</strong> Memorize exit, vaults, and guards before lights out.',
-          rule2: '<strong class="text-rose-300">Guard Signals:</strong> Blink every 3-5s; show red <strong class="text-rose-400">!</strong> when chasing you.',
-          rule3: '<strong class="text-amber-300">Objective:</strong> Crack the vault (3s) and escape to the green exit.',
-          playNow: 'PLAY NOW',
-          levelsBtn: '100 LEVELS',
-          storeBtn: '★ STORE & PRO',
-          hudStore: 'STORE / PRO',
-          hudStorePro: '★ PRO ACTIVE',
-          hudCap: 'CH ',
-          hudLvl: 'LVL ',
-          hudEndless: 'ENDLESS',
-          hudFloor: 'FLOOR ',
-          phaseBriefing: 'PRE-HEIST RADAR',
-          phaseHacking: 'CRACKING VAULT...',
-          phaseFindChest: '1. FIND THE VAULT',
-          phaseFindChests: '1. FIND {n} VAULTS',
-          phaseEscape: '2. RUN TO THE EXIT!',
-          briefingTitle: 'PRE-HEIST TACTICAL RADAR',
-          briefingStart: 'START NOW →',
-          briefingStep1: '1/3 LOCATING <span class="text-emerald-400">ESCAPE EXIT</span>',
-          briefingStep2One: '2/3 TARGET: <span class="text-amber-400">VAULT TO CRACK</span>',
-          briefingStep2Many: '2/3 TARGET: <span class="text-amber-400">2 VAULTS TO CRACK</span>',
-          briefingStep3: '3/3 TRACKING <span class="text-rose-400">{n} GUARDS (!)</span>',
-          briefingThreats: 'THREATS: {n} GUARDS [{list}]',
-          gDecoy: 'SOUND<br>DECOY',
-          gFlash: 'FLASH<br>SONAR',
-          gEmp: 'EMP<br>FIELD',
-          gGhost: 'GHOST<br>STEP',
-          sonarBtn: 'PULSE',
-          sonarHint: 'Tap: Whisper | Hold: Echo',
-          ghostPill: '👻 GHOST STEP: {s}s',
-          skipTut: 'SKIP',
-          tut1: 'Tap the PULSE button at the bottom-right to reveal walls in the dark!',
-          tut2: 'Drag anywhere on screen (or WASD) and reach the golden Vault!',
-          tut3: 'Vault cracked! Dodge the guards and run to the green Exit!',
-          levelsTitle: 'SELECT MISSION',
-          levelsSub: 'Beat each level in order to unlock the next one',
-          endlessTitle: '∞ ENDLESS HEIST',
-          endlessRecPrefix: 'Best:',
-          endlessPlay: 'PLAY ENDLESS',
-          floorWord: 'Floor',
-          chUnlocked: 'CHAPTER UNLOCKED ✓',
-          chUnlockBtn: 'Unlock Chapter {id} (€0.99) + 5 Gadgets',
-          storeTitle: 'TACTICAL STORE',
-          storeSub: 'Upgrade your arsenal and climb the global leaderboard',
-          invDecoy: 'DECOYS+',
-          invGhost: 'GHOST',
-          invPlan: 'PLAN',
-          storeGuideTitle: 'WHAT EACH GADGET DOES',
-          storeDescDecoy: '<strong class="text-cyan-300">Sound Decoy:</strong> Lures sentinels away toward the impact point.',
-          storeDescFlash: '<strong class="text-amber-300">Flash-Sonar:</strong> Reveals the entire map for 3.8s and stuns nearby guards.',
-          storeDescEmp: '<strong class="text-sky-300">EMP Field:</strong> Paralyzes nearby sentinels for 4.8s.',
-          storeDescGhost: '<strong class="text-purple-300">Ghost Step:</strong> Makes you silent, invisible, and faster for 5.5s.',
-          bestOffer: 'BEST VALUE',
-          proTitle: 'Full PRO Pass "Unlock All"',
-          proList: '<li>✓ Instantly unlock <b>all 10 Chapters</b> + <b>Endless Heist</b></li><li>✓ <b>+1 free rechargeable charge</b> per mission for Decoy, Flash, EMP & Ghost</li><li>✓ <b>Extended Briefing</b> + <b>Sonar Skins</b> + <b>No Ads</b></li>',
-          skinsTitle: 'SONAR WAVE SKINS (PRO EXCLUSIVE):',
-          chSkipOffer: 'Unlock Chapter {id} (Lvl {range})',
-          allChUnlocked: 'All 10 Chapters Unlocked!',
-          chSkipDesc: 'Unlock the next chapter immediately + <b>Survival Kit</b> (+2 Decoys, +1 EMP, +1 Flash, +1 Ghost).',
-          arsenalTitle: 'Tactical Arsenal Pack',
-          arsenalDesc: 'Instant supply of <b>20 Gadgets</b> (+5 Decoys, +5 EMP, +5 Flash, +5 Ghost).',
-          noAdsTitle: 'Remove Ads (No Ads)',
-          noAdsDesc: 'Removes automatic ads between matches.',
-          activeCheck: 'ACTIVE ✓',
-          completeCheck: 'COMPLETE ✓',
-          skinUse: 'USE',
-          skinInUse: 'EQUIPPED',
-          gameOverTitle: 'BUSTED!',
-          adRescueBtn: '🎬 WATCH AD (FREE) → 4s EMP + GHOST',
-          adLoading: 'Loading ad...',
-          retryBtn: 'RETRY LEVEL',
-          failStoreBtn: '★ UPGRADE ARSENAL OR SKIP CHAPTER',
-          vicBadge: 'MISSION COMPLETE',
-          vicFloor: 'FLOOR {n} CLEARED!',
-          vicLevel: 'LEVEL {n}/100 CLEARED!',
-          vicGoal: '1. Loot secured & escaped',
-          vicPulses: '2. Sonar pulses (max 16)',
-          vicStealth: '3. Vault cracked with zero pulses',
-          vicNextFloor: 'DESCEND TO FLOOR {n} →',
-          vicNextLvl: 'LEVEL {n} →',
-          vicBack1: 'BACK TO LEVEL 1',
-          vicRankBtn: '🏆 VIEW GLOBAL RANKING',
-          capSpotlight: 'A Spotlight Drone spotted and caught you!',
-          capEcho: 'An Echo-Hunter tracked you down!',
-          capGuard: 'A guard caught you in the dark!',
-          tMuteZone: 'Anechoic Zone: sound absorbed!',
-          tPressStart: 'Tap START NOW to begin!',
-          tNoCharges: 'Out of charges! Open the Store to restock.',
-          tDecoyThrown: 'Sound Decoy thrown! Nearby guards are lured away.',
-          tFlashUsed: 'Flash-Sonar Grenade: full map revealed for 3.8s!',
-          tEmpUsed: 'EMP Field: {n} guards paralyzed for 4.8s!',
-          tGhostUsed: 'Ghost Step active: invisible for 5.5s!',
-          tGlassStep: 'Glass floor stepped on! Noise alert!',
-          tChestDone: 'Vault cracked! Run to the green Exit!',
-          tChestFirst: 'First vault cracked! Find the second one!',
-          tGuardLost: 'Guard shaken off!',
-          tLevelLocked: 'Complete Level {n} first to unlock this level!',
-          tChapterLocked: 'Chapter {id} is locked! Beat previous levels or unlock for €0.99.',
-          tChapterBought: 'Chapter {id} unlocked + Survival Kit (+5 Gadgets)!',
-          tProBought: '★ PRO PASS ACTIVE! All chapters & Endless Heist unlocked!',
-          tArsenalBought: 'Arsenal added: +5 Decoys, +5 Flash, +5 EMP, +5 Ghost!',
-          tNoAdsBought: 'Automatic ads successfully removed!',
-          tSkinNeedPro: 'Upgrade to PRO (€3.99) to unlock all Sonar Skins!',
-          tSkinSet: 'Sonar Skin set: {name}',
-          tEndlessNeedPro: 'Endless Heist mode is included in the PRO Pass (€3.99)!',
-          tAudioOn: 'Audio enabled',
-          tAudioOff: 'Audio muted',
-          tEmpRescue: 'EMP + GHOST STEP (4s)! Run before they resume the chase!',
-          tRescueChaseResume: 'Ghost Step ended: guards are back on your trail!',
-          tNameSaved: 'Agent Name saved & synced!',
-          tLangSwitched: 'Language set: English',
-          howToTitle: 'HOW TO PLAY',
-          howToBtnOk: 'GOT IT, LET\'S PLAY!',
-          howToHtml:
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-cyan-300">1. Movement & Sonar</strong><p class="text-slate-300 mt-1">Drag anywhere on screen (or use <b>WASD / Arrows</b>) to move. <b>Tap PULSE</b> for a quiet whisper, or <b>Hold</b> for a wide echo that reveals more walls but alerts nearby guards.</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-amber-300">2. Heist Phases</strong><p class="text-slate-300 mt-1">Memorize the pre-heist radar. Stand next to the <b>golden Vault</b> for 3 seconds to crack it (which draws all guards!), then sprint to the <b>green Exit</b>. Crack the vault without emitting pulses to earn the 3rd star!</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-rose-300">3. Guards & Escape</strong><p class="text-slate-300 mt-1">Distant noises make guards suspicious (<b class="text-amber-400">?</b>), while close noises trigger an immediate chase (<b class="text-rose-400">!</b>). Before cracking the vault, shake them off by putting distance between you or evading them for 10–15 seconds!</p></div>' +
-            '<div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3"><strong class="text-purple-300">4. Tactical Gadgets</strong><ul class="text-slate-300 mt-1 space-y-1"><li>📡 <b>Sound Decoy:</b> throws a distractor that lures sentinels away.</li><li>☀️ <b>Flash-Sonar:</b> reveals the entire map for 3.8s and stuns nearby guards.</li><li>⚡ <b>EMP Field:</b> paralyzes nearby guards for 4.8s.</li><li>👻 <b>Ghost Step:</b> silent & invisible for 5.5s.</li></ul></div>',
-          lbTitle: '🏆 GLOBAL LEADERBOARD',
-          lbSub: 'Score = Levels × 100 + Stars × 25 + Endless × 50',
-          lbPlaceholder: 'Enter Agent Name...',
-          lbSave: 'SAVE',
-          lbMyRankTag: 'YOUR GLOBAL RANK',
-          lbOfAgents: 'of {n} agents',
-          lbLoading: 'Loading global rankings...',
-          lbOffline: 'Leaderboard unreachable (check internet connection).',
-          lbEmpty: 'No agents ranked yet. Clear Level 1 to claim #1!',
-          lbYouBadge: 'YOU',
-          mapYou: 'YOU',
-          mapExit: '1. EXIT',
-          mapChest: '2. VAULT',
-          guardNames: {
-            SPOTLIGHT: 'Spotlight Drones',
-            ECHO_HUNTER: 'Echo-Hunters',
-            FAST_SENTINEL: 'Fast Sentinels',
-            SENTINEL: 'Blind Sentinels'
-          },
-          chapters: [
-            { name: 'Underground Vault', desc: 'Blind Sentinels: hunt purely by sound.' },
-            { name: 'Cryo Laboratory', desc: 'Spotlight Drones: cast visible light cones in the dark.' },
-            { name: 'Quantum Reactor', desc: 'Echo-Hunters: answer your pings with a sonic scream.' },
-            { name: 'Museum Wing', desc: 'Glass Floors: stepping makes noise but illuminates the room.' },
-            { name: 'Anechoic Chamber', desc: 'Soundproof Mute Zones: absorb your sonar pulses.' },
-            { name: 'Nuclear Bunker', desc: 'Double Vault: crack 2 safes before escaping.' },
-            { name: 'Shadow Sector (Elite I)', desc: 'Sentinels, Spotlight Drones, and Glass Floors.' },
-            { name: 'Cryo Abyss (Elite II)', desc: 'Spotlight Drones, Echo-Hunters, and Mute Zones.' },
-            { name: 'Quantum Citadel (Elite III)', desc: 'Echo-Hunters, Glass, Mute Zones, and 2 Vaults.' },
-            { name: 'Omega Vault (Finale)', desc: 'The ultimate heist with all threats combined.' }
-          ],
-          skins: { chapter: 'Adaptive', gold: 'Royal Gold', neon: 'Neon Green', crimson: 'Crimson' }
-        }
-      };
 
-      function detectDefaultLang() {
-        try {
-          var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-          return nav.indexOf('it') === 0 ? 'it' : 'en';
-        } catch (e) {
-          return 'it';
-        }
-      }
 
-      // -------------------------------------------------------
-      // 2. SAFE OVERLAY CONTROLLER
+          
+          
+
       // -------------------------------------------------------
       // 1. TRANSLATION DICTIONARY (IT / EN)
       // -------------------------------------------------------
@@ -2138,7 +1808,9 @@
       function updateProfileButtonUI() {
         var btn = document.getElementById('btnMainProfile');
         if (!btn) return;
-        btn.textContent = '🏅 PROFILO AGENTE & MEDAGLIE (' + getUnlockedMedalsCount() + '/' + MEDALS_LIST.length + ')';
+                var isEn = saveData.lang === 'en';
+        btn.textContent = (isEn ? '🏅 AGENT PROFILE & MEDALS (' : '🏅 PROFILO AGENTE & MEDAGLIE (') + getUnlockedMedalsCount() + '/' + MEDALS_LIST.length + ')';
+
       }
 
       function checkAndUnlockMedals() {
@@ -2311,9 +1983,11 @@
         var done = saveData.lastDailyDate === getTodayDailyInfo().key;
         var streak = getCurrentActiveStreak();
         var streakTag = streak > 0 ? ' • 🔥 ' + streak + 'g' : '';
+                var isEn = saveData.lang === 'en';
         btn.innerHTML = done
-          ? '📅 COLPO DEL GIORNO • ✓ ' + (saveData.dailyBestTime ? saveData.dailyBestTime.toFixed(1) + 's' : 'FATTO') + streakTag
-          : '📅 COLPO DEL GIORNO • +1 GADGET GRATIS' + streakTag;
+          ? (isEn ? '📅 DAILY HEIST • ✓ ' : '📅 COLPO DEL GIORNO • ✓ ') + (saveData.dailyBestTime ? saveData.dailyBestTime.toFixed(1) + 's' : (isEn ? 'DONE' : 'FATTO')) + streakTag
+          : (isEn ? '📅 DAILY HEIST • +1 FREE GADGET' : '📅 COLPO DEL GIORNO • +1 GADGET GRATIS') + streakTag;
+
       }
 
 
@@ -3134,6 +2808,8 @@
         updateStartChapterBox();
         updateDailyButtonUI();
         updateProfileButtonUI();
+        applyExtraTranslations();
+
 
 
         updateHud();
@@ -6125,48 +5801,54 @@
         {
           id: 'hack',
           icon: '🔓',
-          title: 'Scasso Lampo',
+          title: 'Scasso Lampo', titleEn: 'Flash Crack',
           desc: 'Scassini i forzieri il 25% più velocemente per il prossimo piano.',
+          descEn: 'Crack vaults 25% faster on the next floor.',
           color: 'border-amber-400/60 text-amber-300',
           apply: function () { endlessPerks.hackSpeed++; }
         },
         {
           id: 'speed',
           icon: '👟',
-          title: 'Suole Rapide',
+          title: 'Suole Rapide', titleEn: 'Swift Soles',
           desc: 'Velocità di movimento +10% per il prossimo piano.',
+          descEn: 'Movement speed +10% on the next floor.',
           color: 'border-cyan-400/60 text-cyan-300',
           apply: function () { endlessPerks.moveSpeed++; }
         },
         {
           id: 'ghostStart',
           icon: '👻',
-          title: 'Fuga Fantasma',
+          title: 'Fuga Fantasma', titleEn: 'Ghost Escape',
           desc: 'Quando apri un forziere attivi +2.5s di Passo Fantasma automatico.',
+          descEn: 'Opening a vault grants +2.5s automatic Ghost Step.',
           color: 'border-purple-400/60 text-purple-300',
           apply: function () { endlessPerks.startGhost++; }
         },
         {
           id: 'flashKit',
           icon: '☀️',
-          title: 'Rifornimento Flash',
+          title: 'Rifornimento Flash', titleEn: 'Flash Resupply',
           desc: '+1 carica extra di Flash-Sonar per il prossimo piano.',
+          descEn: '+1 extra Flash-Sonar charge for the next floor.',
           color: 'border-amber-400/60 text-amber-300',
           apply: function () { endlessPerks.bonusFlash++; }
         },
         {
           id: 'empKit',
           icon: '⚡',
-          title: 'Rifornimento EMP',
+          title: 'Rifornimento EMP', titleEn: 'EMP Resupply',
           desc: '+1 carica extra di Campo EMP per il prossimo piano.',
+          descEn: '+1 extra EMP Field charge for the next floor.',
           color: 'border-sky-400/60 text-sky-300',
           apply: function () { endlessPerks.bonusEmp++; }
         },
         {
           id: 'decoyKit',
           icon: '📡',
-          title: 'Rifornimento Esche',
+          title: 'Rifornimento Esche', titleEn: 'Decoy Resupply',
           desc: '+2 Esche Sonore extra per il prossimo piano.',
+          descEn: '+2 extra Sound Decoys for the next floor.',
           color: 'border-emerald-400/60 text-emerald-300',
           apply: function () { endlessPerks.bonusDecoy += 2; }
         }
@@ -6201,12 +5883,13 @@
       }
 
       function openEndlessHub() {
+        var isEn = saveData.lang === 'en';
         var best = saveData.endlessBest || 1;
         var cps = getUnlockedEndlessCheckpoints();
         if (cps.indexOf(endlessSelectedCheckpoint) === -1) {
           endlessSelectedCheckpoint = cps[cps.length - 1];
         }
-        document.getElementById('endlessHubBestLabel').textContent = 'Record: Piano ' + best;
+        document.getElementById('endlessHubBestLabel').textContent = (isEn ? 'Best: Floor ' : 'Record: Piano ') + best;
 
         var grid = document.getElementById('endlessCheckpointsGrid');
         grid.innerHTML = '';
@@ -6219,7 +5902,7 @@
               ? 'bg-purple-500/30 border-purple-400 text-white shadow'
               : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200'
           );
-          btn.textContent = cp === 1 ? 'Piano 1' : ('🏁 Piano ' + cp);
+          btn.textContent = cp === 1 ? (isEn ? 'Floor 1' : 'Piano 1') : ((isEn ? '🏁 Floor ' : '🏁 Piano ') + cp);
           btn.addEventListener('click', function () {
             endlessSelectedCheckpoint = cp;
             openEndlessHub();
@@ -6228,21 +5911,21 @@
         });
 
         document.getElementById('btnLaunchEndlessRun').textContent =
-          '∞ INIZIA SCALATA DAL PIANO ' + endlessSelectedCheckpoint + ' →';
+          (isEn ? '∞ START CLIMB FROM FLOOR ' : '∞ INIZIA SCALATA DAL PIANO ') + endlessSelectedCheckpoint + ' →';
         showOverlay('endlessHubOverlay', true);
       }
 
       function openEndlessCardDraft(clearedFloor) {
-                        endlessPerks = { hackSpeed: 0, moveSpeed: 0, startGhost: 0, bonusDecoy: 0, bonusFlash: 0, bonusEmp: 0 };
-
+        var isEn = saveData.lang === 'en';
+        endlessPerks = { hackSpeed: 0, moveSpeed: 0, startGhost: 0, bonusDecoy: 0, bonusFlash: 0, bonusEmp: 0 };
 
         var nextFloor = clearedFloor + 1;
         var isBossCleared = (clearedFloor % 10 === 0);
         document.getElementById('endlessCardBadge').textContent = isBossCleared
-          ? ('👑 BOSS PIANO ' + clearedFloor + ' SCONFITTO • CHECKPOINT SBLOCCATO!')
-          : ('PIANO ' + clearedFloor + ' SUPERATO • +50 PT');
-                document.getElementById('endlessCardSub').textContent =
-          'Valido solo per il prossimo piano • Prossimo: Piano ' + nextFloor + (nextFloor % 10 === 0 ? ' (👑 BOSS!)' : '');
+          ? (isEn ? ('👑 FLOOR ' + clearedFloor + ' BOSS DEFEATED • CHECKPOINT UNLOCKED!') : ('👑 BOSS PIANO ' + clearedFloor + ' SCONFITTO • CHECKPOINT SBLOCCATO!'))
+          : (isEn ? ('FLOOR ' + clearedFloor + ' CLEARED • +50 PT') : ('PIANO ' + clearedFloor + ' SUPERATO • +50 PT'));
+        document.getElementById('endlessCardSub').textContent =
+          (isEn ? 'Valid for next floor only • Next: Floor ' : 'Valido solo per il prossimo piano • Prossimo: Piano ') + nextFloor + (nextFloor % 10 === 0 ? ' (👑 BOSS!)' : '');
 
         var copy = ENDLESS_CARDS.slice();
         for (var i = copy.length - 1; i > 0; i--) {
@@ -6260,8 +5943,8 @@
           b.innerHTML =
             '<span class="text-2xl shrink-0">' + card.icon + '</span>' +
             '<div>' +
-              '<div class="text-sm font-extrabold">' + card.title + '</div>' +
-              '<div class="text-[11px] text-slate-400 mt-0.5">' + card.desc + '</div>' +
+              '<div class="text-sm font-extrabold">' + (isEn ? card.titleEn : card.title) + '</div>' +
+              '<div class="text-[11px] text-slate-400 mt-0.5">' + (isEn ? card.descEn : card.desc) + '</div>' +
             '</div>';
           b.addEventListener('click', function () {
             sfx.victory();
@@ -6272,15 +5955,32 @@
           grid.appendChild(b);
         });
 
-        var activeList = [];
-        if (endlessPerks.hackSpeed > 0) activeList.push('🔓 Scasso ×' + endlessPerks.hackSpeed);
-        if (endlessPerks.moveSpeed > 0) activeList.push('👟 Velocità +' + (endlessPerks.moveSpeed * 10) + '%');
-        if (endlessPerks.startGhost > 0) activeList.push('👻 Fantasma ' + (endlessPerks.startGhost * 2.5).toFixed(1) + 's');
-        document.getElementById('endlessActivePerksBar').textContent =
-          'Potenziamenti attivi: ' + (activeList.length > 0 ? activeList.join(' • ') : 'nessuno');
+        document.getElementById('endlessActivePerksBar').textContent = isEn
+          ? 'Pick 1 perk for the next floor'
+          : 'Scegli 1 potenziamento per il prossimo piano';
 
         showOverlay('endlessCardsOverlay', true);
       }
+
+      function applyExtraTranslations() {
+        var isEn = saveData.lang === 'en';
+        var setTxt = function (id, it, en) { var e = document.getElementById(id); if (e) e.textContent = isEn ? en : it; };
+        setTxt('btnFailHome', '🏠 MENU PRINCIPALE', '🏠 MAIN MENU');
+        setTxt('btnVictoryHome', '🏠 MENU PRINCIPALE', '🏠 MAIN MENU');
+        setTxt('btnShareDaily', '📤 CONDIVIDI RISULTATO', '📤 SHARE RESULT');
+        setTxt('btnLbTabGlobal', '🏆 MONDIALE', '🏆 GLOBAL');
+        setTxt('btnLbTabDaily', '📅 COLPO DEL GIORNO', '📅 DAILY HEIST');
+        setTxt('finaleBadge', 'LIVELLO 100 COMPLETATO • AGENTE LEGGENDARIO', 'LEVEL 100 CLEARED • LEGENDARY AGENT');
+        setTxt('finaleSubtitle', 'Hai sconfitto il Boss Finale e completato tutti i 100 livelli.', 'You defeated the Final Boss and beat all 100 levels.');
+        setTxt('btnFinaleLeaderboard', '🏆 VEDI LA TUA CORONA IN CLASSIFICA', '🏆 VIEW YOUR CROWN ON LEADERBOARD');
+        setTxt('btnFinaleEndless', '∞ PROVA IL COLPO INFINITO', '∞ TRY ENDLESS HEIST');
+        setTxt('btnFinaleMenu', 'TORNA AI 100 LIVELLI', 'BACK TO 100 LEVELS');
+      }
+
+ 
+        
+
+        
 
       document.getElementById('btnCloseEndlessHub').addEventListener('click', function () {
         showOverlay('endlessHubOverlay', false);
