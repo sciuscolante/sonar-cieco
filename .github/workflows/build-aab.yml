@@ -66,11 +66,20 @@ jobs:
             vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, "compileSdkVersion = 36");
             vars = vars.replace(/targetSdkVersion\s*=\s*\d+/, "targetSdkVersion = 36");
             fs.writeFileSync(varsPath, vars);
+                   const appGradlePath = "android/app/build.gradle";
+            let appGradle = fs.readFileSync(appGradlePath, "utf8");
+            appGradle = appGradle.replace(/versionCode\s+\d+/, "versionCode 2");
+            appGradle = appGradle.replace(/versionName\s+"[^"]+"/, "versionName \"1.1\"");
+            fs.writeFileSync(appGradlePath, appGradle);
+
           '
 
       - name: Genera chiave di firma e compila .aab
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          keytool -genkey -v -keystore sonar-cieco-release.jks -alias sonarcieco -keyalg RSA -keysize 2048 -validity 10000 -storepass SonarCieco2026! -keypass SonarCieco2026! -dname "CN=Michele Sciusco, OU=Games, O=Ciusco, L=Castelfidardo, ST=AN, C=IT"
+          echo "$KEYSTORE_BASE64" | base64 --decode > sonar-cieco-release.jks
+
           cd android
           ./gradlew bundleRelease \
             -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/sonar-cieco-release.jks \
