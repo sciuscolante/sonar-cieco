@@ -71,8 +71,8 @@ jobs:
             fs.writeFileSync(varsPath, vars);
                    const appGradlePath = "android/app/build.gradle";
             let appGradle = fs.readFileSync(appGradlePath, "utf8");
-            appGradle = appGradle.replace(/versionCode\s+\d+/, "versionCode 3");
-            appGradle = appGradle.replace(/versionName\s+"[^"]+"/, "versionName \"1.2\"");
+            appGradle = appGradle.replace(/versionCode\s+\d+/, "versionCode 4");
+            appGradle = appGradle.replace(/versionName\s+"[^"]+"/, "versionName \"1.3\"");
             fs.writeFileSync(appGradlePath, appGradle);
 
           '
