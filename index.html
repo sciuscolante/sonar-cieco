@@ -2893,18 +2893,21 @@
       // -------------------------------------------------------
       // 9. MISSION INITIALIZATION & INTERSTITIAL AD PACING (5-6 GAMES)
       // -------------------------------------------------------
-      function maybeRunInterstitialThen(nextAction) {
-        var threshold = (saveData.totalGames % 2 === 0) ? 5 : 6;
+            function maybeRunInterstitialThen(nextAction) {
+        var threshold = (saveData.totalGames % 2 === 0) ? 4 : 5;
         if (!saveData.noAds && !saveData.isPro && saveData.totalGames > 1 && saveData.gamesSinceAd >= threshold) {
-          saveData.gamesSinceAd = 0;
-          saveProgress();
           if (typeof window.mostraInterstitialReale === 'function') {
+            if (window.admobInterstitialPronto) {
+              saveData.gamesSinceAd = 0;
+              saveProgress();
+            }
             window.mostraInterstitialReale(nextAction);
             return;
           }
         }
         nextAction();
       }
+
 
       function buildSegments(walls) {
         var segs = [];
@@ -6010,7 +6013,7 @@
     })();
   </script>
 
-  <script>
+    <script>
     // === COLLEGAMENTO REALE ADMOB (REWARDED + INTERSTITIAL) E ACQUISTI GOOGLE PLAY ===
     const ADMOB_REWARD_ID = 'ca-app-pub-6624516194387159/7636398423';
     const ADMOB_INTERSTITIAL_ID = 'ca-app-pub-6624516194387159/7959958365';
@@ -6022,12 +6025,42 @@
       tier4: 'sonar_vip_399'   // 3,99 €
     };
 
-    let admobRewardPronto = false;
-    let admobInterstitialPronto = false;
+    let serviziInizializzati = false;
+    window.admobRewardPronto = false;
+    window.admobInterstitialPronto = false;
     let callbackDopoInterstitial = null;
 
+    function getAdMob() {
+      return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+    }
+
+    async function preparaRewarded() {
+      const AdMob = getAdMob();
+      if (!AdMob) return;
+      try {
+        await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID });
+        window.admobRewardPronto = true;
+      } catch (e) {
+        window.admobRewardPronto = false;
+      }
+    }
+
+    async function preparaInterstitial() {
+      const AdMob = getAdMob();
+      if (!AdMob) return;
+      try {
+        await AdMob.prepareInterstitial({ adId: ADMOB_INTERSTITIAL_ID });
+        window.admobInterstitialPronto = true;
+      } catch (e) {
+        window.admobInterstitialPronto = false;
+      }
+    }
+
     async function inizializzaServiziNativi() {
-      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (serviziInizializzati) return;
+      serviziInizializzati = true;
+
+      const AdMob = getAdMob();
       if (AdMob) {
         try {
           await AdMob.initialize({ initializeForTesting: false });
@@ -6039,32 +6072,26 @@
               cb();
             }
           });
+
           AdMob.addListener('onRewardedVideoAdDismissed', () => {
-            admobRewardPronto = false;
-            AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID }).then(() => {
-              admobRewardPronto = true;
-            }).catch(() => {});
+            window.admobRewardPronto = false;
+            const btn = document.getElementById('btnAdRescue');
+            if (btn) btn.disabled = false;
+            preparaRewarded();
           });
 
           AdMob.addListener('onInterstitialAdDismissed', () => {
-            admobInterstitialPronto = false;
+            window.admobInterstitialPronto = false;
             if (typeof callbackDopoInterstitial === 'function') {
               const nextCb = callbackDopoInterstitial;
               callbackDopoInterstitial = null;
               nextCb();
             }
-            AdMob.prepareInterstitial({ adId: ADMOB_INTERSTITIAL_ID }).then(() => {
-              admobInterstitialPronto = true;
-            }).catch(() => {});
+            preparaInterstitial();
           });
 
-          await AdMob.prepareRewardVideoAd({ adId: ADMOB_REWARD_ID }).then(() => {
-            admobRewardPronto = true;
-          }).catch(() => {});
-
-          await AdMob.prepareInterstitial({ adId: ADMOB_INTERSTITIAL_ID }).then(() => {
-            admobInterstitialPronto = true;
-          }).catch(() => {});
+          await preparaRewarded();
+          await preparaInterstitial();
         } catch (e) {
           console.warn('AdMob non disponibile in anteprima web:', e);
         }
@@ -6094,31 +6121,72 @@
     }
 
     window.mostraSpotReale = async function (callbackPremio) {
-      window.concediPremioSpot = callbackPremio;
-      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-      if (AdMob && admobRewardPronto) {
-        try {
-          await AdMob.showRewardVideoAd();
-        } catch (e) {
-          if (typeof callbackPremio === 'function') callbackPremio();
-        }
-      } else if (typeof callbackPremio === 'function') {
-        callbackPremio();
+      let premioDato = false;
+      function concediUnaVolta() {
+        if (premioDato) return;
+        premioDato = true;
+        window.concediPremioSpot = null;
+        if (typeof callbackPremio === 'function') callbackPremio();
       }
+
+      window.concediPremioSpot = concediUnaVolta;
+      const AdMob = getAdMob();
+
+      if (AdMob) {
+        if (!window.admobRewardPronto) {
+          await preparaRewarded();
+        }
+        if (window.admobRewardPronto) {
+          try {
+            const result = await AdMob.showRewardVideoAd();
+            window.admobRewardPronto = false;
+            // Se il plugin restituisce direttamente il premio dalla Promise, lo concediamo subito
+            if (result) {
+              concediUnaVolta();
+            }
+            preparaRewarded();
+            return;
+          } catch (e) {
+            window.admobRewardPronto = false;
+            preparaRewarded();
+            concediUnaVolta();
+            return;
+          }
+        }
+      }
+
+      // Fallback se lo spot non è disponibile
+      concediUnaVolta();
     };
 
     window.mostraInterstitialReale = async function (callbackDopo) {
-      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
-      if (AdMob && admobInterstitialPronto) {
-        callbackDopoInterstitial = callbackDopo;
+      let eseguito = false;
+      function proseguiUnaVolta() {
+        if (eseguito) return;
+        eseguito = true;
+        callbackDopoInterstitial = null;
+        if (typeof callbackDopo === 'function') callbackDopo();
+      }
+
+      const AdMob = getAdMob();
+      if (AdMob && window.admobInterstitialPronto) {
+        callbackDopoInterstitial = proseguiUnaVolta;
         try {
           await AdMob.showInterstitial();
+          window.admobInterstitialPronto = false;
+          // Paracadute se l'evento onInterstitialAdDismissed non scatta
+          setTimeout(() => {
+            proseguiUnaVolta();
+            preparaInterstitial();
+          }, 400);
         } catch (e) {
-          callbackDopoInterstitial = null;
-          if (typeof callbackDopo === 'function') callbackDopo();
+          window.admobInterstitialPronto = false;
+          proseguiUnaVolta();
+          preparaInterstitial();
         }
-      } else if (typeof callbackDopo === 'function') {
-        callbackDopo();
+      } else {
+        proseguiUnaVolta();
+        preparaInterstitial();
       }
     };
 
@@ -6140,5 +6208,8 @@
     document.addEventListener('deviceready', inizializzaServiziNativi);
     window.addEventListener('load', inizializzaServiziNativi);
   </script>
+
+          
+          
 </body>
 </html>
