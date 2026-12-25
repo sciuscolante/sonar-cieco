@@ -6183,10 +6183,7 @@
         try {
           await AdMob.showInterstitial();
           window.admobInterstitialPronto = false;
-          setTimeout(() => {
-            proseguiUnaVolta();
-            preparaInterstitial();
-          }, 400);
+          
         } catch (e) {
           window.admobInterstitialPronto = false;
           proseguiUnaVolta();
