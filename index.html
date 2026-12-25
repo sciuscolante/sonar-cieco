@@ -6029,6 +6029,7 @@
     window.admobRewardPronto = false;
     window.admobInterstitialPronto = false;
     let callbackDopoInterstitial = null;
+    let premioSpotGuadagnato = false;
 
     function getAdMob() {
       return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
@@ -6065,18 +6066,26 @@
         try {
           await AdMob.initialize({ initializeForTesting: false });
 
+          // 1. Quando finisce il video, segniamo solo che il premio è stato guadagnato (NON riparte ancora!)
           AdMob.addListener('onRewardedVideoAdReward', () => {
-            if (typeof window.concediPremioSpot === 'function') {
-              const cb = window.concediPremioSpot;
-              window.concediPremioSpot = null;
-              cb();
-            }
+            premioSpotGuadagnato = true;
           });
 
+          // 2. Il gioco riparte con 4s pieni SOLO quando l'utente tocca la X e chiude lo spot
           AdMob.addListener('onRewardedVideoAdDismissed', () => {
             window.admobRewardPronto = false;
             const btn = document.getElementById('btnAdRescue');
             if (btn) btn.disabled = false;
+
+            if (premioSpotGuadagnato && typeof window.concediPremioSpot === 'function') {
+              const cb = window.concediPremioSpot;
+              window.concediPremioSpot = null;
+              premioSpotGuadagnato = false;
+              cb();
+            } else {
+              premioSpotGuadagnato = false;
+              window.concediPremioSpot = null;
+            }
             preparaRewarded();
           });
 
@@ -6125,10 +6134,12 @@
       function concediUnaVolta() {
         if (premioDato) return;
         premioDato = true;
+        premioSpotGuadagnato = false;
         window.concediPremioSpot = null;
         if (typeof callbackPremio === 'function') callbackPremio();
       }
 
+      premioSpotGuadagnato = false;
       window.concediPremioSpot = concediUnaVolta;
       const AdMob = getAdMob();
 
@@ -6139,12 +6150,10 @@
         if (window.admobRewardPronto) {
           try {
             const result = await AdMob.showRewardVideoAd();
-            window.admobRewardPronto = false;
-            // Se il plugin restituisce direttamente il premio dalla Promise, lo concediamo subito
             if (result) {
-              concediUnaVolta();
+              premioSpotGuadagnato = true;
             }
-            preparaRewarded();
+            // Aspettiamo onRewardedVideoAdDismissed (click sulla X) prima di far ripartire il gioco
             return;
           } catch (e) {
             window.admobRewardPronto = false;
@@ -6174,7 +6183,6 @@
         try {
           await AdMob.showInterstitial();
           window.admobInterstitialPronto = false;
-          // Paracadute se l'evento onInterstitialAdDismissed non scatta
           setTimeout(() => {
             proseguiUnaVolta();
             preparaInterstitial();
@@ -6208,8 +6216,7 @@
     document.addEventListener('deviceready', inizializzaServiziNativi);
     window.addEventListener('load', inizializzaServiziNativi);
   </script>
-
-          
+           
           
 </body>
 </html>
