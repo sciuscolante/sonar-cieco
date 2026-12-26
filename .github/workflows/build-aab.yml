@@ -40,14 +40,32 @@ jobs:
           EOF
           npx cap add android
           npx cap sync android
-      - name: Applica icona Android
-        run: |
-          rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
-            mkdir -p "android/app/src/main/res/$d"
-            cp ic_launcher.png "android/app/src/main/res/$d/ic_launcher.png"
-            cp ic_launcher.png "android/app/src/main/res/$d/ic_launcher_round.png"
-          done
+           - name: Applica icona Android
+             run: |
+               mkdir -p android/app/src/main/res/values android/app/src/main/res/mipmap-anydpi-v26
+               cat << 'EOF' > android/app/src/main/res/values/ic_launcher_background.xml
+               <?xml version="1.0" encoding="utf-8"?>
+               <resources>
+                   <color name="ic_launcher_background">#030710</color>
+               </resources>
+               EOF
+               cat << 'EOF' > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+               <?xml version="1.0" encoding="utf-8"?>
+               <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+                   <background android:drawable="@color/ic_launcher_background"/>
+                   <foreground>
+                       <inset android:drawable="@mipmap/ic_launcher_foreground" android:inset="14%" />
+                   </foreground>
+               </adaptive-icon>
+               EOF
+               cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+               for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+                 mkdir -p "android/app/src/main/res/$d"
+                 cp ic_launcher.png "android/app/src/main/res/$d/ic_launcher.png"
+                 cp ic_launcher.png "android/app/src/main/res/$d/ic_launcher_round.png"
+                 cp ic_launcher.png "android/app/src/main/res/$d/ic_launcher_foreground.png"
+               done
+ 
 
 
       - name: Inserisci ID AdMob, SDK aggiornati e permessi Play Store
@@ -71,8 +89,8 @@ jobs:
             fs.writeFileSync(varsPath, vars);
                    const appGradlePath = "android/app/build.gradle";
             let appGradle = fs.readFileSync(appGradlePath, "utf8");
-            appGradle = appGradle.replace(/versionCode\s+\d+/, "versionCode 7");
-            appGradle = appGradle.replace(/versionName\s+"[^"]+"/, "versionName \"1.6\"");
+            appGradle = appGradle.replace(/versionCode\s+\d+/, "versionCode 8");
+            appGradle = appGradle.replace(/versionName\s+"[^"]+"/, "versionName \"1.7\"");
             fs.writeFileSync(appGradlePath, appGradle);
 
           '
