@@ -1887,16 +1887,17 @@
       // -------------------------------------------------------
       // 5. FIREBASE GLOBAL LEADERBOARD (TOP 50 + EXACT USER RANK)
       // -------------------------------------------------------
-            var MEDALS_LIST = [
-        { id: 'ombra', icon: '👻', name: 'Ombra Pura', desc: 'Vinci senza farti inseguire prima dello scasso' },
-        { id: 'lampo', icon: '⚡', name: 'Lampo', desc: 'Completa una missione in meno di 20s' },
-        { id: 'eco', icon: '📡', name: 'Eco Minimo', desc: 'Vinci usando 3 o meno impulsi sonar' },
-        { id: 'stelle50', icon: '⭐', name: 'Cacciatore di Stelle', desc: 'Raggiungi 50 stelle totali' },
-        { id: 'stelle150', icon: '💎', name: 'Maestro del Buio', desc: 'Raggiungi 150 stelle totali' },
-        { id: 'streak7', icon: '🔥', name: 'Instancabile', desc: 'Raggiungi 7 giorni di serie giornaliera' },
-        { id: 'infinito5', icon: '∞', name: 'Senza Fine', desc: 'Raggiungi il Piano 5 nel Colpo Infinito' },
-        { id: 'omega', icon: '👑', name: 'Leggenda Omega', desc: 'Sconfiggi il Boss Finale al Livello 100' }
-      ];
+               var MEDALS_LIST = [
+      { id: 'ombra', icon: '👻', name: 'Ombra Pura', desc: 'Vinci senza farti inseguire prima dello scasso', nameIt: 'Ombra Pura', descIt: 'Vinci senza farti inseguire prima dello scasso', nameEn: 'Pure Shadow', descEn: 'Win without being chased before cracking the safe' },
+      { id: 'lampo', icon: '⚡', name: 'Lampo', desc: 'Completa una missione in meno di 20s', nameIt: 'Lampo', descIt: 'Completa una missione in meno di 20s', nameEn: 'Lightning', descEn: 'Complete a mission in under 20s' },
+      { id: 'eco', icon: '📡', name: 'Eco Minimo', desc: 'Vinci usando 3 o meno impulsi sonar', nameIt: 'Eco Minimo', descIt: 'Vinci usando 3 o meno impulsi sonar', nameEn: 'Minimal Echo', descEn: 'Win using 3 or fewer sonar pulses' },
+      { id: 'stelle50', icon: '⭐', name: 'Cacciatore di Stelle', desc: 'Raggiungi 50 stelle totali', nameIt: 'Cacciatore di Stelle', descIt: 'Raggiungi 50 stelle totali', nameEn: 'Star Hunter', descEn: 'Reach 50 total stars' },
+      { id: 'stelle150', icon: '💎', name: 'Maestro del Buio', desc: 'Raggiungi 150 stelle totali', nameIt: 'Maestro del Buio', descIt: 'Raggiungi 150 stelle totali', nameEn: 'Master of Darkness', descEn: 'Reach 150 total stars' },
+      { id: 'streak7', icon: '🔥', name: 'Instancabile', desc: 'Raggiungi 7 giorni di serie giornaliera', nameIt: 'Instancabile', descIt: 'Raggiungi 7 giorni di serie giornaliera', nameEn: 'Unstoppable', descEn: 'Reach a 7-day daily streak' },
+      { id: 'infinito5', icon: '∞', name: 'Senza Fine', desc: 'Raggiungi il Piano 5 nel Colpo Infinito', nameIt: 'Senza Fine', descIt: 'Raggiungi il Piano 5 nel Colpo Infinito', nameEn: 'Endless', descEn: 'Reach Floor 5 in Endless Heist' },
+      { id: 'omega', icon: '👑', name: 'Leggenda Omega', desc: 'Sconfiggi il Boss Finale al Livello 100', nameIt: 'Leggenda Omega', descIt: 'Sconfiggi il Boss Finale al Livello 100', nameEn: 'Omega Legend', descEn: 'Defeat the Final Boss at Level 100' }
+    ];
+ 
 
       function getUnlockedMedalsCount() {
         if (!saveData.medals) return 0;
@@ -1946,6 +1947,52 @@
       }
 
       function openProfile() {
+              var isEnProf = (t('floorWord') === 'Floor');
+      MEDALS_LIST.forEach(function (m) {
+        m.name = isEnProf ? m.nameEn : m.nameIt;
+        m.desc = isEnProf ? m.descEn : m.descIt;
+      });
+      var profOv = document.getElementById('profileOverlay');
+      if (profOv) {
+        var h2 = profOv.querySelector('h2');
+        if (h2) h2.textContent = isEnProf ? '🏅 AGENT PROFILE' : '🏅 PROFILO AGENTE';
+        var mapLbl = {
+          'PUNTEGGIO': 'SCORE', 'SCORE': 'PUNTEGGIO',
+          'STELLE': 'STARS', 'STARS': 'STELLE',
+          'LIVELLI': 'LEVELS', 'LEVELS': 'LIVELLI',
+          'INFINITO': 'ENDLESS', 'ENDLESS': 'INFINITO',
+          'SERIE': 'STREAK', 'STREAK': 'SERIE',
+          'GIORNALIERI': 'DAILIES', 'DAILIES': 'GIORNALIERI',
+          'MEDAGLIE (+100 PT CIASCUNA)': 'MEDALS (+100 PT EACH)',
+          'MEDALS (+100 PT EACH)': 'MEDAGLIE (+100 PT CIASCUNA)'
+        };
+        profOv.querySelectorAll('div, span').forEach(function (el) {
+          if (el.children.length === 0) {
+            var txt = el.textContent.trim();
+            if (isEnProf && (txt === 'PUNTEGGIO' || txt === 'STELLE' || txt === 'LIVELLI' || txt === 'INFINITO' || txt === 'SERIE' || txt === 'GIORNALIERI' || txt === 'MEDAGLIE (+100 PT CIASCUNA)')) {
+              el.textContent = mapLbl[txt];
+            } else if (!isEnProf && (txt === 'SCORE' || txt === 'STARS' || txt === 'LEVELS' || txt === 'ENDLESS' || txt === 'STREAK' || txt === 'DAILIES' || txt === 'MEDALS (+100 PT EACH)')) {
+              el.textContent = mapLbl[txt];
+            }
+          }
+        });
+      }
+      setTimeout(function () {
+        if (!isEnProf) return;
+        var stEl = document.getElementById('profStreakVal');
+        if (stEl) stEl.textContent = stEl.textContent.replace(/g$/, 'd');
+        var dwEl = document.getElementById('profDailyWinsVal');
+        if (dwEl) dwEl.textContent = dwEl.textContent.replace(' vinti', ' won');
+        var grEl = document.getElementById('profMedalsGrid');
+        if (grEl) {
+          grEl.querySelectorAll('span, div').forEach(function (el) {
+            if (el.children.length === 0 && el.textContent.trim() === 'BLOCCATA') {
+              el.textContent = 'LOCKED';
+            }
+          });
+        }
+      }, 0);
+
         var stats = computePlayerStats();
         var unlockedCount = getUnlockedMedalsCount();
         document.getElementById('profAgentName').textContent = (saveData.bossDefeated ? '👑 ' : '🕵️ ') + getDisplayAgentName();
@@ -5693,7 +5740,8 @@
             g.revealedAlpha = 1.0;
           });
           ghostTimer = 4.0;
-          rescueResumeChasePending = true;
+          rescueResumeChasePending = (phase >= 2);
+
           showToast(t('tEmpRescue'));
         }
 
