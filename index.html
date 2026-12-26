@@ -6089,7 +6089,7 @@
             preparaRewarded();
           });
 
-          AdMob.addListener('onInterstitialAdDismissed', () => {
+                    const gestisciChiusuraInterstitial = () => {
             window.admobInterstitialPronto = false;
             if (typeof callbackDopoInterstitial === 'function') {
               const nextCb = callbackDopoInterstitial;
@@ -6097,7 +6097,11 @@
               nextCb();
             }
             preparaInterstitial();
-          });
+          };
+          AdMob.addListener('interstitialAdDismissed', gestisciChiusuraInterstitial);
+          AdMob.addListener('onInterstitialAdDismissed', gestisciChiusuraInterstitial);
+          AdMob.addListener('interstitialAdFailedToShow', gestisciChiusuraInterstitial);
+
 
           await preparaRewarded();
           await preparaInterstitial();
