@@ -896,6 +896,36 @@
       <p class="text-[10px] font-mono-tech text-slate-500 mt-3">Fai uno screenshot del tuo record!</p>
     </div>
   </div>
+      <!-- OVERLAY: SPIEGAZIONE COLPO DEL GIORNO -->
+    <div id="dailyInfoOverlay" class="overlay-screen">
+      <div class="w-full max-w-md bg-slate-900 border border-amber-400/50 rounded-3xl p-5 sm:p-6 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <h2 id="dailyInfoTitle" class="text-xl font-extrabold text-amber-300">📅 COLPO DEL GIORNO</h2>
+          <button type="button" id="btnCloseDailyInfo" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold">✕</button>
+        </div>
+        <p id="dailyInfoSub" class="text-xs font-mono-tech text-slate-300 mb-4">Una missione segreta nuova ogni 24 ore, uguale per tutti i giocatori nel mondo.</p>
+
+        <div class="space-y-2.5 mb-5 text-xs text-slate-200">
+          <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-start gap-2.5">
+            <span class="text-base">🌍</span>
+            <div id="dailyInfoPoint1"><strong class="text-cyan-300">Sfida Mondiale:</strong> stessa mappa e stesse guardie per tutti. Batti il tempo degli altri e scala la classifica giornaliera.</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-start gap-2.5">
+            <span class="text-base">⚡</span>
+            <div id="dailyInfoPoint2"><strong class="text-amber-300">Equipaggiamento Gratis:</strong> prima di entrare scegli 1 gadget tattico omaggio per adattare la tua strategia.</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-start gap-2.5">
+            <span class="text-base">🔥</span>
+            <div id="dailyInfoPoint3"><strong class="text-emerald-300">Serie & Medaglie:</strong> torna ogni giorno per aumentare la tua serie di vittorie e sbloccare medaglie esclusive nel Profilo Agente.</div>
+          </div>
+        </div>
+
+        <button type="button" id="btnDailyInfoProceed" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-extrabold text-sm tracking-wide shadow-lg">
+          SCEGLI GADGET E INIZIA →
+        </button>
+      </div>
+    </div>
+
   <!-- ========================================================= -->
   <!-- OVERLAY 9: DAILY HEIST LOADOUT (FAIR PLAY CHOICE)         -->
   <!-- ========================================================= -->
@@ -5564,8 +5594,39 @@
         startMission(1, false, 1, true, true);
       }
 
+            function openDailyInfo() {
+        var isEn = (typeof currentLang !== 'undefined' && currentLang === 'en') || (typeof saveData !== 'undefined' && saveData.lang === 'en');
+        document.getElementById('dailyInfoTitle').textContent = isEn ? '📅 DAILY HEIST' : '📅 COLPO DEL GIORNO';
+        document.getElementById('dailyInfoSub').textContent = isEn
+          ? 'A brand-new secret mission every 24 hours, identical for every player worldwide.'
+          : 'Una missione segreta nuova ogni 24 ore, uguale per tutti i giocatori nel mondo.';
+        document.getElementById('dailyInfoPoint1').innerHTML = isEn
+          ? '<strong class="text-cyan-300">Global Challenge:</strong> Same map and guards for everyone. Beat the clock and climb the daily leaderboard.'
+          : '<strong class="text-cyan-300">Sfida Mondiale:</strong> stessa mappa e stesse guardie per tutti. Batti il tempo degli altri e scala la classifica giornaliera.';
+        document.getElementById('dailyInfoPoint2').innerHTML = isEn
+          ? '<strong class="text-amber-300">Free Tactical Gear:</strong> Pick 1 free gadget before infiltration to match your playstyle.'
+          : '<strong class="text-amber-300">Equipaggiamento Gratis:</strong> prima di entrare scegli 1 gadget tattico omaggio per adattare la tua strategia.';
+        document.getElementById('dailyInfoPoint3').innerHTML = isEn
+          ? '<strong class="text-emerald-300">Streak & Medals:</strong> Complete it every day to build your daily streak and unlock exclusive Agent Profile medals.'
+          : '<strong class="text-emerald-300">Serie & Medaglie:</strong> torna ogni giorno per aumentare la tua serie di vittorie e sbloccare medaglie esclusive nel Profilo Agente.';
+        document.getElementById('btnDailyInfoProceed').textContent = isEn ? 'CHOOSE GADGET & START →' : 'SCEGLI GADGET E INIZIA →';
+        hideAllOverlays();
+        showOverlay('dailyInfoOverlay', true);
+      }
+
       document.getElementById('btnMainDaily').addEventListener('click', function () {
         sfx.unlock();
+        openDailyInfo();
+      });
+
+      document.getElementById('btnCloseDailyInfo').addEventListener('click', function () {
+        showOverlay('dailyInfoOverlay', false);
+        showOverlay('startOverlay', true);
+      });
+
+      document.getElementById('btnDailyInfoProceed').addEventListener('click', function () {
+        sfx.unlock();
+        showOverlay('dailyInfoOverlay', false);
         openDailyLoadout();
       });
 
