@@ -5627,9 +5627,15 @@
         openStore();
       });
 
-      document.getElementById('btnCloseStore').addEventListener('click', function () {
+            document.getElementById('btnCloseStore').addEventListener('click', function () {
         showOverlay('storeOverlay', false);
+        if (window._returnToFailOverlay) {
+          window._returnToFailOverlay = false;
+          var failOv = document.getElementById('btnFailOpenStore').closest('.overlay-screen');
+          if (failOv && failOv.id) showOverlay(failOv.id, true);
+        }
       });
+
 
       document.getElementById('btnBriefingStartNow').addEventListener('click', function () {
         sfx.unlock();
@@ -5717,6 +5723,8 @@
       });
 
       document.getElementById('btnFailOpenStore').addEventListener('click', function () {
+                window._returnToFailOverlay = true;
+
         hideAllOverlays();
         openStore();
       });
