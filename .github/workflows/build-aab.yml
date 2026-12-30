@@ -98,21 +98,22 @@ jobs:
       - name: Genera chiave di firma e compila .aab
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > sonar-cieco-release.jks
 
           cd android
           ./gradlew bundleRelease \
             -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/sonar-cieco-release.jks \
-            -Pandroid.injected.signing.store.password=SonarCieco2026! \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias=sonarcieco \
-            -Pandroid.injected.signing.key.password=SonarCieco2026!
+            -Pandroid.injected.signing.key.password="$KEYSTORE_PASSWORD"
 
       - name: Prepara file scaricabili
         run: |
           mkdir -p pacchetto-finale
-          cp android/app/build/outputs/bundle/release/app-release.aab pacchetto-finale/sonar-cieco-v1.aab
-          cp sonar-cieco-release.jks pacchetto-finale/sonar-cieco-release.jks
+          cp android/app/build/outputs/bundle/release/app-release.aab pacchetto-finale/sonar-cieco.aab
+
 
       - name: Salva .aab e chiave di firma
         uses: actions/upload-artifact@v4
