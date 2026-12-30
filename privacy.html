@@ -1,30 +1,239 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Privacy Policy - Sonar Cieco: Colpo al Buio</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Sonar Cieco: Colpo al Buio</title>
   <style>
-    body { font-family: sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #222; }
-    h1, h2 { color: #0b192c; }
+    :root {
+      --bg: #03060c;
+      --card: #0f172a;
+      --border: rgba(56, 189, 248, 0.25);
+      --accent: #22d3ee;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      padding: 20px 14px 48px;
+    }
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 22px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.55);
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    h1 { font-size: 1.5rem; color: #fff; }
+    h1 span { color: var(--accent); }
+    .meta { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
+    .lang-btn {
+      background: #020617;
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    h2 {
+      font-size: 1.1rem;
+      color: var(--accent);
+      margin-top: 24px;
+      margin-bottom: 8px;
+    }
+    p, li { font-size: 0.94rem; color: var(--text); margin-bottom: 8px; }
+    ul { padding-left: 20px; margin-bottom: 10px; }
+    a { color: #38bdf8; }
+    .box {
+      background: rgba(2, 6, 23, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin: 12px 0;
+    }
+    .warn {
+      border-color: rgba(244, 63, 94, 0.45);
+      background: rgba(136, 19, 55, 0.18);
+    }
+    .hidden { display: none; }
+    footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
-  <h1>Privacy Policy — Sonar Cieco: Colpo al Buio</h1>
-  <p><strong>Ultimo aggiornamento:</strong> Dicembre 2026</p>
-  <p>Questa informativa descrive come vengono trattati i dati nell'applicazione mobile <strong>Sonar Cieco: Colpo al Buio</strong>.</p>
+  <!-- ======================================================================
+       MODIFICA SOLO QUESTE 2 RIGHE QUI SOTTO CON IL TUO NOME E LA TUA EMAIL!
+       (Verranno inserite automaticamente in tutta la pagina, sia IT che EN)
+       ====================================================================== -->
+  <script>
+    const DEVELOPER_NAME = "INSERISCI QUI IL TUO NOME E COGNOME";
+    const DEVELOPER_EMAIL = "inserisci.la.tua@email.com";
+  </script>
 
-  <h2>1. Dati raccolti dall'app</h2>
-  <p>L'applicazione non richiede registrazione e non raccoglie direttamente nome, indirizzo o dati personali sensibili. I progressi di gioco (livelli completati, stelle, record e acquisti sbloccati) vengono salvati esclusivamente nella memoria locale del dispositivo dell'utente.</p>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>SONAR <span>CIECO</span> — Privacy Policy</h1>
+        <div class="meta">App: <strong>Sonar Cieco: Colpo al Buio</strong> (<code>io.github.sciuscolante.sonarcieco</code>) • Aggiornamento / Updated: 30/12/2026</div>
+      </div>
+      <button type="button" id="btnLang" class="lang-btn">🇬🇧 English / 🇮🇹 Italiano</button>
+    </header>
 
-  <h2>2. Pubblicità e Acquisti In-App (Servizi di terze parti)</h2>
-  <p>Per mostrare annunci pubblicitari facoltativi con premio e gestire gli acquisti in-app, l'app utilizza servizi ufficiali di Google, che possono raccogliere identificativi pubblicitari del dispositivo (Advertising ID) e dati tecnici anonimi nel rispetto delle normative GDPR:</p>
-  <ul>
-    <li><strong>Google Play Services &amp; Google Play Billing:</strong> per la gestione sicura dei pagamenti e degli sblocchi.</li>
-    <li><strong>Google AdMob:</strong> per l'erogazione degli annunci video facoltativi.</li>
-  </ul>
+    <!-- ===================== VERSIONE ITALIANA ===================== -->
+    <main id="langIt">
+      <div class="box">
+        <strong>Titolare del trattamento:</strong> <span class="dev-name"></span><br />
+        <strong>Email di contatto (privacy e richieste di cancellazione):</strong> <a class="dev-email" href="#"></a>
+      </div>
 
-  <h2>3. Diritti dell'utente e Contatti</h2>
-  <p>L'utente può cancellare in qualsiasi momento i dati locali disinstallando l'app o svuotando la cache dal proprio dispositivo, nonché reimpostare l'ID pubblicitario dalle impostazioni Android. Per qualsiasi domanda o richiesta relativa alla privacy, contatta lo sviluppatore all'indirizzo: <strong>sciuscomichele598@gmail.com</strong>.</p>
+      <h2>1. Quali dati raccogliamo e perché</h2>
+      <p><strong>Sonar Cieco: Colpo al Buio</strong> non richiede registrazione, email, numero di telefono o accesso a posizione GPS, fotocamera o rubrica. Raccogliamo solo i dati strettamente necessari al funzionamento del gioco, delle classifiche e della monetizzazione:</p>
+      <ul>
+        <li><strong>Progressi locali (sul dispositivo):</strong> livelli sbloccati, stelle, tempi migliori, inventario gadget, preferenza lingua e impostazioni audio vengono salvati esclusivamente nella memoria locale del dispositivo (<code>localStorage</code>).</li>
+        <li><strong>Classifica Mondiale e Giornaliera (Firebase Realtime Database):</strong> quando completi almeno un livello o imposti un nome agente, l'app invia ai server di Google Firebase (regione UE <code>europe-west1</code>) un identificativo tecnico casuale generato sul dispositivo (<code>playerId</code>), il nickname scelto (facoltativo, altrimenti anonimo come <em>Agente-XXXX</em>), punteggio, livelli, stelle, record Infinito e tempi giornalieri.</li>
+        <li><strong>Annunci pubblicitari (Google AdMob):</strong> l'app mostra annunci video a premio (volontari) e annunci interstitial tramite Google AdMob. In base alla tua scelta nel banner di consenso europeo (GDPR / Google UMP), AdMob e i suoi partner possono trattare l'ID pubblicità Android, indirizzo IP, dati del dispositivo e interazioni con gli annunci per fornire pubblicità personalizzata o non personalizzata, prevenire frodi e misurare le prestazioni.</li>
+        <li><strong>Acquisti In-App (Google Play Billing):</strong> eventuali acquisti (pacchetti gadget, sblocco capitoli, No Ads, Pass PRO) sono gestiti interamente da Google Play. Lo sviluppatore non riceve né conserva mai dati della tua carta di credito o conto bancario.</li>
+        <li><strong>Notifiche locali:</strong> solo previa tua autorizzazione esplicita su Android, l'app può programmare promemoria locali sul dispositivo (a 24 ore, 48 ore e 5 giorni) senza inviare alcun dato a server esterni.</li>
+      </ul>
+
+      <h2>2. Base giuridica del trattamento (GDPR — Reg. UE 2016/679)</h2>
+      <ul>
+        <li><strong>Consenso (Art. 6.1.a GDPR):</strong> per annunci pubblicitari personalizzati (gestito tramite Google User Messaging Platform all'avvio) e per l'invio di notifiche locali.</li>
+        <li><strong>Esecuzione del servizio richiesto (Art. 6.1.b GDPR):</strong> per gestire gli acquisti in-app, il ripristino degli acquisti permanenti e la partecipazione alle classifiche online.</li>
+        <li><strong>Legittimo interesse (Art. 6.1.f GDPR):</strong> per la prevenzione di frodi pubblicitarie, la sicurezza della classifica e la visualizzazione di annunci non personalizzati o limitati dove consentito.</li>
+      </ul>
+
+      <h2>3. Servizi di terze parti utilizzati</h2>
+      <ul>
+        <li><strong>Google AdMob &amp; Google UMP:</strong> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy di Google</a> • <a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener noreferrer">Come Google usa i dati nelle app partner</a>.</li>
+        <li><strong>Firebase Realtime Database (Google Ireland Ltd.):</strong> <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Privacy e sicurezza di Firebase</a>.</li>
+        <li><strong>Google Play Services &amp; Billing:</strong> <a href="https://play.google.com/about/play-terms/" target="_blank" rel="noopener noreferrer">Termini di Google Play</a>.</li>
+      </ul>
+
+      <h2>4. Come modificare il consenso GDPR</h2>
+      <p>Puoi modificare o revocare in qualsiasi momento le preferenze sugli annunci personalizzati direttamente dall'app aprendo <strong>Come si gioca (?) → Gestisci preferenze privacy (GDPR)</strong>, oppure dalle impostazioni del tuo dispositivo Android (<em>Impostazioni → Google → Annunci</em>).</p>
+
+      <h2 id="delete">5. Conservazione ed eliminazione dei dati</h2>
+      <div class="box warn">
+        <p>Puoi eliminare i tuoi dati di gioco e anonimizzare la tua voce in classifica in qualsiasi momento in due modi:</p>
+        <ul>
+          <li><strong>Direttamente nell'app (immediato):</strong> apri <strong>Profilo Agente &amp; Medaglie → 🗑️ Elimina i miei dati</strong>. Verranno cancellati tutti i salvataggi locali, le notifiche programmate e il tuo nickname/punteggio in classifica.</li>
+          <li><strong>Via email:</strong> scrivi a <a class="dev-email" href="#"></a> indicando il tuo nome agente in classifica. Provvederemo alla cancellazione definitiva entro 30 giorni.</li>
+        </ul>
+        <p style="margin-bottom:0;font-size:0.85rem;">Nota: eventuali acquisti permanenti (PRO / No Ads) restano associati al tuo account Google Play e possono essere ripristinati nel Negozio dell'app.</p>
+      </div>
+
+      <h2>6. Tutela dei minori</h2>
+      <p>L'app non è destinata a minori di 13 anni (o all'età minima prevista dal Paese di residenza per il consenso digitale nell'UE). Non raccogliamo consapevolmente dati personali di bambini. Se sei un genitore o tutore e ritieni che un minore abbia fornito un nickname identificativo in classifica, contattaci via email per la rimozione immediata.</p>
+
+      <h2>7. Diritti dell'utente (Artt. 15–22 GDPR)</h2>
+      <p>Hai diritto di accedere ai tuoi dati, chiederne la rettifica o la cancellazione, limitarne il trattamento, revocare il consenso in qualsiasi momento e proporre reclamo al <strong>Garante per la protezione dei dati personali</strong> (<a href="https://www.garanteprivacy.it" target="_blank" rel="noopener noreferrer">garanteprivacy.it</a>) o all'autorità di controllo del tuo Paese.</p>
+
+      <h2>8. Modifiche a questa informativa</h2>
+      <p>Eventuali aggiornamenti della presente Privacy Policy saranno pubblicati su questa pagina con la relativa data di modifica.</p>
+    </main>
+
+    <!-- ===================== ENGLISH VERSION ===================== -->
+    <main id="langEn" class="hidden">
+      <div class="box">
+        <strong>Data Controller:</strong> <span class="dev-name"></span><br />
+        <strong>Contact Email (privacy &amp; data deletion requests):</strong> <a class="dev-email" href="#"></a>
+      </div>
+
+      <h2>1. What Data We Collect and Why</h2>
+      <p><strong>Blind Sonar: Dark Heist</strong> (<em>Sonar Cieco: Colpo al Buio</em>) does not require account registration, email, phone number, GPS location, camera, or contacts. We only process data strictly required for gameplay, leaderboards, and monetization:</p>
+      <ul>
+        <li><strong>Local Game Progress (on-device):</strong> unlocked levels, stars, best times, gadget inventory, language, and audio settings are stored locally on your device (<code>localStorage</code>).</li>
+        <li><strong>Global &amp; Daily Leaderboards (Firebase Realtime Database):</strong> when you clear a level or set an agent nickname, the app sends a randomly generated device identifier (<code>playerId</code>), your optional nickname (otherwise anonymous like <em>Agent-XXXX</em>), score, levels, stars, Endless record, and daily times to Google Firebase servers in the EU (<code>europe-west1</code>).</li>
+        <li><strong>Advertising (Google AdMob):</strong> the app displays voluntary rewarded video ads and interstitial ads via Google AdMob. Depending on your choice in the European consent dialog (GDPR / Google UMP), AdMob and its partners may process the Android Advertising ID, IP address, device information, and ad interactions to deliver personalized or non-personalized ads, prevent fraud, and measure performance.</li>
+        <li><strong>In-App Purchases (Google Play Billing):</strong> purchases (gadget packs, chapter unlocks, No Ads, PRO Pass) are processed exclusively by Google Play. The developer never sees or stores payment card details.</li>
+        <li><strong>Local Notifications:</strong> only if you explicitly grant Android notification permission, the app schedules local on-device reminders (24h, 48h, and 5 days) without transmitting data to external servers.</li>
+      </ul>
+
+      <h2>2. Legal Basis (EU GDPR — Reg. 2016/679)</h2>
+      <ul>
+        <li><strong>Consent (Art. 6(1)(a) GDPR):</strong> for personalized ads (via Google UMP consent form) and local notifications.</li>
+        <li><strong>Performance of a contract/service (Art. 6(1)(b) GDPR):</strong> for processing in-app purchases, restoring permanent purchases, and online leaderboards.</li>
+        <li><strong>Legitimate interest (Art. 6(1)(f) GDPR):</strong> for fraud prevention, leaderboard integrity, and non-personalized/limited ads where legally permitted.</li>
+      </ul>
+
+      <h2>3. Third-Party Services</h2>
+      <ul>
+        <li><strong>Google AdMob &amp; Google UMP:</strong> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a> • <a href="https://support.google.com/admob/answer/6128543" target="_blank" rel="noopener noreferrer">How Google uses information from apps</a>.</li>
+        <li><strong>Firebase Realtime Database (Google Ireland Ltd.):</strong> <a href="https://firebase.google.com/support/privacy" target="_blank" rel="noopener noreferrer">Firebase Privacy &amp; Security</a>.</li>
+        <li><strong>Google Play Services &amp; Billing:</strong> <a href="https://play.google.com/about/play-terms/" target="_blank" rel="noopener noreferrer">Google Play Terms</a>.</li>
+      </ul>
+
+      <h2>4. Managing Your Privacy Choices</h2>
+      <p>You can update or withdraw your GDPR ad consent anytime inside the app via <strong>How to Play (?) → Manage Privacy Preferences (GDPR)</strong>, or in your Android settings (<em>Settings → Google → Ads</em>).</p>
+
+      <h2>5. Data Retention &amp; Deletion</h2>
+      <div class="box warn">
+        <p>You can erase your game data and scrub your leaderboard entry at any time in two ways:</p>
+        <ul>
+          <li><strong>In-app (instant):</strong> open <strong>Agent Profile &amp; Medals → 🗑️ Delete My Data</strong>. This erases all local saves, cancels scheduled local notifications, and removes your nickname/score from the leaderboard.</li>
+          <li><strong>By email:</strong> send a request to <a class="dev-email" href="#"></a> with your leaderboard Agent Name. We will permanently delete the record within 30 days.</li>
+        </ul>
+        <p style="margin-bottom:0;font-size:0.85rem;">Note: permanent purchases (PRO / No Ads) remain linked to your Google Play account and can be restored anytime in the in-app Store.</p>
+      </div>
+
+      <h2>6. Children's Privacy</h2>
+      <p>This app is not directed to children under 13 (or the applicable digital age of consent in your country). We do not knowingly collect personal information from children. Parents or guardians may contact us via email for immediate removal of any data.</p>
+
+      <h2>7. Your GDPR Rights</h2>
+      <p>You have the right to access, rectify, or erase your data, restrict processing, withdraw consent at any time, and lodge a complaint with your local Data Protection Authority.</p>
+
+      <h2>8. Changes to This Policy</h2>
+      <p>Updates to this Privacy Policy will be posted on this page with an updated revision date.</p>
+    </main>
+
+    <footer>
+      Sonar Cieco: Colpo al Buio — Privacy Policy
+    </footer>
+  </div>
+
+  <script>
+    document.querySelectorAll('.dev-name').forEach(function (el) { el.textContent = DEVELOPER_NAME; });
+    document.querySelectorAll('.dev-email').forEach(function (el) {
+      el.textContent = DEVELOPER_EMAIL;
+      el.href = 'mailto:' + DEVELOPER_EMAIL;
+    });
+    var isEn = (navigator.language || '').toLowerCase().indexOf('it') !== 0;
+    function syncLang() {
+      document.getElementById('langIt').classList.toggle('hidden', isEn);
+      document.getElementById('langEn').classList.toggle('hidden', !isEn);
+      document.getElementById('btnLang').textContent = isEn ? '🇮🇹 Passa a Italiano' : '🇬🇧 Switch to English';
+      document.documentElement.lang = isEn ? 'en' : 'it';
+    }
+    syncLang();
+    document.getElementById('btnLang').addEventListener('click', function () {
+      isEn = !isEn;
+      syncLang();
+    });
+  </script>
 </body>
 </html>

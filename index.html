@@ -700,7 +700,7 @@
       </div>
 
       <!-- Rimozione Pubblicità (1,99 €) -->
-      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 mb-2 flex items-center justify-between gap-3">
+      <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 mb-3 flex items-center justify-between gap-3">
         <div>
           <div id="lblNoAdsTitle" class="text-sm font-bold text-emerald-300">Rimozione Pubblicità (No Ads)</div>
           <p id="lblNoAdsDesc" class="text-xs text-slate-400 mt-0.5">Elimina gli annunci automatici tra una partita e l'altra.</p>
@@ -709,6 +709,11 @@
           1,99 €
         </button>
       </div>
+
+      <!-- Ripristino Acquisti Permanenti (PRO / No Ads) -->
+      <button type="button" id="btnRestorePurchases" class="w-full py-2.5 px-4 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono-tech text-xs font-bold active:scale-95">
+        🔄 RIPRISTINA ACQUISTI (PRO / NO ADS)
+      </button>
     </div>
   </div>
 
@@ -818,6 +823,9 @@
       <button type="button" id="btnPrivacyOptions" class="hidden w-full mt-2 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono-tech text-xs font-bold active:scale-95">
         🔒 GESTISCI PREFERENZE PRIVACY (GDPR)
       </button>
+      <a id="linkPrivacyPolicy" href="https://sciuscolante.github.io/sonar-cieco/privacy.html" target="_blank" rel="noopener noreferrer" class="block w-full mt-2 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-cyan-300/90 font-mono-tech text-xs font-bold text-center active:scale-95">
+        📄 INFORMATIVA SULLA PRIVACY
+      </a>
     </div>
   </div>
 
@@ -1079,6 +1087,14 @@
         <span id="profMedalsCount" class="text-xs font-mono-tech font-extrabold text-emerald-300">0 / 8</span>
       </div>
       <div id="profMedalsGrid" class="grid grid-cols-2 gap-2 overflow-y-auto flex-1 pr-0.5"></div>
+      <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between gap-2">
+        <a id="linkProfPrivacy" href="https://sciuscolante.github.io/sonar-cieco/privacy.html" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-slate-300 font-mono-tech text-[10px] font-bold">
+          📄 PRIVACY
+        </a>
+        <button type="button" id="btnOpenDeleteData" class="px-3 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/70 border border-rose-500/40 text-rose-300 font-mono-tech text-[10px] font-extrabold active:scale-95">
+          🗑️ ELIMINA I MIEI DATI
+        </button>
+      </div>
     </div>
   </div>
   <!-- ========================================================= -->
@@ -1202,6 +1218,27 @@
         </button>
         <button type="button" id="btnQuickRefillStore" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 font-mono-tech text-xs font-bold active:scale-95">
           ★ APRI NEGOZIO
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OVERLAY 15: GDPR DATA DELETION CONFIRMATION               -->
+  <!-- ========================================================= -->
+  <div id="deleteDataOverlay" class="overlay-screen" style="z-index: 68;">
+    <div class="w-full max-w-sm bg-slate-900 border-2 border-rose-500/70 rounded-3xl p-5 shadow-2xl text-center">
+      <div class="text-3xl mb-2">🗑️</div>
+      <h2 id="lblDelDataTitle" class="text-lg font-extrabold text-rose-400 mb-1">ELIMINA I TUOI DATI?</h2>
+      <p id="lblDelDataDesc" class="text-xs text-slate-300 leading-relaxed mb-4">
+        Verranno azzerati i progressi locali, il nome agente e la tua voce in classifica online. Gli acquisti permanenti (<b>PRO / No Ads</b>) restano legati al tuo account Google Play e potrai ripristinarli nel Negozio.
+      </p>
+      <div class="space-y-2">
+        <button type="button" id="btnConfirmDeleteData" class="w-full py-3 px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm active:scale-95">
+          SÌ, ELIMINA TUTTI I DATI
+        </button>
+        <button type="button" id="btnCancelDeleteData" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-mono-tech text-xs font-bold active:scale-95">
+          ANNULLA
         </button>
       </div>
     </div>
@@ -1783,6 +1820,7 @@
         showOverlay('endlessCardsOverlay', false);
         showOverlay('dailyInfoOverlay', false);
         showOverlay('quickRefillOverlay', false);
+        showOverlay('deleteDataOverlay', false);
 
 
 
@@ -2417,7 +2455,7 @@
                 var rank = j + 1;
                 var isMe = e.id === saveData.playerId;
                 var medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : '#' + rank));
-                var safeName = e.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                var safeName = e.name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
                 if (e.boss) safeName = '👑 ' + safeName;
 
                 html +=
@@ -2510,7 +2548,7 @@
             var rank = j + 1;
             var isMe = e.id === saveData.playerId;
             var medal = rank === 1 ? '🥇' : (rank === 2 ? '🥈' : (rank === 3 ? '🥉' : '#' + rank));
-            var safeName = e.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            var safeName = e.name.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             if (e.boss) safeName = '👑 ' + safeName;
 
             html +=
@@ -4545,8 +4583,6 @@
 
           var isAlwaysLit = (g.type === 'SPOTLIGHT' || g.type === 'OMEGA_COLOSSUS' || g.type === 'OMEGA_BOSS');
 
-          
-
           if (isAlwaysLit && g.stunTimer <= 0) {
             if (g.type === 'SPOTLIGHT') {
               drawSpotlightCone(g, g.facingAngle, 200, 0.35, '56, 189, 248');
@@ -4573,12 +4609,13 @@
 
           ctx.save();
           ctx.globalAlpha = Math.min(1, vis);
+
           if (g.type === 'JAMMER' && g.stunTimer <= 0) {
             ctx.save();
             ctx.beginPath();
             ctx.setLineDash([8, 8]);
             ctx.arc(g.x, g.y, 215, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(99, 102, 241, ' + (fullReveal ? 0.38 : 0.22) + ')';
+            ctx.strokeStyle = 'rgba(99, 102, 241, ' + (fullReveal ? 0.42 : 0.32) + ')';
             ctx.lineWidth = 1.6;
             ctx.stroke();
             ctx.restore();
@@ -6498,6 +6535,17 @@
         setTxt('btnQuickRefillStore', '★ APRI NEGOZIO', '★ OPEN STORE');
         setTxt('lblQuickRefillAdProg', 'Caricamento spot in corso...', 'Loading ad...');
         setTxt('btnPrivacyOptions', '🔒 GESTISCI PREFERENZE PRIVACY (GDPR)', '🔒 MANAGE PRIVACY PREFERENCES (GDPR)');
+        setTxt('btnRestorePurchases', '🔄 RIPRISTINA ACQUISTI (PRO / NO ADS)', '🔄 RESTORE PURCHASES (PRO / NO ADS)');
+        setTxt('linkPrivacyPolicy', '📄 INFORMATIVA SULLA PRIVACY', '📄 PRIVACY POLICY');
+        setTxt('linkProfPrivacy', '📄 PRIVACY', '📄 PRIVACY');
+        setTxt('btnOpenDeleteData', '🗑️ ELIMINA I MIEI DATI', '🗑️ DELETE MY DATA');
+        setTxt('lblDelDataTitle', 'ELIMINA I TUOI DATI?', 'DELETE YOUR DATA?');
+        setHtml('lblDelDataDesc',
+          'Verranno azzerati i progressi locali, il nome agente e la tua voce in classifica online. Gli acquisti permanenti (<b>PRO / No Ads</b>) restano legati al tuo account Google Play e potrai ripristinarli nel Negozio.',
+          'Local progress, agent name, and your online leaderboard entry will be erased. Permanent purchases (<b>PRO / No Ads</b>) stay tied to your Google Play account and can be restored anytime in the Store.'
+        );
+        setTxt('btnConfirmDeleteData', 'SÌ, ELIMINA TUTTI I DATI', 'YES, DELETE ALL MY DATA');
+        setTxt('btnCancelDeleteData', 'ANNULLA', 'CANCEL');
       }
 
       // -------------------------------------------------------
@@ -6649,15 +6697,13 @@
       }
 
       function onAfterMatchFinished() {
-        if (saveData.totalGames === 1) {
-          if (saveData.loginDayCount === 0 && canClaimDailyLoginToday()) {
-            setTimeout(function () {
-              openDailyLoginOverlay(true);
-            }, 320);
-          } else {
-            maybeAskNotificationPermissionAfterFirstGame();
-          }
-        } else if (saveData.notifAsked && typeof window.programmaNotificheLocali === 'function') {
+        if (saveData.loginDayCount === 0 && canClaimDailyLoginToday()) {
+          setTimeout(function () {
+            openDailyLoginOverlay(true);
+          }, 320);
+        } else if (!saveData.notifAsked) {
+          maybeAskNotificationPermissionAfterFirstGame();
+        } else if (typeof window.programmaNotificheLocali === 'function') {
           window.programmaNotificheLocali(false, saveData.lang);
         }
       }
@@ -6824,6 +6870,110 @@
         }
       });
 
+      window.ripristinaAcquistoPermanente = function (productId, silent) {
+        var changed = false;
+        if (productId === 'sonar_vip_399' && !saveData.isPro) {
+          saveData.isPro = true;
+          saveData.noAds = true;
+          baseDecoysLeft += 1;
+          missionCharges.decoy += 1;
+          missionCharges.flash += 1;
+          missionCharges.emp += 1;
+          missionCharges.ghost += 1;
+          changed = true;
+        } else if (productId === 'sonar_pro_199' && !saveData.noAds) {
+          saveData.noAds = true;
+          changed = true;
+        }
+        if (changed) {
+          saveProgress();
+          updateHud();
+          renderStore();
+          if (!silent) {
+            sfx.victory();
+            showToast(saveData.lang === 'en' ? '✓ Purchases restored!' : '✓ Acquisti ripristinati!');
+          }
+        }
+        return changed;
+      };
+
+      document.getElementById('btnRestorePurchases').addEventListener('click', function (e) {
+        sfx.unlock();
+        var btn = e.currentTarget;
+        btn.disabled = true;
+        var isEn = saveData.lang === 'en';
+        showToast(isEn ? 'Checking Google Play purchases...' : 'Verifica acquisti su Google Play...');
+        if (typeof window.ripristinaAcquistiGooglePlay === 'function') {
+          window.ripristinaAcquistiGooglePlay(function (foundAny) {
+            btn.disabled = false;
+            if (foundAny) {
+              sfx.victory();
+              renderStore();
+              updateHud();
+              showToast(isEn ? '✓ Permanent purchases restored!' : '✓ Acquisti permanenti ripristinati!');
+            } else {
+              showToast(isEn ? 'No active PRO / No Ads purchase found.' : 'Nessun acquisto PRO / No Ads da ripristinare.');
+            }
+          });
+        } else {
+          btn.disabled = false;
+          showToast(isEn ? 'Restore available only on Google Play.' : 'Ripristino disponibile solo su app Google Play.');
+        }
+      });
+
+      document.getElementById('btnOpenDeleteData').addEventListener('click', function () {
+        sfx.unlock();
+        showOverlay('deleteDataOverlay', true);
+      });
+
+      document.getElementById('btnCancelDeleteData').addEventListener('click', function () {
+        showOverlay('deleteDataOverlay', false);
+      });
+
+      document.getElementById('btnConfirmDeleteData').addEventListener('click', function (e) {
+        var btn = e.currentTarget;
+        btn.disabled = true;
+        var isEn = saveData.lang === 'en';
+        var oldId = saveData.playerId;
+        var todayKey = getTodayDailyInfo().key;
+
+        var tasks = [];
+        if (oldId) {
+          tasks.push(
+            fetch(FIREBASE_DB_URL + '/leaderboard/' + encodeURIComponent(oldId) + '.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: 'Deleted', score: 0, levels: 0, stars: 0, endless: 1, boss: false, updatedAt: Date.now() })
+            }).catch(function () {})
+          );
+          if (saveData.lastDailyDate === todayKey) {
+            tasks.push(
+              fetch(FIREBASE_DB_URL + '/daily_leaderboard/' + todayKey + '/' + encodeURIComponent(oldId) + '.json', {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: 'Deleted' })
+              }).catch(function () {})
+            );
+          }
+        }
+        if (typeof window.cancellaNotificheLocali === 'function') {
+          tasks.push(window.cancellaNotificheLocali());
+        }
+
+        Promise.all(tasks).finally(function () {
+          try {
+            if (window.localStorage) window.localStorage.removeItem(SAVE_KEY);
+          } catch (err) {}
+          memoryFallback = null;
+          showOverlay('deleteDataOverlay', false);
+          showOverlay('profileOverlay', false);
+          showToast(isEn ? '✓ All data deleted. Restarting...' : '✓ Dati eliminati. Riavvio in corso...');
+          setTimeout(function () {
+            window.location.reload();
+          }, 700);
+        });
+      });
+
  
         
 
@@ -6921,11 +7071,11 @@
           // === CONSENSO GDPR / SDK UMP (AdMob Regolamenti Europei) ===
           try {
             if (typeof AdMob.requestConsentInfo === 'function') {
-              const consentInfo = await AdMob.requestConsentInfo({ debugGeography: 0 });
+              let consentInfo = await AdMob.requestConsentInfo({ debugGeography: 0 });
               if (consentInfo && consentInfo.isConsentFormAvailable && consentInfo.status === 'REQUIRED') {
-                await AdMob.showConsentForm();
+                consentInfo = await AdMob.showConsentForm();
               }
-              if (consentInfo && consentInfo.privacyOptionsRequirementStatus === 'REQUIRED') {
+              if (consentInfo && (consentInfo.privacyOptionsRequirementStatus === 'REQUIRED' || consentInfo.isConsentFormAvailable)) {
                 const privBtn = document.getElementById('btnPrivacyOptions');
                 if (privBtn) privBtn.classList.remove('hidden');
               }
@@ -6994,15 +7144,51 @@
           { id: PLAY_PRODUCTS.tier4, type: ProductType.NON_CONSUMABLE, platform: Platform.GOOGLE_PLAY }
         ]);
 
+        const sincronizzaPermanenti = (silent) => {
+          let restored = false;
+          [PLAY_PRODUCTS.tier4, PLAY_PRODUCTS.tier3].forEach((pid) => {
+            try {
+              if (store.owned(pid) && typeof window.ripristinaAcquistoPermanente === 'function') {
+                if (window.ripristinaAcquistoPermanente(pid, silent)) restored = true;
+              }
+            } catch (e) {}
+          });
+          return restored;
+        };
+
         store.when().approved((transaction) => {
           const idAcquistato = transaction.products[0]?.id;
           if (typeof window.sbloccaAcquistoReale === 'function') {
             const cb = window.sbloccaAcquistoReale;
             window.sbloccaAcquistoReale = null;
             cb(idAcquistato);
+          } else if (idAcquistato && typeof window.ripristinaAcquistoPermanente === 'function') {
+            window.ripristinaAcquistoPermanente(idAcquistato, false);
           }
           transaction.finish();
         });
+
+        store.when().productUpdated((product) => {
+          if (product && product.owned && (product.id === PLAY_PRODUCTS.tier3 || product.id === PLAY_PRODUCTS.tier4)) {
+            if (typeof window.ripristinaAcquistoPermanente === 'function') {
+              window.ripristinaAcquistoPermanente(product.id, true);
+            }
+          }
+        });
+
+        store.ready(() => {
+          sincronizzaPermanenti(true);
+        });
+
+        window.ripristinaAcquistiGooglePlay = async function (doneCb) {
+          try {
+            await store.restorePurchases();
+            const found = sincronizzaPermanenti(true) || store.owned(PLAY_PRODUCTS.tier4) || store.owned(PLAY_PRODUCTS.tier3);
+            if (typeof doneCb === 'function') doneCb(!!found);
+          } catch (e) {
+            if (typeof doneCb === 'function') doneCb(false);
+          }
+        };
 
         store.initialize([Platform.GOOGLE_PLAY]);
       }
@@ -7154,6 +7340,16 @@
       } catch (e) {
         console.warn('Notifiche locali non disponibili:', e);
       }
+    };
+
+    window.cancellaNotificheLocali = async function () {
+      const LocalNotifications = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (!LocalNotifications) return;
+      try {
+        await LocalNotifications.cancel({
+          notifications: [{ id: 1001 }, { id: 1002 }, { id: 1003 }]
+        });
+      } catch (e) {}
     };
 
     document.addEventListener('deviceready', inizializzaServiziNativi);
