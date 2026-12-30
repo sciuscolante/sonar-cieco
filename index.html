@@ -4545,16 +4545,7 @@
 
           var isAlwaysLit = (g.type === 'SPOTLIGHT' || g.type === 'OMEGA_COLOSSUS' || g.type === 'OMEGA_BOSS');
 
-          if (g.type === 'JAMMER' && g.stunTimer <= 0) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.setLineDash([8, 8]);
-            ctx.arc(g.x, g.y, 215, 0, Math.PI * 2);
-            ctx.strokeStyle = 'rgba(99, 102, 241, ' + (fullReveal ? 0.38 : 0.22) + ')';
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
-            ctx.restore();
-          }
+          
 
           if (isAlwaysLit && g.stunTimer <= 0) {
             if (g.type === 'SPOTLIGHT') {
@@ -4582,6 +4573,16 @@
 
           ctx.save();
           ctx.globalAlpha = Math.min(1, vis);
+          if (g.type === 'JAMMER' && g.stunTimer <= 0) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.setLineDash([8, 8]);
+            ctx.arc(g.x, g.y, 215, 0, Math.PI * 2);
+            ctx.strokeStyle = 'rgba(99, 102, 241, ' + (fullReveal ? 0.38 : 0.22) + ')';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+          }
 
           if (g.radarCharge > 0) {
             var chargePct = Math.min(1, g.radarCharge / 1.35);
