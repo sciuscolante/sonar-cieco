@@ -364,6 +364,22 @@
     </div>
   </div>
 
+  <!-- GADGET INTRO TOOLTIP CARD (FIRST MISSION) -->
+  <div id="gadgetIntroCard" class="hidden fixed bottom-24 sm:bottom-28 left-3 right-3 sm:left-5 sm:right-auto sm:max-w-md z-30 pointer-events-auto">
+    <div class="bg-slate-950/95 border border-cyan-400/70 rounded-2xl p-3 shadow-2xl backdrop-blur-md">
+      <div class="flex items-center justify-between gap-2 mb-1.5">
+        <span id="lblGadgetIntroTitle" class="text-[11px] font-mono-tech font-extrabold text-cyan-300 uppercase tracking-wider">🛠️ I TUOI 4 GADGET TATTICI</span>
+        <button type="button" id="btnCloseGadgetIntro" class="px-2.5 py-1 rounded-lg bg-cyan-400 hover:bg-cyan-300 text-slate-950 font-mono-tech text-[10px] font-extrabold active:scale-95">OK</button>
+      </div>
+      <div id="lblGadgetIntroBody" class="grid grid-cols-2 gap-1.5 text-[10px] sm:text-[11px] text-slate-200 leading-snug">
+        <div>📡 <b class="text-cyan-300">Esca:</b> attira via le guardie.</div>
+        <div>☀️ <b class="text-amber-300">Flash:</b> illumina mappa &amp; stordisce.</div>
+        <div>⚡ <b class="text-sky-300">EMP:</b> paralizza le guardie vicine.</div>
+        <div>👻 <b class="text-purple-300">Fantasma:</b> invisibile &amp; veloce.</div>
+      </div>
+    </div>
+  </div>
+
   <!-- BOTTOM TACTICAL CONTROLS -->
   <div id="bottomControls" class="fixed bottom-3 sm:bottom-5 left-0 right-0 z-20 px-3 sm:px-5 flex items-end justify-between gap-2 pointer-events-none">
     <!-- Left: 4 Tactical Gadgets -->
@@ -431,9 +447,14 @@
             <span id="lblBtnRank">CLASSIFICA</span>
           </button>
         </div>
-        <button type="button" id="btnToggleLang" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-mono-tech text-xs font-extrabold active:scale-95">
-          IT / EN
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnMainDailyLogin" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-300 font-mono-tech text-xs font-extrabold active:scale-95" title="Premio Giornaliero">
+            🎁
+          </button>
+          <button type="button" id="btnToggleLang" class="px-3 py-1.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-cyan-300 font-mono-tech text-xs font-extrabold active:scale-95">
+            IT / EN
+          </button>
+        </div>
       </div>
 
       <div id="startBadgeTop" class="inline-flex items-center justify-center px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 font-mono-tech text-[11px] sm:text-xs font-bold mb-2">
@@ -594,6 +615,28 @@
         </div>
       </div>
 
+      <!-- Cassa Tattica Gratuita (3/giorno con Spot) -->
+      <div class="bg-gradient-to-r from-sky-950/90 via-indigo-950/90 to-slate-950 border border-sky-400/60 rounded-2xl p-3.5 mb-3 shadow-md">
+        <div class="flex items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="lblFreeCrateTitle" class="text-sm font-extrabold text-sky-300">🎁 Cassa Tattica Gratuita</span>
+              <span id="lblFreeCrateCount" class="px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400/40 text-sky-200 font-mono-tech text-[10px] font-extrabold">3/3 oggi</span>
+            </div>
+            <p id="lblFreeCrateDesc" class="text-xs text-slate-300 mt-0.5">Guarda uno spot breve: ricevi <b>+1 Esca</b> + <b>1 gadget casuale</b> (Flash, EMP o Fantasma).</p>
+          </div>
+          <button type="button" id="btnOpenFreeCrate" class="shrink-0 px-3 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-mono-tech text-[11px] font-extrabold shadow active:scale-95">
+            🎬 APRI GRATIS
+          </button>
+        </div>
+        <div id="freeCrateProgressBox" class="hidden mt-2 bg-slate-950 border border-sky-500/40 rounded-xl p-2">
+          <div id="lblFreeCrateProgress" class="text-[11px] font-mono-tech text-sky-300 mb-1">Caricamento spot in corso...</div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div id="freeCrateProgressFill" class="h-full bg-sky-400" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Pass Completo PRO (3,99 €) -->
       <div class="relative bg-gradient-to-br from-amber-500/20 via-slate-950 to-slate-950 border-2 border-amber-400 rounded-2xl p-4 mb-3 shadow-lg">
         <span id="lblBestOffer" class="absolute -top-2.5 right-4 bg-amber-400 text-slate-950 font-mono-tech text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">MIGLIOR OFFERTA</span>
@@ -613,8 +656,25 @@
 
         <div class="mt-3 pt-3 border-t border-amber-400/20">
           <div id="lblSkinsTitle" class="text-[11px] font-mono-tech text-amber-200/80 mb-1.5">SKIN ONDE SONAR (ESCLUSIVA PRO):</div>
-          <div id="skinsGrid" class="grid grid-cols-5 gap-1.5"></div>
+          <div id="skinsGrid" class="grid grid-cols-4 gap-1.5"></div>
         </div>
+      </div>
+
+      <!-- Skin Trofeo Separata: Luce Omega (Esclusiva Livello 100) -->
+      <div id="omegaTrophyBox" class="bg-gradient-to-r from-slate-950 via-slate-900 to-slate-950 border border-white/30 rounded-2xl p-3.5 mb-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-white/10 border border-white/40 flex items-center justify-center shrink-0">
+            <div class="w-4 h-4 rounded-full bg-white shadow-[0_0_12px_#ffffff]"></div>
+          </div>
+          <div class="min-w-0">
+            <div id="lblOmegaTrophyTag" class="text-[10px] font-mono-tech font-extrabold text-amber-300 uppercase tracking-wider">🏆 SKIN TROFEO • ESCLUSIVA LIVELLO 100</div>
+            <div id="lblOmegaTrophyTitle" class="text-sm font-extrabold text-white">Luce Omega</div>
+            <p id="lblOmegaTrophyDesc" class="text-[11px] text-slate-400">Non inclusa nel PRO: si sblocca solo battendo il Boss Finale al Livello 100.</p>
+          </div>
+        </div>
+        <button type="button" id="btnSelectOmegaSkin" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/30 text-white font-mono-tech text-[11px] font-extrabold active:scale-95">
+          🔒 LIV 100
+        </button>
       </div>
 
       <!-- Sblocco Capitolo Singolo (0,99 €) -->
@@ -755,6 +815,9 @@
       <button type="button" id="btnHowToPlayNow" class="w-full mt-5 py-3 rounded-2xl bg-gradient-to-r from-cyan-400 to-sky-500 text-slate-950 font-extrabold text-sm active:scale-95">
         HO CAPITO, INIZIA!
       </button>
+      <button type="button" id="btnPrivacyOptions" class="hidden w-full mt-2 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-300 font-mono-tech text-xs font-bold active:scale-95">
+        🔒 GESTISCI PREFERENZE PRIVACY (GDPR)
+      </button>
     </div>
   </div>
 
@@ -859,26 +922,25 @@
       <!-- Scheda Record Agente (pronta per screenshot) -->
       <div class="bg-slate-950/90 border border-amber-400/40 rounded-2xl p-3.5 mb-4 space-y-2 font-mono-tech text-xs">
         <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-          <span class="text-slate-400">AGENTE</span>
+          <span id="lblFinaleAgent" class="text-slate-400">AGENTE</span>
           <span id="finaleAgentName" class="font-extrabold text-amber-300 text-sm">👑 Agente</span>
         </div>
         <div class="flex justify-between items-center">
-          <span class="text-slate-400">STELLE TOTALI</span>
+          <span id="lblFinaleStars" class="text-slate-400">STELLE TOTALI</span>
           <span id="finaleStarsVal" class="font-extrabold text-amber-400">0 / 300 ★</span>
         </div>
         <div class="flex justify-between items-center">
-          <span class="text-slate-400">PUNTEGGIO MONDIALE</span>
+          <span id="lblFinaleScore" class="text-slate-400">PUNTEGGIO MONDIALE</span>
           <span id="finaleScoreVal" class="font-extrabold text-cyan-300">0 PT</span>
         </div>
       </div>
 
       <!-- Premi sbloccati -->
       <div id="finaleRewardsBox" class="bg-emerald-950/50 border border-emerald-400/40 rounded-2xl p-3 mb-4 text-left text-xs text-emerald-200 space-y-1">
-        <div class="font-mono-tech font-extrabold text-emerald-300 text-[10px] uppercase">PREMI SBLOCCATI</div>
-        <div>👑 Corona <b>Campione</b> in Classifica Mondiale</div>
-        <div>∞ Modalità <b>Colpo Infinito</b> sbloccata gratis!</div>
-        <div>✨ Skin Sonar esclusiva <b>Luce Omega</b> (già equipaggiata!)</div>
-
+        <div id="lblFinaleRewardsTitle" class="font-mono-tech font-extrabold text-emerald-300 text-[10px] uppercase">PREMI SBLOCCATI</div>
+        <div id="lblFinaleReward1">👑 Corona <b>Campione</b> in Classifica Mondiale</div>
+        <div id="lblFinaleReward2">∞ Modalità <b>Colpo Infinito</b> sbloccata gratis!</div>
+        <div id="lblFinaleReward3">✨ Skin Sonar esclusiva <b>Luce Omega</b> (già equipaggiata!)</div>
         <div id="finaleBonusGadgetsLine">🎁 Bonus una tantum: <b>+3 Esca, +3 Flash, +3 EMP, +3 Fantasma</b></div>
       </div>
 
@@ -893,7 +955,7 @@
           TORNA AI 100 LIVELLI
         </button>
       </div>
-      <p class="text-[10px] font-mono-tech text-slate-500 mt-3">Fai uno screenshot del tuo record!</p>
+      <p id="lblFinaleScreenshot" class="text-[10px] font-mono-tech text-slate-500 mt-3">Fai uno screenshot del tuo record!</p>
     </div>
   </div>
       <!-- OVERLAY: SPIEGAZIONE COLPO DEL GIORNO -->
@@ -932,14 +994,14 @@
   <div id="dailyLoadoutOverlay" class="overlay-screen">
     <div class="w-full max-w-md bg-slate-900 border-2 border-amber-400/70 rounded-3xl p-5 sm:p-6 shadow-2xl text-center">
       <div class="flex items-center justify-between gap-2 mb-2">
-        <span class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-tech text-[10px] font-extrabold">
+        <span id="lblDailyLoadoutBadge" class="px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 font-mono-tech text-[10px] font-extrabold">
           📅 COLPO DEL GIORNO • PARITÀ TOTALE
         </span>
         <button type="button" id="btnCloseDailyLoadout" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
       </div>
 
-      <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-1">SCEGLI IL TUO GADGET</h2>
-      <p class="text-xs text-slate-300 mb-4">
+      <h2 id="lblDailyLoadoutTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-1">SCEGLI IL TUO GADGET</h2>
+      <p id="lblDailyLoadoutSub" class="text-xs text-slate-300 mb-4">
         Tutti partono con <b class="text-cyan-300">2 Esche base</b> + <b class="text-amber-300">1 Gadget a scelta</b> e stesso radar (3.5s).
       </p>
 
@@ -947,24 +1009,24 @@
         <button type="button" id="btnPickDailyFlash" class="w-full p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-amber-400/60 flex items-center gap-3 active:scale-95">
           <span class="text-2xl">☀️</span>
           <div>
-            <div class="text-sm font-extrabold text-amber-300">FLASH-SONAR (×1)</div>
-            <div class="text-[11px] text-slate-400">Illumina tutta la mappa per 3.8s e stordisce le guardie vicine.</div>
+            <div id="lblDailyFlashTitle" class="text-sm font-extrabold text-amber-300">FLASH-SONAR (×1)</div>
+            <div id="lblDailyFlashDesc" class="text-[11px] text-slate-400">Illumina tutta la mappa per 3.8s e stordisce le guardie vicine.</div>
           </div>
         </button>
 
         <button type="button" id="btnPickDailyEmp" class="w-full p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-sky-400/60 flex items-center gap-3 active:scale-95">
           <span class="text-2xl">⚡</span>
           <div>
-            <div class="text-sm font-extrabold text-sky-300">CAMPO EMP (×1)</div>
-            <div class="text-[11px] text-slate-400">Paralizza tutte le guardie vicine per 4.8s.</div>
+            <div id="lblDailyEmpTitle" class="text-sm font-extrabold text-sky-300">CAMPO EMP (×1)</div>
+            <div id="lblDailyEmpDesc" class="text-[11px] text-slate-400">Paralizza tutte le guardie vicine per 4.8s.</div>
           </div>
         </button>
 
         <button type="button" id="btnPickDailyGhost" class="w-full p-3.5 rounded-2xl bg-slate-950 hover:bg-slate-800 border border-purple-400/60 flex items-center gap-3 active:scale-95">
           <span class="text-2xl">👻</span>
           <div>
-            <div class="text-sm font-extrabold text-purple-300">PASSO FANTASMA (×1)</div>
-            <div class="text-[11px] text-slate-400">Invisibile, silenzioso e più veloce per 5.5s.</div>
+            <div id="lblDailyGhostTitle" class="text-sm font-extrabold text-purple-300">PASSO FANTASMA (×1)</div>
+            <div id="lblDailyGhostDesc" class="text-[11px] text-slate-400">Invisibile, silenzioso e più veloce per 5.5s.</div>
           </div>
         </button>
       </div>
@@ -1027,24 +1089,24 @@
       <div class="flex items-center justify-between gap-2 mb-3">
         <div>
           <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech text-[10px] font-extrabold">PRO • ROGUELITE</span>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-purple-300 mt-1">∞ COLPO INFINITO</h2>
+          <h2 id="lblEndlessHubTitle" class="text-xl sm:text-2xl font-extrabold text-purple-300 mt-1">∞ COLPO INFINITO</h2>
         </div>
         <button type="button" id="btnCloseEndlessHub" class="w-9 h-9 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
       </div>
 
       <!-- Legenda Regole -->
       <div class="bg-slate-950/90 border border-purple-500/35 rounded-2xl p-3.5 mb-4 space-y-2 text-xs text-slate-200">
-        <div class="font-mono-tech text-[10px] font-extrabold text-purple-300 uppercase tracking-wider">COME FUNZIONA LA SCALATA</div>
-        <div class="flex items-start gap-2"><span>🎲</span><span><b class="text-white">Mappe Casuali & Piani Infiniti:</b> ogni run genera mappe sempre nuove e guardie sempre più toste.</span></div>
-        <div class="flex items-start gap-2"><span>🃏</span><span><b class="text-cyan-300">1 Carta su 3 a fine piano:</b> scegli un potenziamento valido per tutta la run (scasso rapido, velocità, sonar, gadget).</span></div>
-        <div class="flex items-start gap-2"><span>⚠️</span><span><b class="text-amber-300">Imprevisti dal Piano 3:</b> Blackout, Doppio Forziere, Allerta Massima o Interferenze sonar.</span></div>
-        <div class="flex items-start gap-2"><span>👑</span><span><b class="text-rose-300">Boss & Checkpoint ogni 10 piani:</b> batti il Boss al Piano 10, 20, 30... per sbloccare il checkpoint. Se perdi, riparti dall'ultimo checkpoint!</span></div>
+        <div id="lblEndlessHubRulesTitle" class="font-mono-tech text-[10px] font-extrabold text-purple-300 uppercase tracking-wider">COME FUNZIONA LA SCALATA</div>
+        <div class="flex items-start gap-2"><span>🎲</span><span id="lblEndlessRule1"><b class="text-white">Mappe Casuali &amp; Piani Infiniti:</b> ogni run genera mappe sempre nuove e guardie sempre più toste.</span></div>
+        <div class="flex items-start gap-2"><span>🃏</span><span id="lblEndlessRule2"><b class="text-cyan-300">1 Carta su 3 a fine piano:</b> scegli un potenziamento per il piano successivo (scasso rapido, velocità, fuga fantasma, gadget).</span></div>
+        <div class="flex items-start gap-2"><span>⚠️</span><span id="lblEndlessRule3"><b class="text-amber-300">Imprevisti dal Piano 3:</b> Blackout, Doppio Forziere o Allerta Massima (+14% velocità guardie).</span></div>
+        <div class="flex items-start gap-2"><span>👑</span><span id="lblEndlessRule4"><b class="text-rose-300">Boss &amp; Checkpoint ogni 10 piani:</b> batti il Boss al Piano 10, 20, 30... per sbloccare il checkpoint. Se perdi, riparti dall'ultimo checkpoint!</span></div>
       </div>
 
       <!-- Selezione Checkpoint -->
       <div class="mb-4">
         <div class="flex items-center justify-between mb-2">
-          <span class="font-mono-tech text-[11px] font-extrabold text-slate-300 uppercase">SCEGLI CHECKPOINT DI PARTENZA</span>
+          <span id="lblEndlessCpTitle" class="font-mono-tech text-[11px] font-extrabold text-slate-300 uppercase">SCEGLI CHECKPOINT DI PARTENZA</span>
           <span id="endlessHubBestLabel" class="font-mono-tech text-xs font-extrabold text-purple-300">Record: Piano 1</span>
         </div>
         <div id="endlessCheckpointsGrid" class="flex flex-wrap gap-2"></div>
@@ -1064,13 +1126,83 @@
       <div id="endlessCardBadge" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono-tech text-[11px] font-extrabold mb-2">
         PIANO 1 SUPERATO • +50 PT
       </div>
-      <h2 class="text-xl sm:text-2xl font-extrabold text-white mb-1">SCEGLI 1 POTENZIAMENTO</h2>
-      <p id="endlessCardSub" class="text-xs text-slate-400 mb-4">Valido per tutta la run attuale • Prossimo: Piano 2</p>
+      <h2 id="lblEndlessCardTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-1">SCEGLI 1 POTENZIAMENTO</h2>
+      <p id="endlessCardSub" class="text-xs text-slate-400 mb-4">Valido solo per il prossimo piano • Prossimo: Piano 2</p>
 
       <div id="endlessCardsGrid" class="space-y-2.5 text-left mb-4"></div>
 
       <div id="endlessActivePerksBar" class="text-[11px] font-mono-tech text-slate-400 bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2">
-        Potenziamenti attivi: nessuno
+        Scegli 1 potenziamento per il prossimo piano
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OVERLAY 13: 7-DAY DAILY LOGIN REWARD CALENDAR             -->
+  <!-- ========================================================= -->
+  <div id="dailyLoginOverlay" class="overlay-screen" style="z-index: 65;">
+    <div class="w-full max-w-md max-h-[92dvh] overflow-y-auto bg-slate-900 border-2 border-emerald-400/70 rounded-3xl p-5 sm:p-6 shadow-2xl text-center">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="lblDailyLoginBadge" class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 font-mono-tech text-[10px] font-extrabold">
+          🎁 PREMIO ACCESSO GIORNALIERO
+        </span>
+        <button type="button" id="btnCloseDailyLogin" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+      </div>
+
+      <h2 id="lblDailyLoginTitle" class="text-xl sm:text-2xl font-extrabold text-white mb-1">CALENDARIO 7 GIORNI</h2>
+      <p id="lblDailyLoginSub" class="text-xs text-slate-300 mb-4">Torna ogni giorno per sbloccare gadget gratuiti!</p>
+
+      <div id="dailyLoginGrid" class="grid grid-cols-3 gap-2 mb-3"></div>
+      <div id="dailyLoginDay7" class="mb-4"></div>
+
+      <div id="dailyLoginAdProgressBox" class="hidden mb-3 bg-slate-950 border border-sky-500/40 rounded-xl p-2.5">
+        <div id="lblDailyLoginAdProg" class="text-xs font-mono-tech text-sky-300 mb-1.5">Caricamento spot in corso...</div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="dailyLoginAdProgressFill" class="h-full bg-sky-400" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button type="button" id="btnClaimLoginDouble" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg active:scale-95">
+          🎬 RADDOPPIA (×2) CON SPOT
+        </button>
+        <button type="button" id="btnClaimLoginNormal" class="w-full py-2.5 px-4 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-emerald-200 font-mono-tech text-xs font-extrabold active:scale-95">
+          ✓ RISCUOTI PREMIO BASE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- OVERLAY 14: QUICK GADGET REFILL AT 0 CHARGES              -->
+  <!-- ========================================================= -->
+  <div id="quickRefillOverlay" class="overlay-screen" style="z-index: 62;">
+    <div class="w-full max-w-sm bg-slate-900 border-2 border-sky-400/70 rounded-3xl p-5 shadow-2xl text-center">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="lblQuickRefillBadge" class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-300 font-mono-tech text-[10px] font-extrabold">
+          ⚡ RICARICA RAPIDA
+        </span>
+        <button type="button" id="btnCloseQuickRefill" class="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+      </div>
+
+      <div id="quickRefillIcon" class="text-4xl mb-1">☀️</div>
+      <h2 id="lblQuickRefillTitle" class="text-lg font-extrabold text-white mb-1">CARICHE ESAURITE</h2>
+      <p id="lblQuickRefillDesc" class="text-xs text-slate-300 mb-4">Guarda un breve spot per ricaricare subito +1 carica senza uscire dalla partita!</p>
+
+      <div id="quickRefillAdProgressBox" class="hidden mb-3 bg-slate-950 border border-sky-500/40 rounded-xl p-2.5">
+        <div id="lblQuickRefillAdProg" class="text-xs font-mono-tech text-sky-300 mb-1.5">Caricamento spot in corso...</div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="quickRefillAdProgressFill" class="h-full bg-sky-400" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="space-y-2">
+        <button type="button" id="btnQuickRefillAd" class="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-extrabold text-xs sm:text-sm shadow-lg active:scale-95">
+          🎬 GUARDA SPOT → +1 GRATIS
+        </button>
+        <button type="button" id="btnQuickRefillStore" class="w-full py-2.5 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/50 text-amber-300 font-mono-tech text-xs font-bold active:scale-95">
+          ★ APRI NEGOZIO
+        </button>
       </div>
     </div>
   </div>
@@ -1649,6 +1781,8 @@
         showOverlay('profileOverlay', false);
                 showOverlay('endlessHubOverlay', false);
         showOverlay('endlessCardsOverlay', false);
+        showOverlay('dailyInfoOverlay', false);
+        showOverlay('quickRefillOverlay', false);
 
 
 
@@ -1822,11 +1956,13 @@
         dailyWins: 0,
         dailyBestTime: 0,
         dailyStreak: 0,
-        medals: {}
-
-
-
-
+        medals: {},
+        gadgetTipDone: false,
+        loginDayCount: 0,
+        lastLoginRewardDate: '',
+        freeCrateDate: '',
+        freeCrateCount: 0,
+        notifAsked: false
       };
 
       function loadProgress() {
@@ -1843,9 +1979,9 @@
         if (typeof saveData.totalGames !== 'number') saveData.totalGames = 0;
         if (typeof saveData.gamesSinceAd !== 'number') saveData.gamesSinceAd = 0;
         if (!saveData.bestTimes || typeof saveData.bestTimes !== 'object') saveData.bestTimes = {};
-                if (!saveData.medals || typeof saveData.medals !== 'object') saveData.medals = {};
-
-
+        if (!saveData.medals || typeof saveData.medals !== 'object') saveData.medals = {};
+        if (typeof saveData.loginDayCount !== 'number') saveData.loginDayCount = 0;
+        if (typeof saveData.freeCrateCount !== 'number') saveData.freeCrateCount = 0;
       }
 
       function saveProgress() {
@@ -1972,7 +2108,10 @@
           saveProgress();
           syncScoreToFirebase();
           updateProfileButtonUI();
-          showToast('🏅 Medaglia: ' + newlyUnlocked[0] + ' (+100 PT)!');
+          var isEnM = saveData.lang === 'en';
+          var mObj = MEDALS_LIST.find(function (x) { return x.name === newlyUnlocked[0] || x.nameIt === newlyUnlocked[0]; });
+          var mLabel = mObj ? (isEnM ? mObj.nameEn : mObj.nameIt) : newlyUnlocked[0];
+          showToast((isEnM ? '🏅 Medal: ' : '🏅 Medaglia: ') + mLabel + ' (+100 PT)!');
         }
       }
 
@@ -2161,8 +2300,8 @@
         if (!btn) return;
         var done = saveData.lastDailyDate === getTodayDailyInfo().key;
         var streak = getCurrentActiveStreak();
-        var streakTag = streak > 0 ? ' • 🔥 ' + streak + 'g' : '';
-                var isEn = saveData.lang === 'en';
+        var isEn = saveData.lang === 'en';
+        var streakTag = streak > 0 ? ' • 🔥 ' + streak + (isEn ? 'd' : 'g') : '';
         btn.innerHTML = done
           ? (isEn ? '📅 DAILY HEIST • ✓ ' : '📅 COLPO DEL GIORNO • ✓ ') + (saveData.dailyBestTime ? saveData.dailyBestTime.toFixed(1) + 's' : (isEn ? 'DONE' : 'FATTO')) + streakTag
           : (isEn ? '📅 DAILY HEIST • +1 FREE GADGET' : '📅 COLPO DEL GIORNO • +1 GADGET GRATIS') + streakTag;
@@ -2200,16 +2339,21 @@
         showOverlay('leaderboardOverlay', true);
 
         if (activeLeaderboardTab === 'daily') {
+          var isEnLb = saveData.lang === 'en';
           var today = getTodayDailyInfo();
           var playedToday = saveData.lastDailyDate === today.key && saveData.dailyBestTime > 0;
 
-          document.getElementById('lbModalTitle').textContent = '📅 COLPO DEL GIORNO';
-          document.getElementById('lbModalSub').textContent = 'Sfida del ' + today.key + ' • Vince chi completa il colpo nel minor tempo';
-          document.getElementById('lblMyRankTag').textContent = 'IL TUO TEMPO DI OGGI (' + today.key + ')';
+          document.getElementById('lbModalTitle').textContent = isEnLb ? '📅 DAILY HEIST' : '📅 COLPO DEL GIORNO';
+          document.getElementById('lbModalSub').textContent = isEnLb
+            ? ('Challenge of ' + today.key + ' • Fastest heist wins')
+            : ('Sfida del ' + today.key + ' • Vince chi completa il colpo nel minor tempo');
+          document.getElementById('lblMyRankTag').textContent = isEnLb
+            ? ('YOUR TIME TODAY (' + today.key + ')')
+            : ('IL TUO TEMPO DI OGGI (' + today.key + ')');
           document.getElementById('myRankNumber').textContent = '#—';
           document.getElementById('myRankTotal').textContent = '';
-          document.getElementById('myRankScore').textContent = playedToday ? saveData.dailyBestTime.toFixed(1) + 's' : 'NON GIOCATO';
-          document.getElementById('myRankDetails').textContent = 'Colpi vinti: ' + (saveData.dailyWins || 0);
+          document.getElementById('myRankScore').textContent = playedToday ? saveData.dailyBestTime.toFixed(1) + 's' : (isEnLb ? 'NOT PLAYED' : 'NON GIOCATO');
+          document.getElementById('myRankDetails').textContent = (isEnLb ? 'Dailies won: ' : 'Colpi vinti: ') + (saveData.dailyWins || 0);
 
           fetch(FIREBASE_DB_URL + '/daily_leaderboard/' + today.key + '.json')
             .then(function (res) {
@@ -2253,14 +2397,16 @@
                 document.getElementById('myRankNumber').textContent = '#' + (myIdx + 1);
                 document.getElementById('myRankTotal').textContent = t('lbOfAgents', { n: totalToday });
                 document.getElementById('myRankScore').textContent = entries[myIdx].time.toFixed(1) + 's';
-                document.getElementById('myRankDetails').textContent = entries[myIdx].pulses + ' impulsi sonar';
+                document.getElementById('myRankDetails').textContent = entries[myIdx].pulses + (isEnLb ? ' sonar pulses' : ' impulsi sonar');
               } else {
                 document.getElementById('myRankNumber').textContent = '#—';
                 document.getElementById('myRankTotal').textContent = totalToday > 0 ? t('lbOfAgents', { n: totalToday }) : '';
               }
 
               if (entries.length === 0) {
-                listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-slate-400 py-8">Nessun agente ha ancora completato il Colpo del Giorno di oggi. Gioca ora per essere il #1!</div>';
+                listEl.innerHTML = '<div class="text-center text-xs font-mono-tech text-slate-400 py-8">' +
+                  (isEnLb ? 'No agent has cleared today\'s Daily Heist yet. Play now to claim #1!' : 'Nessun agente ha ancora completato il Colpo del Giorno di oggi. Gioca ora per essere il #1!') +
+                  '</div>';
                 return;
               }
 
@@ -2282,7 +2428,7 @@
                       '<div class="truncate">' +
                         '<span class="text-xs sm:text-sm font-bold ' + (isMe ? 'text-amber-200' : 'text-white') + '">' + safeName + '</span>' +
                         (isMe ? ' <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-mono-tech text-[9px] font-extrabold">' + t('lbYouBadge') + '</span>' : '') +
-                        '<div class="text-[10px] font-mono-tech text-slate-400">' + e.pulses + ' impulsi sonar</div>' +
+                        '<div class="text-[10px] font-mono-tech text-slate-400">' + e.pulses + (isEnLb ? ' sonar pulses' : ' impulsi sonar') + '</div>' +
                       '</div>' +
                     '</div>' +
                     '<div class="shrink-0 font-mono-tech text-xs sm:text-sm font-extrabold text-cyan-300">' + e.time.toFixed(1) + 's</div>' +
@@ -2704,13 +2850,14 @@
             gType = ['OMEGA_COLOSSUS', 'ECHO_HUNTER', 'JAMMER', 'RADAR_SENTINEL', 'SPOTLIGHT'][g % 5];
           }
 
-          var speedBase = (gType === 'FAST_SENTINEL' ? 94 : (gType === 'OMEGA_BOSS' ? 86 : 74)) * (isBossLevel ? 1.0 : waveFactor);
+          var chapterScale = 1 + (chapterId - 1) * 0.032;
+          var speedBase = (gType === 'FAST_SENTINEL' ? 108 : (gType === 'OMEGA_BOSS' ? 102 : 88)) * (isBossLevel ? 1.0 : (waveFactor * chapterScale));
           var finalSpeed = speedBase;
-                    if (gType === 'SPOTLIGHT') finalSpeed = speedBase * 0.92;
-
-          else if (gType === 'VAULT_WARDEN') finalSpeed = speedBase * 0.92;
-          else if (gType === 'OMEGA_COLOSSUS') finalSpeed = speedBase * 0.85;
-          else if (gType === 'JAMMER' || gType === 'RADAR_SENTINEL') finalSpeed = speedBase * 0.88;
+          if (gType === 'SPOTLIGHT') finalSpeed = speedBase * 0.93;
+          else if (gType === 'VAULT_WARDEN') finalSpeed = speedBase * 0.93;
+          else if (gType === 'OMEGA_COLOSSUS') finalSpeed = speedBase * 0.88;
+          else if (gType === 'JAMMER' || gType === 'RADAR_SENTINEL') finalSpeed = speedBase * 0.90;
+          if (isEndless && endlessModifier === 'HIGH_ALERT') finalSpeed *= 1.14;
 
           guardsList.push({
             type: gType,
@@ -3173,7 +3320,7 @@
         }
 
 
-        tutorialStep = (!isEndlessMode && lvlNum === 1 && !saveData.tutorialDone) ? 1 : 0;
+        tutorialStep = (!isEndlessMode && !isDailyMode && !saveData.tutorialDone && saveData.totalGames < 3) ? 1 : 0;
 
         litMarks = [];
         fxParticles = [];
@@ -3330,7 +3477,7 @@
 
       function enterPlayingPhase() {
         gameState = 'PLAYING';
-                var tBadge = document.getElementById('hudTimerBadge');
+        var tBadge = document.getElementById('hudTimerBadge');
         if (tBadge) tBadge.classList.remove('hidden');
 
         lastFrameTime = performance.now();
@@ -3339,8 +3486,16 @@
         updateTutorialBanner();
         sfx.sonar(0.15);
         emitSonar(player.x, player.y, 190, getSonarColor(), 0, false, false, false);
-                
 
+        if (isEndlessMode && endlessModifier && endlessModifier !== 'NONE' && ENDLESS_MODIFIERS[endlessModifier]) {
+          var modInfo = ENDLESS_MODIFIERS[endlessModifier];
+          showToast((saveData.lang === 'en' ? modInfo.labelEn : modInfo.label) + ': ' + (saveData.lang === 'en' ? modInfo.descEn : modInfo.desc));
+        }
+
+        if (!saveData.gadgetTipDone && (missionCharges.decoy + missionCharges.flash + missionCharges.emp + missionCharges.ghost) > 0) {
+          var gCard = document.getElementById('gadgetIntroCard');
+          if (gCard) gCard.classList.remove('hidden');
+        }
       }
 
       // -------------------------------------------------------
@@ -3551,13 +3706,12 @@
           return;
         }
 
-                if (missionCharges[type] <= 0) {
+        if (missionCharges[type] <= 0) {
           if (isDailyMode) {
-            showToast('Cariche esaurite nel Colpo del Giorno!');
+            showToast(saveData.lang === 'en' ? 'Out of charges in Daily Heist!' : 'Cariche esaurite nel Colpo del Giorno!');
             return;
           }
-          showToast(t('tNoCharges'));
-          openStore();
+          openQuickRefill(type);
           return;
         }
 
@@ -3578,6 +3732,12 @@
         updateHud();
 
 
+        var gIntroC = document.getElementById('gadgetIntroCard');
+        if (gIntroC && !gIntroC.classList.contains('hidden')) {
+          gIntroC.classList.add('hidden');
+          saveData.gadgetTipDone = true;
+          saveProgress();
+        }
         if (type === 'decoy') {
           sfx.decoy();
           projectiles.push({
@@ -4132,7 +4292,7 @@
 
           var goalX = g.x;
           var goalY = g.y;
-          var spd = g.baseSpeed * (phase === 2 ? 1.18 : 1.0);
+          var spd = g.baseSpeed * (phase === 2 ? 1.24 : 1.0);
 
           if (g.state === 'PATROL') {
             var wp = g.waypoints[g.wpIndex];
@@ -4211,7 +4371,8 @@
           if (g.dashTimer > 0) spd *= 1.34;
           if (g.dashRecovery > 0) spd *= 0.48;
           if (g.radarCharge > 0) spd *= 0.62;
-          spd = Math.min(g.type === 'OMEGA_BOSS' ? (g.dashTimer > 0 ? 196 : 182) :176, spd);
+          var maxCap = g.type === 'OMEGA_BOSS' ? (g.dashTimer > 0 ? 204 : 186) : (g.type === 'FAST_SENTINEL' ? 186 : 182);
+          spd = Math.min(maxCap, spd);
           g.pathTimer -= dt;
           if (g.pathTimer <= 0 || Math.hypot(g.navX - g.x, g.navY - g.y) < 10) {
             g.pathTimer = 0.22;
@@ -4762,7 +4923,9 @@
             ctx.textAlign = 'center';
             ctx.fillText('!', g.x, g.y + 5);
 
-            var tag = ({ SPOTLIGHT: 'FARO', ECHO_HUNTER: 'ECO', GLASS_HOUND: 'VETRO', SILENT_WRAITH: 'SPETTRO', VAULT_WARDEN: 'CAVEAU', FAST_SENTINEL: 'RAPIDO', JAMMER: 'JAMMER', RADAR_SENTINEL: 'RADAR', OMEGA_COLOSSUS: 'OMEGA', OMEGA_BOSS: 'BOSS' })[g.type] || ('G' + (idx + 1));
+            var tagMapIt = { SPOTLIGHT: 'FARO', ECHO_HUNTER: 'ECO', GLASS_HOUND: 'VETRO', SILENT_WRAITH: 'SPETTRO', VAULT_WARDEN: 'CAVEAU', FAST_SENTINEL: 'RAPIDO', JAMMER: 'JAMMER', RADAR_SENTINEL: 'RADAR', OMEGA_COLOSSUS: 'OMEGA', OMEGA_BOSS: 'BOSS' };
+            var tagMapEn = { SPOTLIGHT: 'LIGHT', ECHO_HUNTER: 'ECHO', GLASS_HOUND: 'GLASS', SILENT_WRAITH: 'WRAITH', VAULT_WARDEN: 'WARDEN', FAST_SENTINEL: 'FAST', JAMMER: 'JAMMER', RADAR_SENTINEL: 'RADAR', OMEGA_COLOSSUS: 'OMEGA', OMEGA_BOSS: 'BOSS' };
+            var tag = (saveData.lang === 'en' ? tagMapEn : tagMapIt)[g.type] || ('G' + (idx + 1));
             ctx.fillStyle = '#fda4af';
             ctx.font = '700 13px "JetBrains Mono", monospace';
             ctx.fillText(tag, g.x, g.y - 26);
@@ -5058,12 +5221,16 @@
         saveData.gamesSinceAd++;
         saveProgress();
 
+        var gIntroHideC = document.getElementById('gadgetIntroCard');
+        if (gIntroHideC) gIntroHideC.classList.add('hidden');
+
         document.getElementById('captureReasonText').textContent = reason;
         document.getElementById('adProgressBox').classList.add('hidden');
         document.getElementById('btnAdRescue').disabled = false;
         document.getElementById('victoryBox').classList.add('hidden');
         document.getElementById('gameOverBox').classList.remove('hidden');
         showOverlay('endOverlay', true);
+        onAfterMatchFinished();
       }
 
       function onVictory() {
@@ -5081,8 +5248,11 @@
         saveData.totalGames++;
         saveData.gamesSinceAd++;
 
+        var gIntroHideV = document.getElementById('gadgetIntroCard');
+        if (gIntroHideV) gIntroHideV.classList.add('hidden');
+
         if (tutorialStep > 0) {
-          saveData.tutorialDone = true;
+          if (saveData.totalGames >= 3) saveData.tutorialDone = true;
           tutorialStep = 0;
         }
 
@@ -5102,6 +5272,7 @@
           lastDailyRunTime = dTime;
           lastDailyRunPulses = pulsesUsed;
 
+          var isEnV = saveData.lang === 'en';
           if (firstToday) {
             saveData.dailyStreak = (saveData.lastDailyDate === yestKey) ? ((saveData.dailyStreak || 0) + 1) : 1;
             saveData.lastDailyDate = today.key;
@@ -5110,16 +5281,16 @@
             var picked = gPool[Math.floor(Math.random() * gPool.length)];
             if (picked === 'flash') { saveData.invFlash++; rewardTxt = '+1 FLASH & +50 PT'; }
             else if (picked === 'emp') { saveData.invEmp++; rewardTxt = '+1 EMP & +50 PT'; }
-            else { saveData.invGhost++; rewardTxt = '+1 FANTASMA & +50 PT'; }
+            else { saveData.invGhost++; rewardTxt = isEnV ? '+1 GHOST & +50 PT' : '+1 FANTASMA & +50 PT'; }
 
             if (saveData.dailyStreak % 7 === 0) {
               saveData.invFlash++;
               saveData.invEmp++;
               saveData.invGhost++;
-              rewardTxt += ' • 🔥 7g: +1 TUTTI!';
+              rewardTxt += isEnV ? ' • 🔥 7d: +1 ALL!' : ' • 🔥 7g: +1 TUTTI!';
             } else if (saveData.dailyStreak % 3 === 0) {
               saveData.invGhost++;
-              rewardTxt += ' • 🔥 ' + saveData.dailyStreak + 'g: +1 EXTRA!';
+              rewardTxt += ' • 🔥 ' + saveData.dailyStreak + (isEnV ? 'd: +1 EXTRA!' : 'g: +1 EXTRA!');
             }
           }
           if (isBestToday) {
@@ -5129,16 +5300,16 @@
           saveProgress();
           syncScoreToFirebase();
           updateDailyButtonUI();
-          
           checkAndUnlockMedals();
 
-          document.getElementById('victoryHeading').textContent = 'COLPO DEL GIORNO COMPLETATO!';
-          document.getElementById('vicStatPulses').innerHTML = '<span>2. Impulsi sonar</span><span>' + pulsesUsed + '</span>';
-          document.getElementById('vicStatStealth').innerHTML = '<span>3. Premio • 🔥 ' + (saveData.dailyStreak || 1) + 'g</span><span class="text-amber-300">' + (firstToday ? rewardTxt : 'GIÀ RISCOSSO ✓') + '</span>';
+          document.getElementById('victoryHeading').textContent = isEnV ? 'DAILY HEIST CLEARED!' : 'COLPO DEL GIORNO COMPLETATO!';
+          document.getElementById('vicStatPulses').innerHTML = '<span>' + (isEnV ? '2. Sonar pulses' : '2. Impulsi sonar') + '</span><span>' + pulsesUsed + '</span>';
+          document.getElementById('vicStatStealth').innerHTML = '<span>' + (isEnV ? '3. Reward • 🔥 ' : '3. Premio • 🔥 ') + (saveData.dailyStreak || 1) + (isEnV ? 'd' : 'g') + '</span><span class="text-amber-300">' + (firstToday ? rewardTxt : (isEnV ? 'CLAIMED ✓' : 'GIÀ RISCOSSO ✓')) + '</span>';
           var cTimeD = document.getElementById('vicStatTime');
-          if (cTimeD) cTimeD.innerHTML = '<span>⏱ Tempo di Oggi</span><span>' + dTime.toFixed(1) + 's' + (isBestToday ? ' 🔥 RECORD!' : '') + '</span>';
-          document.getElementById('btnNextMission').textContent = 'RIGIOCA (CAMBIA GADGET)';
+          if (cTimeD) cTimeD.innerHTML = '<span>' + (isEnV ? '⏱ Today\'s Time' : '⏱ Tempo di Oggi') + '</span><span>' + dTime.toFixed(1) + 's' + (isBestToday ? (isEnV ? ' 🔥 BEST!' : ' 🔥 RECORD!') : '') + '</span>';
+          document.getElementById('btnNextMission').textContent = isEnV ? 'REPLAY (SWITCH GADGET)' : 'RIGIOCA (CAMBIA GADGET)';
           showOverlay('endOverlay', true);
+          onAfterMatchFinished();
           return;
         }
 
@@ -5188,7 +5359,8 @@
         c3.innerHTML = '<span>' + t('vicStealth') + '</span><span>' + (star3 ? '✓' : '✗') + '</span>';
                 var cTime = document.getElementById('vicStatTime');
         if (cTime) {
-          var recTag = isNewRec ? ' 🔥 RECORD!' : (' (Rec: ' + saveData.bestTimes[level.levelNum].toFixed(1) + 's)');
+          var isEnSp = saveData.lang === 'en';
+          var recTag = isNewRec ? (isEnSp ? ' 🔥 NEW BEST!' : ' 🔥 RECORD!') : ((isEnSp ? ' (Best: ' : ' (Rec: ') + saveData.bestTimes[level.levelNum].toFixed(1) + 's)');
           var bonusTag = runTime <= 30 ? ' +15 PT' : '';
           cTime.innerHTML = '<span>⏱ Speedrun</span><span>' + runTime.toFixed(1) + 's' + recTag + bonusTag + '</span>';
         }
@@ -5219,7 +5391,7 @@
 
         document.getElementById('btnNextMission').textContent = t('vicNextLvl', { n: level.levelNum + 1 });
         showOverlay('endOverlay', true);
-
+        onAfterMatchFinished();
       }
 
       // -------------------------------------------------------
@@ -5258,6 +5430,15 @@
         var ch = getChapterInfo(modalSelectedChapter);
         var firstLvl = (modalSelectedChapter - 1) * 10 + 1;
         var chUnlocked = isChapterUnlocked(ch.id);
+        var nextSequentialLockedCh = null;
+        for (var sc = 2; sc <= 10; sc++) {
+          if (!isChapterUnlocked(sc)) {
+            nextSequentialLockedCh = sc;
+            break;
+          }
+        }
+        var canBuyThisCh = !chUnlocked && ch.id === nextSequentialLockedCh;
+        var isEnLvl = saveData.lang === 'en';
         var bannerEl = document.getElementById('selectedChapterBanner');
 
         bannerEl.innerHTML =
@@ -5265,9 +5446,11 @@
             '<div class="font-extrabold text-sm sm:text-base" style="color:' + ch.color + '">' + t('hudCap') + ch.id + ': ' + ch.name + ' <span class="text-xs font-mono-tech text-slate-400">(' + ch.range + ')</span></div>' +
             '<p class="text-xs text-slate-300 mt-1">' + ch.desc + '</p>' +
           '</div>' +
-          (!chUnlocked
+          (canBuyThisCh
             ? '<button type="button" id="btnUnlockChNow" class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-mono-tech text-xs font-extrabold shadow active:scale-95">' + t('chUnlockBtn', { id: ch.id }) + '</button>'
-            : '<span class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono-tech text-xs font-bold">' + t('chUnlocked') + '</span>');
+            : (!chUnlocked
+                ? '<span class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-slate-900 border border-amber-400/40 text-amber-300 font-mono-tech text-xs font-bold">🔒 ' + (isEnLvl ? ('Unlock Chapter ' + (ch.id - 1) + ' first') : ('Sblocca prima il Capitolo ' + (ch.id - 1))) + '</span>'
+                : '<span class="inline-flex items-center justify-center px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-mono-tech text-xs font-bold">' + t('chUnlocked') + '</span>'));
 
         var unlockBtn = document.getElementById('btnUnlockChNow');
         if (unlockBtn) {
@@ -5308,7 +5491,11 @@
             cell.addEventListener('click', function () {
               if (!unlocked) {
                 if (!chUnlocked) {
-                  showToast(t('tChapterLocked', { id: ch.id }));
+                  if (canBuyThisCh) {
+                    showToast(t('tChapterLocked', { id: ch.id }));
+                  } else {
+                    showToast(isEnLvl ? ('Unlock Chapter ' + (ch.id - 1) + ' first!') : ('Sblocca prima il Capitolo ' + (ch.id - 1) + '!'));
+                  }
                 } else {
                   showToast(t('tLevelLocked', { n: lvlNum - 1 }));
                 }
@@ -5387,27 +5574,38 @@
           btnCh.disabled = true;
         }
 
+        var isEnSt = saveData.lang === 'en';
+        var remCrates = getFreeCratesRemaining();
+        var fcCount = document.getElementById('lblFreeCrateCount');
+        var fcBtn = document.getElementById('btnOpenFreeCrate');
+        if (fcCount) fcCount.textContent = remCrates + '/3 ' + (isEnSt ? 'today' : 'oggi');
+        if (fcBtn) {
+          fcBtn.disabled = remCrates <= 0;
+          fcBtn.className = 'shrink-0 px-3 py-2 rounded-xl font-mono-tech text-[11px] font-extrabold shadow active:scale-95 ' + (
+            remCrates > 0 ? 'bg-sky-400 hover:bg-sky-300 text-slate-950' : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+          );
+          fcBtn.textContent = remCrates > 0 ? (isEnSt ? '🎬 FREE CRATE' : '🎬 APRI GRATIS') : (isEnSt ? 'DONE TODAY ✓' : 'ESAURITE ✓');
+        }
+
         var skinNames = t('skins');
         var skinsEl = document.getElementById('skinsGrid');
         skinsEl.innerHTML = '';
-        SONAR_SKINS.forEach(function (sk) {
-          var locked = (sk.pro && !saveData.isPro) || (sk.bossOnly && !saveData.bossDefeated);
+        SONAR_SKINS.filter(function (sk) { return !sk.bossOnly; }).forEach(function (sk) {
+          var locked = sk.pro && !saveData.isPro;
           var active = saveData.selectedSkin === sk.id;
           var skName = skinNames[sk.id] || sk.id;
           var b = document.createElement('button');
           b.type = 'button';
-          b.className = 'p-2 rounded-xl border text-center font-mono-tech text-[10px] font-bold ' + (
+          b.className = 'flex flex-col items-center justify-center p-2 rounded-xl border text-center font-mono-tech text-[9px] sm:text-[10px] font-bold leading-tight ' + (
             active ? 'bg-slate-800 border-amber-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-400'
           );
           b.innerHTML =
             '<div class="w-3.5 h-3.5 rounded-full mx-auto mb-1" style="background:' + sk.color + '"></div>' +
-            '<div>' + skName + '</div>' +
-            '<div class="text-[9px] ' + (locked ? 'text-amber-400' : 'text-emerald-400') + '">' + (locked ? (sk.bossOnly ? 'LIV 100' : 'PRO') : (active ? t('skinInUse') : t('skinUse'))) + '</div>';
+            '<div class="w-full text-center truncate">' + skName + '</div>' +
+            '<div class="text-[9px] mt-0.5 ' + (locked ? 'text-amber-400' : 'text-emerald-400') + '">' + (locked ? 'PRO' : (active ? t('skinInUse') : t('skinUse'))) + '</div>';
           b.addEventListener('click', function () {
             if (locked) {
-                  
-            showToast(sk.bossOnly ? 'Completa il Livello 100 per sbloccare Luce Omega!' : t('tSkinNeedPro'));
-
+              showToast(t('tSkinNeedPro'));
               return;
             }
             saveData.selectedSkin = sk.id;
@@ -5417,6 +5615,22 @@
           });
           skinsEl.appendChild(b);
         });
+
+        var omegaBtn = document.getElementById('btnSelectOmegaSkin');
+        if (omegaBtn) {
+          var omegaUnlocked = !!saveData.bossDefeated;
+          var omegaActive = saveData.selectedSkin === 'omega';
+          if (!omegaUnlocked) {
+            omegaBtn.textContent = isEnSt ? '🔒 LVL 100' : '🔒 LIV 100';
+            omegaBtn.className = 'shrink-0 px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-amber-400 font-mono-tech text-[11px] font-extrabold active:scale-95';
+          } else if (omegaActive) {
+            omegaBtn.textContent = t('skinInUse');
+            omegaBtn.className = 'shrink-0 px-3 py-2 rounded-xl bg-white text-slate-950 font-mono-tech text-[11px] font-extrabold shadow active:scale-95';
+          } else {
+            omegaBtn.textContent = t('skinUse');
+            omegaBtn.className = 'shrink-0 px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono-tech text-[11px] font-extrabold active:scale-95';
+          }
+        }
       }
 
       // -------------------------------------------------------
@@ -5487,12 +5701,15 @@
         if (gPill) gPill.classList.add('hidden');
         var tBadge = document.getElementById('hudTimerBadge');
         if (tBadge) tBadge.classList.add('hidden');
+        var gIntroR = document.getElementById('gadgetIntroCard');
+        if (gIntroR) gIntroR.classList.add('hidden');
+        window._resumePlayAfterOverlay = false;
         showOverlay('briefingOverlay', false);
         hideAllOverlays();
         updateStartChapterBox();
         updateDailyButtonUI();
-                updateProfileButtonUI();
-
+        updateProfileButtonUI();
+        updateDailyLoginMainBtn();
         showOverlay('startOverlay', true);
       }
 
@@ -5505,28 +5722,35 @@
 
       document.getElementById('btnShareDaily').addEventListener('click', function () {
         sfx.unlock();
+        var isEnSh = saveData.lang === 'en';
         var today = getTodayDailyInfo();
-        var gadgetLabels = { flash: '☀️ Flash-Sonar', emp: '⚡ Campo EMP', ghost: '👻 Passo Fantasma' };
+        var gadgetLabels = isEnSh
+          ? { flash: '☀️ Flash-Sonar', emp: '⚡ EMP Field', ghost: '👻 Ghost Step' }
+          : { flash: '☀️ Flash-Sonar', emp: '⚡ Campo EMP', ghost: '👻 Passo Fantasma' };
         var gLabel = gadgetLabels[selectedDailyGadget] || '📡 Base';
         var streak = getCurrentActiveStreak();
         var gameUrl = '\nhttps://play.google.com/store/apps/details?id=io.github.sciuscolante.sonarcieco';
 
-        var shareText =
-          '📅 SONAR CIECO • Colpo del ' + today.key + '\n' +
-          '⏱ ' + lastDailyRunTime.toFixed(1) + 's | 📡 ' + lastDailyRunPulses + ' impulsi | ' + gLabel + '\n' +
-          '🔥 Serie: ' + streak + (streak === 1 ? ' giorno' : ' giorni') + '\n' +
-          'Riesci a battere il mio tempo?' + gameUrl;
+        var shareText = isEnSh
+          ? ('📅 BLIND SONAR • Daily Heist ' + today.key + '\n' +
+             '⏱ ' + lastDailyRunTime.toFixed(1) + 's | 📡 ' + lastDailyRunPulses + ' pulses | ' + gLabel + '\n' +
+             '🔥 Streak: ' + streak + (streak === 1 ? ' day' : ' days') + '\n' +
+             'Can you beat my time?' + gameUrl)
+          : ('📅 SONAR CIECO • Colpo del ' + today.key + '\n' +
+             '⏱ ' + lastDailyRunTime.toFixed(1) + 's | 📡 ' + lastDailyRunPulses + ' impulsi | ' + gLabel + '\n' +
+             '🔥 Serie: ' + streak + (streak === 1 ? ' giorno' : ' giorni') + '\n' +
+             'Riesci a battere il mio tempo?' + gameUrl);
 
         if (navigator.share) {
-          navigator.share({ title: 'SONAR CIECO • Colpo del Giorno', text: shareText }).catch(function () {});
+          navigator.share({ title: isEnSh ? 'BLIND SONAR • Daily Heist' : 'SONAR CIECO • Colpo del Giorno', text: shareText }).catch(function () {});
         } else if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(shareText).then(function () {
-            showToast('Risultato copiato! Incollalo dove vuoi 📋');
+            showToast(isEnSh ? 'Result copied! Paste it anywhere 📋' : 'Risultato copiato! Incollalo dove vuoi 📋');
           }).catch(function () {
-            showToast('Impossibile copiare il risultato.');
+            showToast(isEnSh ? 'Could not copy result.' : 'Impossibile copiare il risultato.');
           });
         } else {
-          showToast('Condivisione non supportata su questo browser.');
+          showToast(isEnSh ? 'Sharing not supported on this browser.' : 'Condivisione non supportata su questo browser.');
         }
       });
 
@@ -5685,15 +5909,25 @@
 
       document.getElementById('btnHudStore').addEventListener('click', function () {
         sfx.unlock();
+        if (gameState === 'PLAYING') {
+          window._resumePlayAfterOverlay = true;
+          gameState = 'PAUSED_UI';
+          joystick.active = false;
+          isChargingSonar = false;
+        }
         openStore();
       });
 
-            document.getElementById('btnCloseStore').addEventListener('click', function () {
+      document.getElementById('btnCloseStore').addEventListener('click', function () {
         showOverlay('storeOverlay', false);
         if (window._returnToFailOverlay) {
           window._returnToFailOverlay = false;
           var failOv = document.getElementById('btnFailOpenStore').closest('.overlay-screen');
           if (failOv && failOv.id) showOverlay(failOv.id, true);
+        } else if (window._resumePlayAfterOverlay) {
+          window._resumePlayAfterOverlay = false;
+          gameState = 'PLAYING';
+          lastFrameTime = performance.now();
         }
       });
 
@@ -6012,10 +6246,10 @@
       var endlessPerks = { hackSpeed: 0, moveSpeed: 0, startGhost: 0, bonusDecoy: 0, bonusFlash: 0, bonusEmp: 0 };
 
       var ENDLESS_MODIFIERS = {
-        NONE: { label: 'Standard', desc: '' },
-        DOUBLE_CHEST: { label: '⚠️ DOPPIO FORZIERE', desc: '2 forzieri da scassinare in questo piano!' },
-        HIGH_ALERT: { label: '⚠️ ALLERTA MASSIMA', desc: 'Guardie +14% più veloci in questo piano!' },
-        BLACKOUT: { label: '⚠️ BLACKOUT', desc: 'Le guardie non lampeggiano nel buio!' }
+        NONE: { label: 'Standard', labelEn: 'Standard', desc: '', descEn: '' },
+        DOUBLE_CHEST: { label: '⚠️ DOPPIO FORZIERE', labelEn: '⚠️ DOUBLE VAULT', desc: '2 forzieri da scassinare in questo piano!', descEn: '2 vaults to crack on this floor!' },
+        HIGH_ALERT: { label: '⚠️ ALLERTA MASSIMA', labelEn: '⚠️ HIGH ALERT', desc: 'Guardie +14% più veloci in questo piano!', descEn: 'Guards move +14% faster on this floor!' },
+        BLACKOUT: { label: '⚠️ BLACKOUT', labelEn: '⚠️ BLACKOUT', desc: 'Le guardie non lampeggiano nel buio!', descEn: 'Guards stop blinking in the dark!' }
       };
 
       var ENDLESS_CARDS = [
@@ -6186,17 +6420,408 @@
       function applyExtraTranslations() {
         var isEn = saveData.lang === 'en';
         var setTxt = function (id, it, en) { var e = document.getElementById(id); if (e) e.textContent = isEn ? en : it; };
+        var setHtml = function (id, it, en) { var e = document.getElementById(id); if (e) e.innerHTML = isEn ? en : it; };
+
         setTxt('btnFailHome', '🏠 MENU PRINCIPALE', '🏠 MAIN MENU');
         setTxt('btnVictoryHome', '🏠 MENU PRINCIPALE', '🏠 MAIN MENU');
+        setTxt('btnLevelsHome', '🏠 MENU', '🏠 MENU');
         setTxt('btnShareDaily', '📤 CONDIVIDI RISULTATO', '📤 SHARE RESULT');
         setTxt('btnLbTabGlobal', '🏆 MONDIALE', '🏆 GLOBAL');
         setTxt('btnLbTabDaily', '📅 COLPO DEL GIORNO', '📅 DAILY HEIST');
+
+        // Finale Overlay
         setTxt('finaleBadge', 'LIVELLO 100 COMPLETATO • AGENTE LEGGENDARIO', 'LEVEL 100 CLEARED • LEGENDARY AGENT');
+        setHtml('finaleTitle', 'CAVEAU OMEGA <span class="text-amber-400">ESPUGNATO!</span>', 'OMEGA VAULT <span class="text-amber-400">CONQUERED!</span>');
         setTxt('finaleSubtitle', 'Hai sconfitto il Boss Finale e completato tutti i 100 livelli.', 'You defeated the Final Boss and beat all 100 levels.');
+        setTxt('lblFinaleAgent', 'AGENTE', 'AGENT');
+        setTxt('lblFinaleStars', 'STELLE TOTALI', 'TOTAL STARS');
+        setTxt('lblFinaleScore', 'PUNTEGGIO MONDIALE', 'GLOBAL SCORE');
+        setTxt('lblFinaleRewardsTitle', 'PREMI SBLOCCATI', 'REWARDS UNLOCKED');
+        setHtml('lblFinaleReward1', '👑 Corona <b>Campione</b> in Classifica Mondiale', '👑 <b>Champion</b> Crown on the Global Leaderboard');
+        setHtml('lblFinaleReward2', '∞ Modalità <b>Colpo Infinito</b> sbloccata gratis!', '∞ <b>Endless Heist</b> mode unlocked for free!');
+        setHtml('lblFinaleReward3', '✨ Skin Sonar esclusiva <b>Luce Omega</b> (già equipaggiata!)', '✨ Exclusive <b>Omega Light</b> Sonar Skin (equipped!)');
+        setHtml('finaleBonusGadgetsLine', '🎁 Bonus una tantum: <b>+3 Esca, +3 Flash, +3 EMP, +3 Fantasma</b>', '🎁 One-time bonus: <b>+3 Decoy, +3 Flash, +3 EMP, +3 Ghost</b>');
         setTxt('btnFinaleLeaderboard', '🏆 VEDI LA TUA CORONA IN CLASSIFICA', '🏆 VIEW YOUR CROWN ON LEADERBOARD');
         setTxt('btnFinaleEndless', '∞ PROVA IL COLPO INFINITO', '∞ TRY ENDLESS HEIST');
         setTxt('btnFinaleMenu', 'TORNA AI 100 LIVELLI', 'BACK TO 100 LEVELS');
+        setTxt('lblFinaleScreenshot', 'Fai uno screenshot del tuo record!', 'Take a screenshot of your record!');
+
+        // Daily Loadout Overlay
+        setTxt('lblDailyLoadoutBadge', '📅 COLPO DEL GIORNO • PARITÀ TOTALE', '📅 DAILY HEIST • FAIR PLAY');
+        setTxt('lblDailyLoadoutTitle', 'SCEGLI IL TUO GADGET', 'CHOOSE YOUR GADGET');
+        setHtml('lblDailyLoadoutSub', 'Tutti partono con <b class="text-cyan-300">2 Esche base</b> + <b class="text-amber-300">1 Gadget a scelta</b> e stesso radar (3.5s).', 'Everyone starts with <b class="text-cyan-300">2 base Decoys</b> + <b class="text-amber-300">1 chosen Gadget</b> &amp; same radar (3.5s).');
+        setTxt('lblDailyFlashTitle', 'FLASH-SONAR (×1)', 'FLASH-SONAR (×1)');
+        setTxt('lblDailyFlashDesc', 'Illumina tutta la mappa per 3.8s e stordisce le guardie vicine.', 'Reveals the whole map for 3.8s and stuns nearby guards.');
+        setTxt('lblDailyEmpTitle', 'CAMPO EMP (×1)', 'EMP FIELD (×1)');
+        setTxt('lblDailyEmpDesc', 'Paralizza tutte le guardie vicine per 4.8s.', 'Paralyzes all nearby guards for 4.8s.');
+        setTxt('lblDailyGhostTitle', 'PASSO FANTASMA (×1)', 'GHOST STEP (×1)');
+        setTxt('lblDailyGhostDesc', 'Invisibile, silenzioso e più veloce per 5.5s.', 'Invisible, silent, and faster for 5.5s.');
+
+        // Endless Hub & Cards Overlays
+        setTxt('lblEndlessHubTitle', '∞ COLPO INFINITO', '∞ ENDLESS HEIST');
+        setTxt('lblEndlessHubRulesTitle', 'COME FUNZIONA LA SCALATA', 'HOW THE CLIMB WORKS');
+        setHtml('lblEndlessRule1', '<b class="text-white">Mappe Casuali &amp; Piani Infiniti:</b> ogni run genera mappe sempre nuove e guardie sempre più toste.', '<b class="text-white">Random Maps &amp; Endless Floors:</b> every run builds new layouts and tougher guards.');
+        setHtml('lblEndlessRule2', '<b class="text-cyan-300">1 Carta su 3 a fine piano:</b> scegli un potenziamento per il piano successivo (scasso rapido, velocità, fuga fantasma, gadget).', '<b class="text-cyan-300">Draft 1 of 3 Cards:</b> pick a boost for the next floor (fast crack, speed, ghost escape, gadgets).');
+        setHtml('lblEndlessRule3', '<b class="text-amber-300">Imprevisti dal Piano 3:</b> Blackout, Doppio Forziere o Allerta Massima (+14% velocità guardie).', '<b class="text-amber-300">Floor 3+ Modifiers:</b> Blackout, Double Vault, or High Alert (+14% guard speed).');
+        setHtml('lblEndlessRule4', '<b class="text-rose-300">Boss &amp; Checkpoint ogni 10 piani:</b> batti il Boss al Piano 10, 20, 30... per sbloccare il checkpoint. Se perdi, riparti dall\'ultimo checkpoint!', '<b class="text-rose-300">Boss &amp; Checkpoint every 10 floors:</b> beat the Boss on Floor 10, 20, 30... to unlock a permanent checkpoint!');
+        setTxt('lblEndlessCpTitle', 'SCEGLI CHECKPOINT DI PARTENZA', 'CHOOSE STARTING CHECKPOINT');
+        setTxt('lblEndlessCardTitle', 'SCEGLI 1 POTENZIAMENTO', 'PICK 1 UPGRADE');
+
+        // Store Free Crate & Omega Trophy Box
+        setTxt('lblFreeCrateTitle', '🎁 Cassa Tattica Gratuita', '🎁 Free Tactical Crate');
+        setHtml('lblFreeCrateDesc', 'Guarda uno spot breve: ricevi <b>+1 Esca</b> + <b>1 gadget casuale</b> (Flash, EMP o Fantasma).', 'Watch a short ad: get <b>+1 Decoy</b> + <b>1 random gadget</b> (Flash, EMP, or Ghost).');
+        setTxt('lblFreeCrateProgress', 'Caricamento spot in corso...', 'Loading ad...');
+        setTxt('lblOmegaTrophyTag', '🏆 SKIN TROFEO • ESCLUSIVA LIVELLO 100', '🏆 TROPHY SKIN • LEVEL 100 EXCLUSIVE');
+        setTxt('lblOmegaTrophyTitle', 'Luce Omega', 'Omega Light');
+        setTxt('lblOmegaTrophyDesc', 'Non inclusa nel PRO: si sblocca solo battendo il Boss Finale al Livello 100.', 'Not included in PRO: unlocked only by defeating the Final Boss on Level 100.');
+
+        // Gadget Intro Tooltip
+        setTxt('lblGadgetIntroTitle', '🛠️ I TUOI 4 GADGET TATTICI', '🛠️ YOUR 4 TACTICAL GADGETS');
+        setHtml('lblGadgetIntroBody',
+          '<div>📡 <b class="text-cyan-300">Esca:</b> attira via le guardie.</div><div>☀️ <b class="text-amber-300">Flash:</b> illumina mappa &amp; stordisce.</div><div>⚡ <b class="text-sky-300">EMP:</b> paralizza le guardie vicine.</div><div>👻 <b class="text-purple-300">Fantasma:</b> invisibile &amp; veloce.</div>',
+          '<div>📡 <b class="text-cyan-300">Decoy:</b> lures guards away.</div><div>☀️ <b class="text-amber-300">Flash:</b> reveals map &amp; stuns.</div><div>⚡ <b class="text-sky-300">EMP:</b> paralyzes nearby guards.</div><div>👻 <b class="text-purple-300">Ghost:</b> invisible &amp; faster.</div>'
+        );
+
+        // Daily Login Calendar & Quick Refill & Privacy Options
+        setTxt('lblDailyLoginBadge', '🎁 PREMIO ACCESSO GIORNALIERO', '🎁 DAILY LOGIN REWARD');
+        setTxt('lblDailyLoginTitle', 'CALENDARIO 7 GIORNI', '7-DAY CALENDAR');
+        setTxt('lblDailyLoginSub', 'Torna ogni giorno per sbloccare gadget gratuiti!', 'Come back every day to claim free tactical gadgets!');
+        setTxt('btnClaimLoginDouble', '🎬 RADDOPPIA (×2) CON SPOT', '🎬 DOUBLE (×2) WITH AD');
+        setTxt('btnClaimLoginNormal', '✓ RISCUOTI PREMIO BASE', '✓ CLAIM BASE REWARD');
+        setTxt('lblDailyLoginAdProg', 'Caricamento spot in corso...', 'Loading ad...');
+
+        setTxt('lblQuickRefillBadge', '⚡ RICARICA RAPIDA', '⚡ QUICK REFILL');
+        setTxt('lblQuickRefillTitle', 'CARICHE ESAURITE', 'OUT OF CHARGES');
+        setTxt('lblQuickRefillDesc', 'Guarda un breve spot per ricaricare subito +1 carica senza uscire dalla partita!', 'Watch a short ad to refill +1 charge instantly without leaving your match!');
+        setTxt('btnQuickRefillAd', '🎬 GUARDA SPOT → +1 GRATIS', '🎬 WATCH AD → +1 FREE');
+        setTxt('btnQuickRefillStore', '★ APRI NEGOZIO', '★ OPEN STORE');
+        setTxt('lblQuickRefillAdProg', 'Caricamento spot in corso...', 'Loading ad...');
+        setTxt('btnPrivacyOptions', '🔒 GESTISCI PREFERENZE PRIVACY (GDPR)', '🔒 MANAGE PRIVACY PREFERENCES (GDPR)');
       }
+
+      // -------------------------------------------------------
+      // 15C. DAILY LOGIN 7-DAY CALENDAR, FREE CRATE, QUICK REFILL & NOTIFICATIONS
+      // -------------------------------------------------------
+      var DAILY_LOGIN_REWARDS = [
+        { day: 1, icon: '📡', labelIt: '+2 Esche', labelEn: '+2 Decoys', grant: { decoy: 2 } },
+        { day: 2, icon: '☀️', labelIt: '+1 Flash', labelEn: '+1 Flash', grant: { flash: 1 } },
+        { day: 3, icon: '⚡', labelIt: '+1 EMP', labelEn: '+1 EMP', grant: { emp: 1 } },
+        { day: 4, icon: '👻', labelIt: '+1 Fantasma', labelEn: '+1 Ghost', grant: { ghost: 1 } },
+        { day: 5, icon: '📡☀️', labelIt: '+2 Esche, +1 Flash', labelEn: '+2 Decoys, +1 Flash', grant: { decoy: 2, flash: 1 } },
+        { day: 6, icon: '⚡👻', labelIt: '+1 EMP, +1 Fant.', labelEn: '+1 EMP, +1 Ghost', grant: { emp: 1, ghost: 1 } },
+        { day: 7, icon: '🎁', labelIt: 'SUPER PREMIO: +2 TUTTI I GADGET!', labelEn: 'SUPER REWARD: +2 ALL GADGETS!', grant: { decoy: 2, flash: 2, emp: 2, ghost: 2 } }
+      ];
+
+      function runAdWithFallback(progressBoxId, progressFillId, onReward, onFinished) {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob && typeof window.mostraSpotReale === 'function') {
+          window.mostraSpotReale(function () {
+            if (typeof onReward === 'function') onReward();
+            if (typeof onFinished === 'function') onFinished();
+          });
+          return;
+        }
+        var box = document.getElementById(progressBoxId);
+        var fill = document.getElementById(progressFillId);
+        if (box) box.classList.remove('hidden');
+        if (fill) fill.style.width = '0%';
+        var elapsed = 0;
+        var iv = setInterval(function () {
+          elapsed += 50;
+          if (fill) fill.style.width = Math.min(100, (elapsed / 1600) * 100) + '%';
+          if (elapsed >= 1600) {
+            clearInterval(iv);
+            if (box) box.classList.add('hidden');
+            if (typeof onReward === 'function') onReward();
+            if (typeof onFinished === 'function') onFinished();
+          }
+        }, 50);
+      }
+
+      function canClaimDailyLoginToday() {
+        return saveData.lastLoginRewardDate !== getTodayDailyInfo().key;
+      }
+
+      function getNextLoginDayNumber() {
+        return ((saveData.loginDayCount || 0) % 7) + 1;
+      }
+
+      function updateDailyLoginMainBtn() {
+        var btn = document.getElementById('btnMainDailyLogin');
+        if (!btn) return;
+        var show = (saveData.loginDayCount >= 1) && canClaimDailyLoginToday();
+        btn.classList.toggle('hidden', !show);
+      }
+
+      function renderDailyLoginCalendar() {
+        var isEn = saveData.lang === 'en';
+        var currentDay = getNextLoginDayNumber();
+        var grid = document.getElementById('dailyLoginGrid');
+        var day7Box = document.getElementById('dailyLoginDay7');
+        if (!grid || !day7Box) return;
+
+        grid.innerHTML = '';
+        for (var i = 0; i < 6; i++) {
+          var item = DAILY_LOGIN_REWARDS[i];
+          var isPast = item.day < currentDay;
+          var isToday = item.day === currentDay;
+          var card = document.createElement('div');
+          card.className = 'p-2 rounded-2xl border text-center flex flex-col items-center justify-center ' + (
+            isToday
+              ? 'bg-emerald-500/20 border-emerald-400 shadow-lg scale-[1.02]'
+              : (isPast ? 'bg-slate-950/50 border-slate-800 opacity-55' : 'bg-slate-950/90 border-slate-800')
+          );
+          card.innerHTML =
+            '<div class="font-mono-tech text-[9px] font-extrabold ' + (isToday ? 'text-emerald-300' : 'text-slate-400') + '">' +
+              (isEn ? 'DAY ' : 'GIORNO ') + item.day + (isPast ? ' ✓' : '') +
+            '</div>' +
+            '<div class="text-lg my-0.5">' + item.icon + '</div>' +
+            '<div class="text-[10px] font-bold leading-tight ' + (isToday ? 'text-white' : 'text-slate-300') + '">' +
+              (isEn ? item.labelEn : item.labelIt) +
+            '</div>';
+          grid.appendChild(card);
+        }
+
+        var d7 = DAILY_LOGIN_REWARDS[6];
+        var isD7Today = currentDay === 7;
+        day7Box.innerHTML =
+          '<div class="p-3 rounded-2xl border flex items-center justify-center gap-2.5 ' + (
+            isD7Today
+              ? 'bg-gradient-to-r from-amber-500/25 via-emerald-500/25 to-cyan-500/25 border-amber-400 shadow-lg'
+              : 'bg-slate-950/90 border-slate-800'
+          ) + '">' +
+            '<span class="text-2xl">' + d7.icon + '</span>' +
+            '<div class="text-left">' +
+              '<div class="font-mono-tech text-[10px] font-extrabold ' + (isD7Today ? 'text-amber-300' : 'text-slate-400') + '">' + (isEn ? 'DAY 7 JACKPOT' : 'GIORNO 7 JACKPOT') + '</div>' +
+              '<div class="text-xs font-extrabold text-white">' + (isEn ? d7.labelEn : d7.labelIt) + '</div>' +
+            '</div>' +
+          '</div>';
+
+        var prog = document.getElementById('dailyLoginAdProgressBox');
+        if (prog) prog.classList.add('hidden');
+        var bNorm = document.getElementById('btnClaimLoginNormal');
+        var bDbl = document.getElementById('btnClaimLoginDouble');
+        if (bNorm) bNorm.disabled = false;
+        if (bDbl) bDbl.disabled = false;
+      }
+
+      var pendingNotifAfterDailyLogin = false;
+
+      function openDailyLoginOverlay(triggerNotifOnClose) {
+        if (!canClaimDailyLoginToday()) return;
+        pendingNotifAfterDailyLogin = !!triggerNotifOnClose;
+        renderDailyLoginCalendar();
+        showOverlay('dailyLoginOverlay', true);
+      }
+
+      function grantDailyLoginReward(mult) {
+        var dayNum = getNextLoginDayNumber();
+        var item = DAILY_LOGIN_REWARDS[dayNum - 1];
+        var g = item.grant;
+        var m = mult || 1;
+        if (g.decoy) { saveData.invDecoy += g.decoy * m; missionCharges.decoy += g.decoy * m; }
+        if (g.flash) { saveData.invFlash += g.flash * m; missionCharges.flash += g.flash * m; }
+        if (g.emp) { saveData.invEmp += g.emp * m; missionCharges.emp += g.emp * m; }
+        if (g.ghost) { saveData.invGhost += g.ghost * m; missionCharges.ghost += g.ghost * m; }
+
+        saveData.loginDayCount = dayNum;
+        saveData.lastLoginRewardDate = getTodayDailyInfo().key;
+        saveProgress();
+        updateHud();
+        updateDailyLoginMainBtn();
+        showOverlay('dailyLoginOverlay', false);
+        sfx.victory();
+        var isEn = saveData.lang === 'en';
+        showToast((isEn ? '🎁 Day ' : '🎁 Giorno ') + dayNum + (m > 1 ? ' (×2): ' : ': ') + (isEn ? item.labelEn : item.labelIt) + '!');
+        if (pendingNotifAfterDailyLogin) {
+          pendingNotifAfterDailyLogin = false;
+          maybeAskNotificationPermissionAfterFirstGame();
+        }
+      }
+
+      function maybeAskNotificationPermissionAfterFirstGame() {
+        if (saveData.notifAsked) return;
+        saveData.notifAsked = true;
+        saveProgress();
+        if (typeof window.programmaNotificheLocali === 'function') {
+          window.programmaNotificheLocali(true, saveData.lang);
+        }
+      }
+
+      function onAfterMatchFinished() {
+        if (saveData.totalGames === 1) {
+          if (saveData.loginDayCount === 0 && canClaimDailyLoginToday()) {
+            setTimeout(function () {
+              openDailyLoginOverlay(true);
+            }, 320);
+          } else {
+            maybeAskNotificationPermissionAfterFirstGame();
+          }
+        } else if (saveData.notifAsked && typeof window.programmaNotificheLocali === 'function') {
+          window.programmaNotificheLocali(false, saveData.lang);
+        }
+      }
+
+      function getFreeCratesRemaining() {
+        var todayKey = getTodayDailyInfo().key;
+        if (saveData.freeCrateDate !== todayKey) return 3;
+        return Math.max(0, 3 - (saveData.freeCrateCount || 0));
+      }
+
+      function grantFreeCrateReward() {
+        var todayKey = getTodayDailyInfo().key;
+        if (saveData.freeCrateDate !== todayKey) {
+          saveData.freeCrateDate = todayKey;
+          saveData.freeCrateCount = 0;
+        }
+        saveData.freeCrateCount++;
+        saveData.invDecoy++;
+        missionCharges.decoy++;
+        var pool = ['flash', 'emp', 'ghost'];
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        var isEn = saveData.lang === 'en';
+        var extraName = '';
+        if (pick === 'flash') { saveData.invFlash++; missionCharges.flash++; extraName = '+1 Flash-Sonar'; }
+        else if (pick === 'emp') { saveData.invEmp++; missionCharges.emp++; extraName = isEn ? '+1 EMP Field' : '+1 Campo EMP'; }
+        else { saveData.invGhost++; missionCharges.ghost++; extraName = isEn ? '+1 Ghost Step' : '+1 Passo Fantasma'; }
+
+        saveProgress();
+        updateHud();
+        renderStore();
+        sfx.victory();
+        showToast((isEn ? '🎁 Crate opened: +1 Decoy & ' : '🎁 Cassa aperta: +1 Esca & ') + extraName + '!');
+      }
+
+      var pendingQuickRefillType = null;
+
+      function openQuickRefill(type) {
+        pendingQuickRefillType = type;
+        window._resumePlayAfterOverlay = true;
+        gameState = 'PAUSED_UI';
+        joystick.active = false;
+        isChargingSonar = false;
+
+        var isEn = saveData.lang === 'en';
+        var meta = {
+          decoy: { icon: '📡', it: 'Esca Sonora', en: 'Sound Decoy' },
+          flash: { icon: '☀️', it: 'Flash-Sonar', en: 'Flash-Sonar' },
+          emp:   { icon: '⚡', it: 'Campo EMP', en: 'EMP Field' },
+          ghost: { icon: '👻', it: 'Passo Fantasma', en: 'Ghost Step' }
+        }[type] || { icon: '⚡', it: 'Gadget', en: 'Gadget' };
+
+        document.getElementById('quickRefillIcon').textContent = meta.icon;
+        document.getElementById('lblQuickRefillTitle').textContent = (isEn ? 'OUT OF ' : 'CARICHE ESAURITE: ') + (isEn ? meta.en.toUpperCase() : meta.it.toUpperCase());
+        document.getElementById('quickRefillAdProgressBox').classList.add('hidden');
+        document.getElementById('btnQuickRefillAd').disabled = false;
+        showOverlay('quickRefillOverlay', true);
+      }
+
+      function closeQuickRefillAndResume() {
+        showOverlay('quickRefillOverlay', false);
+        pendingQuickRefillType = null;
+        if (window._resumePlayAfterOverlay) {
+          window._resumePlayAfterOverlay = false;
+          gameState = 'PLAYING';
+          lastFrameTime = performance.now();
+        }
+      }
+
+      document.getElementById('btnCloseGadgetIntro').addEventListener('click', function () {
+        var gCard = document.getElementById('gadgetIntroCard');
+        if (gCard) gCard.classList.add('hidden');
+        saveData.gadgetTipDone = true;
+        saveProgress();
+      });
+
+      document.getElementById('btnMainDailyLogin').addEventListener('click', function () {
+        sfx.unlock();
+        openDailyLoginOverlay(false);
+      });
+
+      document.getElementById('btnCloseDailyLogin').addEventListener('click', function () {
+        showOverlay('dailyLoginOverlay', false);
+        updateDailyLoginMainBtn();
+        if (pendingNotifAfterDailyLogin) {
+          pendingNotifAfterDailyLogin = false;
+          maybeAskNotificationPermissionAfterFirstGame();
+        }
+      });
+
+      document.getElementById('btnClaimLoginNormal').addEventListener('click', function () {
+        sfx.unlock();
+        grantDailyLoginReward(1);
+      });
+
+      document.getElementById('btnClaimLoginDouble').addEventListener('click', function (e) {
+        sfx.unlock();
+        var btn = e.currentTarget;
+        btn.disabled = true;
+        document.getElementById('btnClaimLoginNormal').disabled = true;
+        runAdWithFallback('dailyLoginAdProgressBox', 'dailyLoginAdProgressFill', function () {
+          grantDailyLoginReward(2);
+        }, function () {
+          btn.disabled = false;
+          var bn = document.getElementById('btnClaimLoginNormal');
+          if (bn) bn.disabled = false;
+        });
+      });
+
+      document.getElementById('btnOpenFreeCrate').addEventListener('click', function (e) {
+        sfx.unlock();
+        if (getFreeCratesRemaining() <= 0) return;
+        var btn = e.currentTarget;
+        btn.disabled = true;
+        runAdWithFallback('freeCrateProgressBox', 'freeCrateProgressFill', function () {
+          grantFreeCrateReward();
+        }, function () {
+          renderStore();
+        });
+      });
+
+      document.getElementById('btnSelectOmegaSkin').addEventListener('click', function () {
+        sfx.unlock();
+        var isEn = saveData.lang === 'en';
+        if (!saveData.bossDefeated) {
+          showToast(isEn ? 'Beat Level 100 Boss to unlock Omega Light!' : 'Completa il Livello 100 per sbloccare Luce Omega!');
+          return;
+        }
+        saveData.selectedSkin = 'omega';
+        saveProgress();
+        renderStore();
+        showToast(t('tSkinSet', { name: t('skins').omega }));
+      });
+
+      document.getElementById('btnCloseQuickRefill').addEventListener('click', function () {
+        closeQuickRefillAndResume();
+      });
+
+      document.getElementById('btnQuickRefillStore').addEventListener('click', function () {
+        showOverlay('quickRefillOverlay', false);
+        openStore();
+      });
+
+      document.getElementById('btnQuickRefillAd').addEventListener('click', function (e) {
+        sfx.unlock();
+        var gType = pendingQuickRefillType;
+        if (!gType) return;
+        var btn = e.currentTarget;
+        btn.disabled = true;
+        runAdWithFallback('quickRefillAdProgressBox', 'quickRefillAdProgressFill', function () {
+          missionCharges[gType] = (missionCharges[gType] || 0) + 1;
+          if (gType === 'decoy') baseDecoysLeft++;
+          updateHud();
+          sfx.victory();
+          showToast(saveData.lang === 'en' ? '⚡ +1 Charge refilled! Back in action!' : '⚡ +1 Carica ricaricata! Torna in azione!');
+          closeQuickRefillAndResume();
+        }, function () {
+          btn.disabled = false;
+        });
+      });
+
+      document.getElementById('btnPrivacyOptions').addEventListener('click', function () {
+        if (typeof window.apriPreferenzePrivacy === 'function') {
+          window.apriPreferenzePrivacy();
+        }
+      });
 
  
         
@@ -6220,6 +6845,13 @@
       showOverlay('briefingOverlay', false);
       showOverlay('startOverlay', true);
       applyLanguageToStaticUI();
+      updateDailyLoginMainBtn();
+
+      setTimeout(function () {
+        if (gameState === 'START' && saveData.loginDayCount >= 1 && canClaimDailyLoginToday()) {
+          openDailyLoginOverlay(false);
+        }
+      }, 1750);
 
       function mainLoop(now) {
         var dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
@@ -6285,16 +6917,34 @@
         try {
           await AdMob.initialize({ initializeForTesting: false });
 
+          // === CONSENSO GDPR / SDK UMP (AdMob Regolamenti Europei) ===
+          try {
+            if (typeof AdMob.requestConsentInfo === 'function') {
+              const consentInfo = await AdMob.requestConsentInfo({ debugGeography: 0 });
+              if (consentInfo && consentInfo.isConsentFormAvailable && consentInfo.status === 'REQUIRED') {
+                await AdMob.showConsentForm();
+              }
+              if (consentInfo && consentInfo.privacyOptionsRequirementStatus === 'REQUIRED') {
+                const privBtn = document.getElementById('btnPrivacyOptions');
+                if (privBtn) privBtn.classList.remove('hidden');
+              }
+            }
+          } catch (consentErr) {
+            console.warn('UMP Consent non disponibile o saltato:', consentErr);
+          }
+
           // 1. Quando finisce il video, segniamo solo che il premio è stato guadagnato (NON riparte ancora!)
           AdMob.addListener('onRewardedVideoAdReward', () => {
             premioSpotGuadagnato = true;
           });
 
-          // 2. Il gioco riparte con 4s pieni SOLO quando l'utente tocca la X e chiude lo spot
+          // 2. Il premio viene concesso SOLO quando l'utente chiude lo spot con la X
           AdMob.addListener('onRewardedVideoAdDismissed', () => {
             window.admobRewardPronto = false;
-            const btn = document.getElementById('btnAdRescue');
-            if (btn) btn.disabled = false;
+            ['btnAdRescue', 'btnClaimLoginDouble', 'btnClaimLoginNormal', 'btnOpenFreeCrate', 'btnQuickRefillAd'].forEach((bid) => {
+              const b = document.getElementById(bid);
+              if (b) b.disabled = false;
+            });
 
             if (premioSpotGuadagnato && typeof window.concediPremioSpot === 'function') {
               const cb = window.concediPremioSpot;
@@ -6308,7 +6958,7 @@
             preparaRewarded();
           });
 
-                    const gestisciChiusuraInterstitial = () => {
+          const gestisciChiusuraInterstitial = () => {
             window.admobInterstitialPronto = false;
             if (typeof callbackDopoInterstitial === 'function') {
               const nextCb = callbackDopoInterstitial;
@@ -6321,13 +6971,18 @@
           AdMob.addListener('onInterstitialAdDismissed', gestisciChiusuraInterstitial);
           AdMob.addListener('interstitialAdFailedToShow', gestisciChiusuraInterstitial);
 
-
           await preparaRewarded();
           await preparaInterstitial();
         } catch (e) {
           console.warn('AdMob non disponibile in anteprima web:', e);
         }
       }
+
+      // Ripianifica notifiche locali (solo se il permesso è già stato concesso in precedenza)
+      try {
+        const savedLang = document.documentElement.lang === 'en' ? 'en' : 'it';
+        window.programmaNotificheLocali(false, savedLang);
+      } catch (e) {}
 
       if (window.CdvPurchase) {
         const { store, ProductType, Platform } = window.CdvPurchase;
@@ -6430,6 +7085,73 @@
       }
       if (!window.Capacitor && typeof callbackSblocco === 'function') {
         callbackSblocco(productId);
+      }
+    };
+
+    window.apriPreferenzePrivacy = async function () {
+      const AdMob = getAdMob();
+      if (!AdMob) return;
+      try {
+        if (typeof AdMob.showPrivacyOptionsForm === 'function') {
+          await AdMob.showPrivacyOptionsForm();
+        } else if (typeof AdMob.showConsentForm === 'function') {
+          await AdMob.showConsentForm();
+        }
+      } catch (e) {
+        console.warn('Impossibile aprire preferenze privacy:', e);
+      }
+    };
+
+    // === NOTIFICHE LOCALI CAPACITOR (24h, 48h, 5 giorni) ===
+    window.programmaNotificheLocali = async function (askPermission, lang) {
+      const LocalNotifications = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+      if (!LocalNotifications) return;
+      try {
+        let perm = await LocalNotifications.checkPermissions();
+        if (perm.display !== 'granted') {
+          if (!askPermission) return;
+          perm = await LocalNotifications.requestPermissions();
+          if (perm.display !== 'granted') return;
+        }
+
+        await LocalNotifications.cancel({
+          notifications: [{ id: 1001 }, { id: 1002 }, { id: 1003 }]
+        });
+
+        const isEn = lang === 'en';
+        const now = Date.now();
+        const HOUR = 60 * 60 * 1000;
+
+        await LocalNotifications.schedule({
+          notifications: [
+            {
+              id: 1001,
+              title: isEn ? '📅 New Daily Heist Ready!' : '📅 Nuovo Colpo del Giorno pronto!',
+              body: isEn
+                ? 'A brand-new vault is waiting. Keep your daily streak alive!'
+                : 'Un nuovo caveau ti aspetta. Mantieni attiva la tua serie giornaliera!',
+              schedule: { at: new Date(now + 24 * HOUR) }
+            },
+            {
+              id: 1002,
+              title: isEn ? '🎁 Free Tactical Gadgets Waiting' : '🎁 Gadget gratuiti ti aspettano',
+              body: isEn
+                ? 'Claim your Daily Login reward and test your sonar skills!'
+                : 'Riscuoti il premio giornaliero e torna a sfidare le guardie al buio!',
+              schedule: { at: new Date(now + 48 * HOUR) }
+            },
+            {
+              id: 1003,
+              title: isEn ? '👁️ The Vault Guards Are Back' : '👁️ Le guardie pattugliano il caveau',
+              body: isEn
+                ? 'Ready for a quick heist? Climb the global leaderboard today!'
+                : 'Pronto per un colpo lampo? Scala la classifica mondiale oggi!',
+              schedule: { at: new Date(now + 120 * HOUR) }
+            }
+          ]
+        });
+      } catch (e) {
+        console.warn('Notifiche locali non disponibili:', e);
       }
     };
 
